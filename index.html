@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#f2ece2">
   <title>квал.био</title>
   <meta name="description" content="Личный сайт-биография Саши (qualbyy): обо мне, стек, проекты, игры и ссылки.">
-  <link rel="canonical" href="https://qualbyyy.github.io/">
+  <link rel="canonical" href="https://qualby.ru/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="квал.био">
   <meta property="og:title" content="квал.био — qualbyy">
   <meta property="og:description" content="Личный сайт-биография Саши (qualbyy): обо мне, стек, проекты, игры и ссылки.">
-  <meta property="og:url" content="https://qualbyyy.github.io/">
-  <meta property="og:image" content="https://qualbyyy.github.io/og-card.png">
+  <meta property="og:url" content="https://qualby.ru/">
+  <meta property="og:image" content="https://qualby.ru/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="квал.био — qualbyy">
   <meta name="twitter:description" content="Личный сайт-биография Саши (qualbyy): обо мне, стек, проекты, игры и ссылки.">
-  <meta name="twitter:image" content="https://qualbyyy.github.io/og-card.png">
+  <meta name="twitter:image" content="https://qualby.ru/og-card.png">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="preload" href="fonts/golos-text-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/golos-text-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -147,10 +147,11 @@
     $('#stack-list').innerHTML=BIO_DATA.stack.map(i=>`<div class="stack-item"><dt class="icon-label">${asset(stackAsset(i))}${esc(i.cat)}</dt><dd>${esc(i.list)}</dd></div>`).join('');
     $('#setup-list').innerHTML=BIO_DATA.setup.map(i=>`<div class="stack-item"><dt class="icon-label">${asset(setupAsset(i))}${esc(i.key)}</dt><dd>${esc(i.val)}</dd></div>`).join('');
     const projects=[];
-    projects.push({name:'qplate',desc:'конструктор сайтов в моём собственном дизайн-коде',url:'https://qualbyyy.github.io/qplate',mirror:'https://qplate.pages.dev'});
-    BIO_DATA.stack.forEach(i=>{if(i.links)i.links.slice().sort((a,b)=>{const order={gdlcheckbot:0,qsak:1};return (order[a.text.replace(/^@/,'')]??99)-(order[b.text.replace(/^@/,'')]??99)}).forEach(l=>{const name=l.text.replace(/^@/,'');projects.push({name,desc:projectDescription(name)||i.list,url:l.url,mirror:{qsak:'недоступно временно'}[name]})});if(i.url)projects.push({name:i.cat,desc:i.list,url:i.url})});
+    projects.push({name:'locus',desc:'локальный векторный редактор для linux и windows',url:'https://qualby.ru/locus/'});
+    projects.push({name:'qplate',desc:'конструктор сайтов в моём собственном дизайн-коде',url:'https://qualby.ru/qplate',mirror:'https://qplate.pages.dev'});
+    projects.push({name:'Native Home',desc:'минималистичный плагин decky loader для steam deck с логотипами игр и быстрыми действиями',url:'https://github.com/qualbyyy/decky-native-home'});
+    BIO_DATA.stack.forEach(i=>{if(i.links)i.links.slice().sort((a,b)=>{const order={gdlcheckbot:0,qsak:1};return (order[a.text.replace(/^@/,'')]??99)-(order[b.text.replace(/^@/,'')]??99)}).forEach(l=>{const name=l.text.replace(/^@/,'');projects.push({name,desc:projectDescription(name)||i.list,url:l.url})});if(i.url)projects.push({name:i.cat,desc:i.list,url:i.url})});
     projects.push({name:'mskmeetsgmd',desc:'мой сайт для удобного просмотра информации по сходкам ГДшеров из Москвы',url:'https://mskmeethub.pages.dev',mirror:'нужен обход/впн'});
-    projects.push({name:'locus',desc:'локальный векторный редактор для linux и windows',url:'https://qualbyyy.github.io/locus/'});
     BIO_DATA.posts.forEach(p=>projects.push({name:p.title||'пост',desc:p.excerpt||p.date||'',url:p.url||''}));
     $('#project-list').innerHTML=projects.map((p,idx)=>`<div class="project"><span class="project-title"><span class="project-idx">${String(idx+1).padStart(2,'0')}</span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noreferrer">${esc(p.name)}</a>`:`<span>${esc(p.name)}</span>`}${p.mirror?` <span class="mirror-separator">·</span> ${p.mirror.startsWith('http')?`<a class="mirror-link" href="${esc(p.mirror)}" target="_blank" rel="noreferrer">зеркало</a>`:`<span class="mirror-link">${esc(p.mirror)}</span>`}`:''}</span><small>${esc(p.desc)}</small></div>`).join('');
     $('#games-count').textContent=`${BIO_DATA.games.length} позиций`;

@@ -24,7 +24,7 @@ const BIO_DATA = {
       "links": [
         {
           "text": "qsak",
-          "url": "https://qualbyy.github.io/qsak"
+          "url": "https://qualby.ru/qsak"
         },
         {
           "text": "@gdlcheckbot",
