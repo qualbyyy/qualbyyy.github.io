@@ -938,8 +938,8 @@
         color: var(--dark-accent);
       }
 
-      .inline-game-box {
-        padding-top: 6px;
+      .inline-game-box > :first-child {
+        margin-top: 6px;
       }
 
       .inline-game-box .game-ign {
@@ -963,12 +963,17 @@
         padding: 10px 4px 12px;
       }
 
-      button.game-title,
+      .game-title,
       .project-name,
+      .link-value,
       .copy-nick,
       .trait-item,
       .dni-item {
         padding: 5px 0;
+      }
+
+      .link-value {
+        border-bottom: 1px solid transparent;
       }
 
       .copy-nick,
