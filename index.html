@@ -206,6 +206,8 @@
       justify-content: space-between;
       gap: 20px;
       flex-shrink: 0;
+      touch-action: none;
+      user-select: none;
     }
 
     .nav-btn {
@@ -864,69 +866,16 @@
 
       .projects-grid,
       .games-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
       }
     }
 
-    @media (max-width: 640px) {
-      :root {
-        --pad-x: 22px;
-      }
-
-      .upper {
-        flex-basis: 36%;
-        padding-top: 24px;
-        padding-bottom: 16px;
-      }
-
-      .layout.is-open .upper {
-        flex-basis: 64%;
-      }
-
-      .layout.is-open.is-tall .upper {
-        flex-basis: 70%;
-      }
-
-      .top-nav {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-start;
-        gap: 10px 18px;
-      }
-
-      .nav-btn {
-        font-size: 14px;
-      }
-
-      .content-scroll {
-        margin-top: 20px;
-      }
-
+    /* Тач-устройства любого размера (телефоны, Galaxy Fold, планшеты) */
+    @media (hover: none), (pointer: coarse), (max-width: 640px) {
       .content-stage {
         margin: 0;
       }
 
-      .section-kicker {
-        margin-bottom: 10px;
-      }
-
-      .projects-grid,
-      .games-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-
-      .two-cols {
-        grid-template-columns: 1fr;
-        gap: 28px;
-      }
-
-      .kv-item {
-        grid-template-columns: 78px minmax(0, 1fr);
-        gap: 10px;
-      }
-
-      /* На мобилке детали игр и проектов раскрываются прямо под названием */
       .project-panel,
       .game-panel {
         display: none;
@@ -981,14 +930,14 @@
       }
 
       .flow-explain {
-        margin-top: 14px;
+        margin-top: 16px;
         height: auto;
         min-height: 3em;
       }
 
-      /* Удобные зоны тапа и тактильный отклик */
+      /* Увеличенные зоны тапа (меню остаётся сверху) */
       .nav-btn {
-        padding: 6px 0 8px;
+        padding: 10px 4px 12px;
       }
 
       button.game-title,
@@ -996,7 +945,7 @@
       .copy-nick,
       .trait-item,
       .dni-item {
-        padding: 3px 0;
+        padding: 5px 0;
       }
 
       .copy-nick,
@@ -1014,6 +963,65 @@
       .dni-item:active,
       .quote-box:active {
         opacity: 0.62;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --pad-x: 22px;
+      }
+
+      .upper {
+        flex-basis: 36%;
+        padding-top: 24px;
+        padding-bottom: 16px;
+      }
+
+      .layout.is-open .upper {
+        flex-basis: 64%;
+      }
+
+      .layout.is-open.is-tall .upper {
+        flex-basis: 70%;
+      }
+
+      .top-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 6px 16px;
+      }
+
+      .nav-btn {
+        font-size: 14px;
+      }
+
+      .content-scroll {
+        margin-top: 18px;
+      }
+
+      .section-kicker {
+        margin-bottom: 10px;
+      }
+
+      .projects-grid,
+      .games-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .two-cols {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .kv-item {
+        grid-template-columns: 78px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .flow-explain {
+        margin-top: 14px;
       }
 
       .lower {
@@ -1538,7 +1546,7 @@
         );
       }
 
-      function setSection(section, { updateUrl = true, instant = false } = {}) {
+      function setSection(section, { updateUrl = true, instant = false, scrub = false } = {}) {
         const prevSection = currentSection;
         if (section === prevSection && !instant) return;
 
@@ -1563,7 +1571,7 @@
 
         const prevIdx = prevSection ? VALID_SECTIONS.indexOf(prevSection) : -1;
         const nextIdx = section ? VALID_SECTIONS.indexOf(section) : -1;
-        const reduce = mqReduce.matches || instant;
+        const reduce = mqReduce.matches || instant || scrub;
 
         const mountNext = (enterClass) => {
           if (token !== transitionToken) return;
@@ -1611,11 +1619,81 @@
           }
         }
 
-        if (updateUrl) syncHash(section, true);
+        if (updateUrl) syncHash(section, !scrub);
       }
+
+      /* Свайп по меню «как пианино» + обычное нажатие */
+      const topNav = document.getElementById('top-nav');
+      let navPointerId = null;
+      let navStartX = 0;
+      let navStartY = 0;
+      let isScrubbingNav = false;
+      let suppressNextNavClick = false;
+
+      function pickNavSectionAt(x, y) {
+        const hit = document.elementFromPoint(x, y);
+        const btn = hit && hit.closest ? hit.closest('.nav-btn') : null;
+        if (btn) return btn.dataset.section;
+
+        let best = null;
+        let bestDist = Infinity;
+        for (const b of navButtons) {
+          const r = b.getBoundingClientRect();
+          const dx = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+          const dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
+          if (dy > 32) continue;
+          if (dx < bestDist) {
+            bestDist = dx;
+            best = b.dataset.section;
+          }
+        }
+        return best;
+      }
+
+      topNav.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        navPointerId = e.pointerId;
+        navStartX = e.clientX;
+        navStartY = e.clientY;
+        isScrubbingNav = false;
+      });
+
+      topNav.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== navPointerId) return;
+        const dx = Math.abs(e.clientX - navStartX);
+        const dy = Math.abs(e.clientY - navStartY);
+
+        if (!isScrubbingNav && (dx > 8 || dy > 8)) {
+          isScrubbingNav = true;
+          try { topNav.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!isScrubbingNav) return;
+
+        const sec = pickNavSectionAt(e.clientX, e.clientY);
+        if (sec && sec !== currentSection) {
+          setSection(sec, { updateUrl: true, scrub: true });
+          if (e.pointerType === 'touch' && navigator.vibrate) {
+            try { navigator.vibrate(6); } catch (_) {}
+          }
+        }
+      });
+
+      const endNavScrub = (e) => {
+        if (e.pointerId !== navPointerId) return;
+        if (isScrubbingNav) {
+          suppressNextNavClick = true;
+          setTimeout(() => { suppressNextNavClick = false; }, 120);
+        }
+        navPointerId = null;
+        isScrubbingNav = false;
+      };
+
+      topNav.addEventListener('pointerup', endNavScrub);
+      topNav.addEventListener('pointercancel', endNavScrub);
 
       navButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (suppressNextNavClick) return;
           const sec = btn.dataset.section;
           setSection(currentSection === sec ? null : sec);
         });
@@ -1709,11 +1787,17 @@
       });
 
       const mqMobile = window.matchMedia('(max-width: 640px)');
+      const mqTouch = window.matchMedia('(hover: none), (pointer: coarse)');
+      let lastPointerType = 'mouse';
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType) lastPointerType = e.pointerType;
+      }, { passive: true });
 
       contentStage.addEventListener('click', (e) => {
         const el = e.target.closest('[data-proj-desc]');
         if (!el) return;
-        const isTouchOrMobile = mqMobile.matches || window.matchMedia('(hover: none)').matches;
+        const isTouchOrMobile = lastPointerType === 'touch' || mqTouch.matches || mqMobile.matches;
         if (!isTouchOrMobile) return;
 
         const item = el.closest('.project-item');
