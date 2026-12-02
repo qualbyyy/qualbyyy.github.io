@@ -273,19 +273,18 @@
 
     /* Область контента: оптически по центру, со скроллом при переполнении */
     .content-scroll {
-      margin-top: 20px;
+      margin-top: 2px;
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
       overflow-x: hidden;
-      padding-right: 12px;
-      padding-bottom: 16px;
+      padding: 18px 12px 16px 0;
       scrollbar-width: thin;
       scrollbar-color: var(--scroll-thumb) transparent;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 20px), transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 20px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 20px), transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 20px), transparent 100%);
     }
 
     .content-scroll::-webkit-scrollbar {
@@ -1000,11 +999,16 @@
 
       .inline-detail-inner {
         overflow: hidden;
+        min-height: 0;
       }
 
       .is-inline-open > .inline-detail {
         grid-template-rows: 1fr;
         opacity: 1;
+      }
+
+      .is-inline-swapping > .inline-detail {
+        transition: grid-template-rows 0.24s var(--ease) 0.18s, opacity 0.12s ease;
       }
 
       .inline-project-desc {
@@ -1112,7 +1116,7 @@
       }
 
       .content-scroll {
-        margin-top: 18px;
+        margin-top: 0;
       }
 
       .section-kicker {
@@ -2073,6 +2077,32 @@
         if (e.pointerType) lastPointerType = e.pointerType;
       }, { passive: true });
 
+      function switchInlineItem(prevItem, nextItem) {
+        const sameRow = Boolean(
+          prevItem && nextItem && prevItem !== nextItem &&
+          Math.abs(prevItem.getBoundingClientRect().top - nextItem.getBoundingClientRect().top) < 4
+        );
+
+        if (nextItem) {
+          clearTimeout(nextItem._swapT);
+          nextItem.classList.remove('is-inline-swapping');
+          nextItem.classList.add('is-inline-open');
+        }
+
+        if (prevItem && prevItem !== nextItem) {
+          clearTimeout(prevItem._swapT);
+          if (sameRow && !mqReduce.matches) {
+            prevItem.classList.add('is-inline-swapping');
+            prevItem.classList.remove('is-inline-open');
+            prevItem._swapT = setTimeout(() => {
+              prevItem.classList.remove('is-inline-swapping');
+            }, 460);
+          } else {
+            prevItem.classList.remove('is-inline-swapping', 'is-inline-open');
+          }
+        }
+      }
+
       contentStage.addEventListener('click', (e) => {
         const el = e.target.closest('[data-proj-desc]');
         if (!el || !isTouchMode()) return;
@@ -2080,14 +2110,11 @@
         const item = el.closest('.project-item');
         if (pinnedProjEl !== el) {
           e.preventDefault();
-          if (pinnedProjEl) {
-            pinnedProjEl.classList.remove('is-active');
-            const prevItem = pinnedProjEl.closest('.project-item');
-            if (prevItem) prevItem.classList.remove('is-inline-open');
-          }
+          const prevItem = pinnedProjEl ? pinnedProjEl.closest('.project-item') : null;
+          if (pinnedProjEl) pinnedProjEl.classList.remove('is-active');
           pinnedProjEl = el;
           el.classList.add('is-active');
-          if (item) item.classList.add('is-inline-open');
+          switchInlineItem(prevItem, item);
           showProjectPanel(el);
         }
       });
@@ -2130,22 +2157,21 @@
         if (pinnedExplainBtn === btn) {
           btn.classList.remove('is-active');
           btn.setAttribute('aria-expanded', 'false');
-          if (chunk) chunk.classList.remove('is-inline-open');
+          switchInlineItem(chunk, null);
           pinnedExplainBtn = null;
           showExplain(null);
           return;
         }
 
+        const prevChunk = pinnedExplainBtn ? pinnedExplainBtn.closest('.flow-chunk') : null;
         if (pinnedExplainBtn) {
           pinnedExplainBtn.classList.remove('is-active');
           pinnedExplainBtn.setAttribute('aria-expanded', 'false');
-          const prevChunk = pinnedExplainBtn.closest('.flow-chunk');
-          if (prevChunk) prevChunk.classList.remove('is-inline-open');
         }
         pinnedExplainBtn = btn;
         btn.classList.add('is-active');
         btn.setAttribute('aria-expanded', 'true');
-        if (chunk) chunk.classList.add('is-inline-open');
+        switchInlineItem(prevChunk, chunk);
         showExplain(btn);
       });
 
@@ -2199,22 +2225,21 @@
         if (pinnedGameBtn === btn) {
           btn.classList.remove('is-active');
           btn.setAttribute('aria-expanded', 'false');
-          if (item) item.classList.remove('is-inline-open');
+          switchInlineItem(item, null);
           pinnedGameBtn = null;
           showGamePanel(null);
           return;
         }
 
+        const prevItem = pinnedGameBtn ? pinnedGameBtn.closest('.game-item') : null;
         if (pinnedGameBtn) {
           pinnedGameBtn.classList.remove('is-active');
           pinnedGameBtn.setAttribute('aria-expanded', 'false');
-          const prevItem = pinnedGameBtn.closest('.game-item');
-          if (prevItem) prevItem.classList.remove('is-inline-open');
         }
         pinnedGameBtn = btn;
         btn.classList.add('is-active');
         btn.setAttribute('aria-expanded', 'true');
-        if (item) item.classList.add('is-inline-open');
+        switchInlineItem(prevItem, item);
         showGamePanel(btn);
       });
 
