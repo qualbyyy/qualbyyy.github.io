@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#362d23">
-  <title>квал.био</title>
+  <title>квалби</title>
   <meta name="description" content="Личный сайт-биография Саши (qualbyy): обо мне, проекты, стек, ссылки, игры, черты и табу.">
   <link rel="canonical" href="https://qualby.ru/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="квал.био">
-  <meta property="og:title" content="квал.био — qualbyy">
+  <meta property="og:site_name" content="квалби">
+  <meta property="og:title" content="квалби — qualbyy">
   <meta property="og:description" content="Личный сайт-биография Саши (qualbyy): обо мне, проекты, стек, ссылки, игры, черты и табу.">
   <meta property="og:url" content="https://qualby.ru/">
   <meta property="og:image" content="https://qualby.ru/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="квал.био — qualbyy">
+  <meta name="twitter:title" content="квалби — qualbyy">
   <meta name="twitter:description" content="Личный сайт-биография Саши (qualbyy): обо мне, проекты, стек, ссылки, игры, черты и табу.">
   <meta name="twitter:image" content="https://qualby.ru/og-card.png">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -75,11 +75,29 @@
       --light-muted: #7a6a58;
       --light-accent: #966c3c;
 
+      --scroll-thumb: rgba(217, 196, 165, 0.22);
+      --touch-underline: rgba(229, 195, 142, 0.24);
+
       --sans: "Golos Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --display: "Unbounded", "Golos Text", system-ui, sans-serif;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
       --pad-x: 52px;
+    }
+
+    :root.is-inverted {
+      --dark-bg: #eee4d4;
+      --dark-text: #292118;
+      --dark-muted: #7a6a58;
+      --dark-accent: #966c3c;
+
+      --light-bg: #362d23;
+      --light-text: #f5ede0;
+      --light-muted: #a8967f;
+      --light-accent: #e5c38e;
+
+      --scroll-thumb: rgba(41, 33, 24, 0.22);
+      --touch-underline: rgba(150, 108, 60, 0.28);
     }
 
     *, *::before, *::after {
@@ -96,6 +114,7 @@
       background-color: var(--dark-bg);
       color: var(--dark-text);
       font-family: var(--sans);
+      transition: background-color 0.42s var(--ease);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -158,7 +177,7 @@
       display: flex;
       flex-direction: column;
       padding: 36px var(--pad-x) 24px;
-      transition: flex-basis 0.46s var(--ease), padding 0.46s var(--ease);
+      transition: flex-basis 0.46s var(--ease), padding 0.46s var(--ease), background-color 0.42s var(--ease), color 0.36s var(--ease);
     }
 
     .layout.is-open .upper {
@@ -178,7 +197,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 36px var(--pad-x) 32px;
-      transition: padding 0.46s var(--ease);
+      transition: padding 0.46s var(--ease), background-color 0.42s var(--ease), color 0.36s var(--ease);
     }
 
     .layout.is-open .lower {
@@ -264,7 +283,7 @@
       padding-right: 12px;
       padding-bottom: 16px;
       scrollbar-width: thin;
-      scrollbar-color: rgba(217, 196, 165, 0.22) transparent;
+      scrollbar-color: var(--scroll-thumb) transparent;
       -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 20px), transparent 100%);
       mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 20px), transparent 100%);
     }
@@ -278,7 +297,7 @@
     }
 
     .content-scroll::-webkit-scrollbar-thumb {
-      background-color: rgba(217, 196, 165, 0.22);
+      background-color: var(--scroll-thumb);
     }
 
     /* Направленные переходы контента между вкладками */
@@ -777,20 +796,46 @@
     }
 
     .lower-footer {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: end;
+      gap: 16px;
     }
 
     .footer-meta {
+      justify-self: start;
+      max-width: 100%;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-size: 13px;
       color: var(--light-muted);
       font-variant-numeric: tabular-nums;
-      transition: opacity 0.22s ease;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.18s ease, opacity 0.22s ease;
+    }
+
+    .footer-meta:hover {
+      color: var(--light-text);
+    }
+
+    .footer-meta-text {
+      display: inline-block;
+      transition: opacity 0.16s ease, transform 0.2s var(--ease);
+    }
+
+    .footer-meta-text.is-out {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    .footer-meta-text.is-in {
+      opacity: 0;
+      transform: translateY(5px);
+      transition: none;
     }
 
     .clock-colon {
@@ -804,6 +849,7 @@
     }
 
     .footer-tg {
+      justify-self: center;
       font-size: 13px;
       font-weight: 500;
       color: var(--light-accent);
@@ -815,6 +861,7 @@
     }
 
     .logo-btn {
+      justify-self: end;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -831,13 +878,53 @@
       transform: scale(0.95);
     }
 
+    .logo-btn.is-gd-jump .logo-glyph {
+      animation: gd-jump 0.56s var(--ease);
+    }
+
+    .logo-btn.is-pulse .logo-glyph {
+      animation: logo-pulse 0.48s var(--ease);
+    }
+
+    :root.is-birthday .logo-btn {
+      color: var(--light-accent);
+    }
+
+    @keyframes gd-jump {
+      0% { transform: translateY(0) rotate(var(--gd-from, 0deg)); }
+      45% { transform: translateY(-20px) rotate(var(--gd-mid, 45deg)); }
+      100% { transform: translateY(0) rotate(var(--gd-to, 90deg)); }
+    }
+
+    @keyframes logo-pulse {
+      0%, 100% { transform: rotate(var(--gd-to, 0deg)) scale(1); }
+      45% { transform: rotate(var(--gd-to, 0deg)) scale(1.22); }
+    }
+
     .logo-glyph {
       display: block;
-      width: 34px;
-      height: 31px;
+      width: 38px;
+      height: 35px;
+      padding: 2px;
+      margin: -2px;
       background-color: currentColor;
-      -webkit-mask: url("logo-glyph.svg") no-repeat center / contain;
-      mask: url("logo-glyph.svg") no-repeat center / contain;
+      background-clip: content-box;
+      -webkit-mask: url("logo-glyph.svg") no-repeat center / 92% 92%;
+      mask: url("logo-glyph.svg") no-repeat center / 92% 92%;
+      -webkit-mask-origin: content-box;
+      mask-origin: content-box;
+      -webkit-mask-clip: content-box;
+      mask-clip: content-box;
+      backface-visibility: hidden;
+    }
+
+    .bday-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
     }
 
     /* ==========================================================================
@@ -979,7 +1066,7 @@
       .copy-nick,
       button.trait-item,
       button.dni-item {
-        border-bottom: 1px solid rgba(229, 195, 142, 0.24);
+        border-bottom: 1px solid var(--touch-underline);
       }
 
       .nav-btn:active,
@@ -1098,8 +1185,8 @@
       }
 
       .logo-glyph {
-        width: 28px;
-        height: 26px;
+        width: 32px;
+        height: 30px;
       }
     }
 
@@ -1171,7 +1258,7 @@
       </div>
 
       <footer class="lower-footer">
-        <span class="footer-meta" id="footer-meta"></span>
+        <button class="footer-meta" id="footer-meta" type="button" aria-label="московское время"><span class="footer-meta-text" id="footer-meta-text"></span></button>
         <a class="footer-tg" href="https://t.me/qualbyy" target="_blank" rel="noopener noreferrer">@qualbyy</a>
         <button
           class="logo-btn"
@@ -1187,6 +1274,7 @@
   </div>
 
   <span class="sr-only" id="live-status" aria-live="polite"></span>
+  <canvas class="bday-canvas" id="bday-canvas" aria-hidden="true"></canvas>
 
   <script src="data.js"></script><script>
     (() => {
@@ -1501,8 +1589,12 @@
       const navButtons = [...document.querySelectorAll('.nav-btn')];
       const navIndicator = document.getElementById('nav-indicator');
       const logoReset = document.getElementById('logo-reset');
+      const logoGlyph = logoReset.querySelector('.logo-glyph');
       const liveStatus = document.getElementById('live-status');
       const footerMeta = document.getElementById('footer-meta');
+      const footerMetaText = document.getElementById('footer-meta-text');
+      const heroTitle = document.querySelector('.hero-title');
+      const bdayCanvas = document.getElementById('bday-canvas');
 
       let currentSection = null;
       let swapTimer = null;
@@ -1511,20 +1603,85 @@
       let pinnedExplainBtn = null;
       let pinnedGameBtn = null;
 
-      /* Живое московское время в футере */
-      const mskFormatter = new Intl.DateTimeFormat('ru-RU', {
+      /* Живое московское время в футере + тугл (дата и разница поясов) */
+      const mskPartsFmt = new Intl.DateTimeFormat('ru-RU', {
         timeZone: 'Europe/Moscow',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
+        day: 'numeric',
+        month: 'numeric'
+      });
+      const mskDateFmt = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        day: 'numeric',
+        month: 'short'
       });
 
-      function renderFooterMeta() {
-        const [hh, mm] = mskFormatter.format(new Date()).split(':');
-        footerMeta.innerHTML = `<span>мск ${hh}<span class="clock-colon">:</span>${mm}</span>`;
+      let clockAltMode = false;
+      let forcedBirthday = null;
+
+      function getMskParts(now = new Date()) {
+        return Object.fromEntries(mskPartsFmt.formatToParts(now).map((p) => [p.type, p.value]));
       }
 
-      renderFooterMeta();
-      setInterval(renderFooterMeta, 15000);
+      function isBirthdayNow(now = new Date()) {
+        if (forcedBirthday !== null) return forcedBirthday;
+        const p = getMskParts(now);
+        return Number(p.month) === 1 && Number(p.day) === 11;
+      }
+
+      function formatTzDiff(diffMin) {
+        if (diffMin === 0) return 'одно время';
+        const sign = diffMin > 0 ? '+' : '−';
+        const abs = Math.abs(diffMin);
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        if (m === 0) return `${sign}${h} ч`;
+        if (m === 30) return `${sign}${h}.5 ч`;
+        return `${sign}${h}ч ${m}м`;
+      }
+
+      function buildFooterMetaHtml() {
+        const now = new Date();
+        const parts = getMskParts(now);
+        const hh = parts.hour || '00';
+        const mm = parts.minute || '00';
+        const bday = isBirthdayNow(now);
+
+        if (clockAltMode) {
+          if (bday) return '11 янв · день рождения';
+          const shortDate = mskDateFmt.format(now).replace(/\.$/, '');
+          return `${shortDate} · ${formatTzDiff(180 + now.getTimezoneOffset())}`;
+        }
+        return `мск ${hh}<span class="clock-colon">:</span>${mm}${bday ? ' · др' : ''}`;
+      }
+
+      function renderFooterMeta(animate = false) {
+        const html = buildFooterMetaHtml();
+        if (!animate || mqReduce.matches) {
+          footerMetaText.innerHTML = html;
+          return;
+        }
+        clearTimeout(footerMeta._swapT);
+        footerMetaText.classList.remove('is-in');
+        footerMetaText.classList.add('is-out');
+
+        footerMeta._swapT = setTimeout(() => {
+          footerMetaText.innerHTML = html;
+          footerMetaText.classList.remove('is-out');
+          footerMetaText.classList.add('is-in');
+          void footerMetaText.offsetWidth;
+          footerMetaText.classList.remove('is-in');
+        }, 140);
+      }
+
+      footerMeta.addEventListener('click', () => {
+        clockAltMode = !clockAltMode;
+        renderFooterMeta(true);
+      });
+
+      renderFooterMeta(false);
+      setInterval(() => renderFooterMeta(false), 15000);
 
       /* Скользящий индикатор под активной кнопкой меню */
       function moveIndicator(section, instant = false) {
@@ -1734,7 +1891,90 @@
         });
       });
 
+      /* День / ночь и инверсия сплита (авто по локальному времени + вручную логотипом или flip) */
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+      function announce(msg) {
+        liveStatus.textContent = msg;
+        clearTimeout(liveStatus._t);
+        liveStatus._t = setTimeout(() => { liveStatus.textContent = ''; }, 1400);
+      }
+
+      function isLocalNight() {
+        const h = new Date().getHours();
+        return h >= 21 || h < 7;
+      }
+
+      function applyTheme(inverted, silent = false) {
+        document.documentElement.classList.toggle('is-inverted', inverted);
+        if (themeColorMeta) themeColorMeta.setAttribute('content', inverted ? '#eee4d4' : '#362d23');
+        if (!silent) announce(inverted ? 'ночная палитра' : 'дневная палитра');
+      }
+
+      function toggleInvert() {
+        applyTheme(!document.documentElement.classList.contains('is-inverted'));
+      }
+
+      function triggerLogoAnim(cls) {
+        logoReset.classList.remove('is-gd-jump', 'is-pulse');
+        void logoReset.offsetWidth;
+        logoReset.classList.add(cls);
+      }
+
+      logoReset.addEventListener('animationend', () => {
+        logoReset.classList.remove('is-gd-jump', 'is-pulse');
+      });
+
+      let logoHoldTimer = null;
+      let logoHoldStartX = 0;
+      let logoHoldStartY = 0;
+      let suppressLogoClick = false;
+
+      logoReset.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        logoHoldStartX = e.clientX;
+        logoHoldStartY = e.clientY;
+        clearTimeout(logoHoldTimer);
+        logoHoldTimer = setTimeout(() => {
+          suppressLogoClick = true;
+          toggleInvert();
+          if (e.pointerType === 'touch' && navigator.vibrate) {
+            try { navigator.vibrate(10); } catch (_) {}
+          }
+        }, 480);
+      });
+
+      logoReset.addEventListener('pointermove', (e) => {
+        if (!logoHoldTimer) return;
+        if (Math.abs(e.clientX - logoHoldStartX) > 8 || Math.abs(e.clientY - logoHoldStartY) > 8) {
+          clearTimeout(logoHoldTimer);
+          logoHoldTimer = null;
+        }
+      });
+
+      const cancelLogoHold = () => {
+        clearTimeout(logoHoldTimer);
+        logoHoldTimer = null;
+      };
+
+      logoReset.addEventListener('pointerup', cancelLogoHold);
+      logoReset.addEventListener('pointercancel', cancelLogoHold);
+      logoReset.addEventListener('pointerleave', cancelLogoHold);
+
+      logoReset.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        toggleInvert();
+      });
+
       logoReset.addEventListener('click', () => {
+        if (suppressLogoClick) {
+          suppressLogoClick = false;
+          return;
+        }
+        if (isBirthdayNow()) {
+          triggerLogoAnim('is-pulse');
+          launchBirthdayConfetti();
+        }
         if (currentSection !== null || location.hash) setSection(null);
       });
 
@@ -1771,7 +2011,10 @@
         if (/^[1-7]$/.test(e.key)) {
           const sec = VALID_SECTIONS[Number(e.key) - 1];
           setSection(currentSection === sec ? null : sec);
+          return;
         }
+
+        if (e.key.length === 1) handleSecretKey(e.key);
       });
 
       function syncFromHash() {
@@ -2053,37 +2296,34 @@
         }
       });
 
-      /* Статус -> 24 цитаты по клику */
+      /* Статус -> 24 цитаты по клику + временные пасхальные фразы */
       const quoteBox = document.getElementById('quote-box');
       let quoteIndex = DATA.status ? -1 : 0;
+      let quoteFlashTimer = null;
 
       function formatPhrase(idx) {
-        if (idx < 0 && DATA.status) return DATA.status;
+        if (idx < 0) {
+          if (isBirthdayNow()) return 'сегодня 11 января — у меня день рождения';
+          if (DATA.status) {
+            const s = String(DATA.status);
+            return `«${s.charAt(0).toUpperCase()}${s.slice(1)}» — Мейбл Пайнс`;
+          }
+        }
         const q = QUOTES[idx];
         return `«${q[0]}» — ${q[1]}`;
       }
 
-      function applyQuote(idx) {
-        quoteIndex = idx;
-        quoteBox.textContent = formatPhrase(quoteIndex);
-      }
-
-      function nextQuote() {
-        const next = quoteIndex < QUOTES.length - 1
-          ? quoteIndex + 1
-          : (DATA.status ? -1 : 0);
-
+      function swapQuoteText(text) {
         if (mqReduce.matches) {
-          applyQuote(next);
+          quoteBox.textContent = text;
           return;
         }
-
         clearTimeout(quoteBox._t);
         quoteBox.classList.remove('is-in');
         quoteBox.classList.add('is-out');
 
         quoteBox._t = setTimeout(() => {
-          applyQuote(next);
+          quoteBox.textContent = text;
           quoteBox.classList.remove('is-out');
           quoteBox.classList.add('is-in');
           void quoteBox.offsetWidth;
@@ -2091,7 +2331,25 @@
         }, 190);
       }
 
-      applyQuote(quoteIndex);
+      function flashQuote(text, duration = 3400) {
+        clearTimeout(quoteFlashTimer);
+        swapQuoteText(text);
+        quoteFlashTimer = setTimeout(() => {
+          quoteFlashTimer = null;
+          swapQuoteText(formatPhrase(quoteIndex));
+        }, duration);
+      }
+
+      function nextQuote() {
+        clearTimeout(quoteFlashTimer);
+        quoteFlashTimer = null;
+        quoteIndex = quoteIndex < QUOTES.length - 1
+          ? quoteIndex + 1
+          : (DATA.status ? -1 : 0);
+        swapQuoteText(formatPhrase(quoteIndex));
+      }
+
+      quoteBox.textContent = formatPhrase(quoteIndex);
       quoteBox.addEventListener('click', nextQuote);
       quoteBox.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -2099,6 +2357,242 @@
           nextQuote();
         }
       });
+
+      /* Секретные слова с клавиатуры (gd, flip, qualby — в любой раскладке) */
+      const RU_TO_EN = {
+        'п': 'g', 'в': 'd', 'а': 'f', 'д': 'l', 'ш': 'i', 'з': 'p',
+        'й': 'q', 'г': 'u', 'ф': 'a', 'и': 'b', 'н': 'y'
+      };
+      const QUALBY_LINES = [
+        'нашёл секрет. дальше тишина',
+        'да, это я — можешь не проверять',
+        'квалби на месте'
+      ];
+      let secretBuf = '';
+      let secretResetTimer = null;
+      let gdAttempts = 50000;
+      let logoAngle = 0;
+      let qualbyLineIdx = 0;
+
+      function handleSecretKey(rawKey) {
+        const lower = rawKey.toLowerCase();
+        const ch = RU_TO_EN[lower] || lower;
+        if (!/^[a-z]$/.test(ch)) return;
+
+        secretBuf = (secretBuf + ch).slice(-12);
+        clearTimeout(secretResetTimer);
+        secretResetTimer = setTimeout(() => { secretBuf = ''; }, 1800);
+
+        if (secretBuf.endsWith('flip')) {
+          secretBuf = '';
+          toggleInvert();
+        } else if (secretBuf.endsWith('gd')) {
+          secretBuf = '';
+          gdAttempts += 1;
+          const from = logoAngle;
+          logoAngle += 90;
+          if (logoGlyph) {
+            logoGlyph.style.setProperty('--gd-from', `${from}deg`);
+            logoGlyph.style.setProperty('--gd-mid', `${from + 45}deg`);
+            logoGlyph.style.setProperty('--gd-to', `${logoAngle}deg`);
+            logoGlyph.style.transform = `rotate(${logoAngle}deg)`;
+          }
+          triggerLogoAnim('is-gd-jump');
+          flashQuote(`attempt ${gdAttempts}`);
+        } else if (secretBuf.endsWith('qualby')) {
+          secretBuf = '';
+          triggerLogoAnim('is-pulse');
+          flashQuote(QUALBY_LINES[qualbyLineIdx++ % QUALBY_LINES.length]);
+        }
+      }
+
+      /* День рождения (11 января): минималистичные частицы в палитре сайта + реакции */
+      let bdayRaf = null;
+      let bdayParticles = [];
+
+      function launchBirthdayConfetti() {
+        if (!bdayCanvas || mqReduce.matches) return;
+        const ctx = bdayCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        bdayCanvas.width = Math.round(w * dpr);
+        bdayCanvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const palette = ['#e5c38e', '#966c3c', '#f5ede0', '#a8967f', '#362d23'];
+        const rect = logoReset.getBoundingClientRect();
+        const logoX = rect.left + rect.width / 2;
+        const logoY = rect.top + rect.height / 2;
+
+        /* Выстрел веером из-под логотипа */
+        for (let i = 0; i < 46; i++) {
+          const angle = -2.65 + Math.random() * 1.9;
+          const speed = 5.5 + Math.random() * 6.5;
+          bdayParticles.push({
+            x: logoX,
+            y: logoY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.4,
+            w: 4.5 + Math.random() * 6.5,
+            h: 2.5 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.18,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 0.25 + Math.random() * 0.35,
+            gravity: 0.11,
+            color: palette[i % palette.length],
+            life: 1,
+            decay: 0.0055 + Math.random() * 0.004
+          });
+        }
+
+        /* Поток из-за верхнего края экрана (не появляются из пустоты внутри кадра) */
+        for (let i = 0; i < 84; i++) {
+          bdayParticles.push({
+            x: Math.random() * w,
+            y: -14 - Math.random() * 180,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: 1.8 + Math.random() * 3.2,
+            w: 4.5 + Math.random() * 6.5,
+            h: 2.5 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.14,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 0.4 + Math.random() * 0.6,
+            gravity: 0.045,
+            color: palette[(i + 1) % palette.length],
+            life: 1,
+            decay: 0.0032 + Math.random() * 0.0028
+          });
+        }
+
+        if (bdayParticles.length > 260) {
+          bdayParticles.splice(0, bdayParticles.length - 260);
+        }
+
+        if (bdayRaf) return;
+        const step = () => {
+          const cw = window.innerWidth;
+          const ch = window.innerHeight;
+          ctx.clearRect(0, 0, cw, ch);
+          bdayParticles = bdayParticles.filter((p) => p.life > 0.02 && p.y < ch + 30);
+          for (const p of bdayParticles) {
+            p.swayPhase += 0.06;
+            p.x += p.vx + Math.sin(p.swayPhase) * p.swayAmp;
+            p.y += p.vy;
+            p.vy = Math.min(p.vy + p.gravity, 6.5);
+            p.vx *= 0.992;
+            p.rot += p.vr;
+            if (p.y > 0) p.life -= p.decay;
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          if (bdayParticles.length) {
+            bdayRaf = requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+            bdayRaf = null;
+          }
+        };
+        bdayRaf = requestAnimationFrame(step);
+      }
+
+      if (heroTitle) {
+        heroTitle.addEventListener('click', () => {
+          if (isBirthdayNow()) launchBirthdayConfetti();
+        });
+      }
+
+      /* Живой заголовок вкладки */
+      const AWAY_TITLES = [
+        'квалби · заглядывай ещё',
+        'квалби · на связи',
+        'квалби · скоро вернусь'
+      ];
+      let awayTitleIdx = 0;
+
+      function getBaseTitle() {
+        return isBirthdayNow() ? 'квалби · 11 января' : 'квалби';
+      }
+
+      function syncTitle() {
+        document.title = document.hidden
+          ? AWAY_TITLES[awayTitleIdx++ % AWAY_TITLES.length]
+          : getBaseTitle();
+      }
+
+      document.addEventListener('visibilitychange', syncTitle);
+
+      function syncBirthday(withBurst = false) {
+        const bday = isBirthdayNow();
+        document.documentElement.classList.toggle('is-birthday', bday);
+        renderFooterMeta(false);
+        syncTitle();
+        if (quoteIndex < 0 && !quoteFlashTimer) {
+          quoteBox.textContent = formatPhrase(quoteIndex);
+        }
+        if (bday && withBurst) {
+          triggerLogoAnim('is-pulse');
+          launchBirthdayConfetti();
+        }
+      }
+
+      /* Автоматическое разделение день/ночь + ?preview=day|night|birthday */
+      const previewMode = new URLSearchParams(location.search).get('preview');
+      if (previewMode === 'day') {
+        applyTheme(false, true);
+      } else if (previewMode === 'night') {
+        applyTheme(true, true);
+      } else {
+        applyTheme(isLocalNight(), true);
+      }
+
+      if (previewMode === 'birthday') {
+        forcedBirthday = true;
+      }
+      syncBirthday(true);
+
+      /* Команды для проверки в консоли браузера */
+      window.qualbyDebug = {
+        day() {
+          applyTheme(false, false);
+          return 'включён дневной режим';
+        },
+        night() {
+          applyTheme(true, false);
+          return 'включён ночной режим';
+        },
+        birthday() {
+          forcedBirthday = true;
+          syncBirthday(true);
+          return 'включён режим дня рождения (11 января)';
+        },
+        confetti() {
+          launchBirthdayConfetti();
+          return 'залп запущен';
+        },
+        reset() {
+          forcedBirthday = null;
+          applyTheme(isLocalNight(), true);
+          syncBirthday(false);
+          return 'возвращён реальный режим по времени и дате';
+        }
+      };
+
+      /* Приветствие в DevTools */
+      console.log(
+        '%c Че в код лезем? ',
+        'background:#362d23;color:#e5c38e;padding:6px 12px;font-size:13px;font-weight:600;font-family:sans-serif;'
+      );
     })();
   </script>
 </body>
