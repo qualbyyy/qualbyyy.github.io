@@ -877,8 +877,31 @@
       }
 
       .project-panel,
-      .game-panel {
+      .game-panel,
+      .flow-explain {
         display: none;
+      }
+
+      .type-flow {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 14px 24px;
+      }
+
+      .flow-chunk {
+        display: block;
+      }
+
+      .flow-dot {
+        display: none;
+      }
+
+      .inline-explain-text {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--dark-muted);
       }
 
       .inline-detail {
@@ -1005,9 +1028,10 @@
       }
 
       .projects-grid,
-      .games-grid {
+      .games-grid,
+      .type-flow {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: 14px;
       }
 
       .two-cols {
@@ -1430,10 +1454,13 @@
               ${list.map((t, idx) => {
                 const note = TRAIT_NOTES[String(t).toLowerCase()] || '';
                 const el = note
-                  ? `<button class="trait-item" type="button" data-explain-key="${esc(t)}" data-explain="${esc(note)}">${esc(t)}</button>`
+                  ? `<button class="trait-item" type="button" data-explain-key="${esc(t)}" data-explain="${esc(note)}" aria-expanded="false">${esc(t)}</button>`
                   : `<span class="trait-item">${esc(t)}</span>`;
                 const dot = idx < list.length - 1 ? '<span class="flow-dot" aria-hidden="true">·</span>' : '';
-                return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}</span>`;
+                const inline = note
+                  ? `<div class="inline-detail"><div class="inline-detail-inner"><p class="inline-explain-text">${esc(note)}</p></div></div>`
+                  : '';
+                return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}${inline}</span>`;
               }).join('')}
             </div>
             <p class="flow-explain" id="flow-explain" aria-live="polite"></p>
@@ -1448,10 +1475,13 @@
               ${list.map((d, idx) => {
                 const note = DNI_NOTES[String(d).toLowerCase()] || '';
                 const el = note
-                  ? `<button class="dni-item" type="button" data-explain-key="${esc(d)}" data-explain="${esc(note)}">${esc(d)}</button>`
+                  ? `<button class="dni-item" type="button" data-explain-key="${esc(d)}" data-explain="${esc(note)}" aria-expanded="false">${esc(d)}</button>`
                   : `<span class="dni-item">${esc(d)}</span>`;
                 const dot = idx < list.length - 1 ? '<span class="flow-dot" aria-hidden="true">·</span>' : '';
-                return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}</span>`;
+                const inline = note
+                  ? `<div class="inline-detail"><div class="inline-detail-inner"><p class="inline-explain-text">${esc(note)}</p></div></div>`
+                  : '';
+                return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}${inline}</span>`;
               }).join('')}
             </div>
             <p class="flow-explain" id="flow-explain" aria-live="polite"></p>
@@ -1848,17 +1878,27 @@
       contentStage.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-explain]');
         if (!btn) return;
+        const chunk = btn.closest('.flow-chunk');
 
         if (pinnedExplainBtn === btn) {
           btn.classList.remove('is-active');
+          btn.setAttribute('aria-expanded', 'false');
+          if (chunk) chunk.classList.remove('is-inline-open');
           pinnedExplainBtn = null;
           showExplain(null);
           return;
         }
 
-        if (pinnedExplainBtn) pinnedExplainBtn.classList.remove('is-active');
+        if (pinnedExplainBtn) {
+          pinnedExplainBtn.classList.remove('is-active');
+          pinnedExplainBtn.setAttribute('aria-expanded', 'false');
+          const prevChunk = pinnedExplainBtn.closest('.flow-chunk');
+          if (prevChunk) prevChunk.classList.remove('is-inline-open');
+        }
         pinnedExplainBtn = btn;
         btn.classList.add('is-active');
+        btn.setAttribute('aria-expanded', 'true');
+        if (chunk) chunk.classList.add('is-inline-open');
         showExplain(btn);
       });
 
