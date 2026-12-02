@@ -1824,6 +1824,7 @@
       const mqMobile = window.matchMedia('(max-width: 640px)');
       const mqTouch = window.matchMedia('(hover: none), (pointer: coarse)');
       let lastPointerType = 'mouse';
+      const isTouchMode = () => lastPointerType === 'touch' || mqTouch.matches || mqMobile.matches;
 
       document.addEventListener('pointerdown', (e) => {
         if (e.pointerType) lastPointerType = e.pointerType;
@@ -1831,9 +1832,7 @@
 
       contentStage.addEventListener('click', (e) => {
         const el = e.target.closest('[data-proj-desc]');
-        if (!el) return;
-        const isTouchOrMobile = lastPointerType === 'touch' || mqTouch.matches || mqMobile.matches;
-        if (!isTouchOrMobile) return;
+        if (!el || !isTouchMode()) return;
 
         const item = el.closest('.project-item');
         if (pinnedProjEl !== el) {
@@ -1882,7 +1881,7 @@
 
       contentStage.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-explain]');
-        if (!btn) return;
+        if (!btn || !isTouchMode()) return;
         const chunk = btn.closest('.flow-chunk');
 
         if (pinnedExplainBtn === btn) {
@@ -1951,7 +1950,7 @@
 
       contentStage.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-game-idx]');
-        if (!btn) return;
+        if (!btn || !isTouchMode()) return;
         const item = btn.closest('.game-item');
 
         if (pinnedGameBtn === btn) {
