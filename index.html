@@ -274,13 +274,14 @@
     /* Область контента: оптически по центру, со скроллом при переполнении */
     .content-scroll {
       margin-top: 2px;
+      margin-left: -6px;
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 18px 12px 16px 0;
+      padding: 18px 12px 22px 6px;
       scrollbar-width: thin;
       scrollbar-color: var(--scroll-thumb) transparent;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 20px), transparent 100%);
@@ -795,14 +796,14 @@
     }
 
     .lower-footer {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: end;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
       gap: 16px;
     }
 
     .footer-meta {
-      justify-self: start;
+      min-width: 0;
       max-width: 100%;
       display: inline-flex;
       align-items: center;
@@ -811,9 +812,6 @@
       color: var(--light-muted);
       font-variant-numeric: tabular-nums;
       text-align: left;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       transition: color 0.18s ease, opacity 0.22s ease;
     }
 
@@ -822,7 +820,11 @@
     }
 
     .footer-meta-text {
-      display: inline-block;
+      display: block;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: opacity 0.16s ease, transform 0.2s var(--ease);
     }
 
@@ -847,24 +849,15 @@
       56%, 100% { opacity: 0.28; }
     }
 
-    .footer-tg {
-      justify-self: center;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--light-accent);
-      transition: color 0.18s ease, transform 0.2s var(--ease);
-    }
-
-    .footer-tg:hover {
-      color: var(--light-text);
-    }
-
     .logo-btn {
-      justify-self: end;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: var(--light-text);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
       transition: color 0.18s ease, transform 0.28s var(--ease);
     }
 
@@ -926,6 +919,240 @@
       z-index: 50;
     }
 
+    /* Пасхалки: швейцарская сетка, 25-й кадр, Ace Attorney OBJECTION!, Persona 5 Joker Cut-In */
+    .swiss-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.28s var(--ease);
+      background-image:
+        linear-gradient(to right, var(--dark-accent) 0 1px, transparent 1px),
+        linear-gradient(to left, var(--dark-accent) 0 1px, transparent 1px),
+        linear-gradient(to right, transparent calc(50% - 0.5px), var(--dark-accent) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(to right, transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3), var(--dark-accent) calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3) calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3 + 1px), transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3 + 1px)),
+        linear-gradient(to right, transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3), var(--dark-accent) calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3) calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3 + 1px), transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3 + 1px));
+      background-position: var(--pad-x) 0, calc(100% - var(--pad-x)) 0, 0 0, 0 0, 0 0;
+      background-size: 1px 100%, 1px 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    :root.has-swiss-grid .swiss-grid {
+      opacity: 0.16;
+    }
+
+    .quote-box.is-frame25 {
+      background-color: var(--light-text);
+      color: var(--light-bg);
+    }
+
+    .quote-box.is-konami {
+      white-space: pre-line;
+      max-width: 420px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .layout.is-aa-shake {
+      animation: aa-shake 0.28s linear;
+    }
+
+    @keyframes aa-shake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-7px, 4px, 0); }
+      30% { transform: translate3d(7px, -5px, 0); }
+      48% { transform: translate3d(-5px, -3px, 0); }
+      66% { transform: translate3d(5px, 4px, 0); }
+      84% { transform: translate3d(-3px, 2px, 0); }
+    }
+
+    .aa-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .aa-flash {
+      position: absolute;
+      inset: 0;
+      background-color: #ffffff;
+      animation: aa-flash 0.2s ease-out forwards;
+    }
+
+    @keyframes aa-flash {
+      0% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+
+    .aa-img {
+      position: relative;
+      width: min(84vw, 540px);
+      height: auto;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.36));
+      animation: aa-slam 1.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes aa-slam {
+      0% { opacity: 0; transform: scale(1.48) rotate(-3deg); }
+      8% { opacity: 1; transform: scale(0.95) rotate(0.5deg); }
+      14% { opacity: 1; transform: scale(1.02) rotate(0deg); }
+      20%, 84% { opacity: 1; transform: scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.06) rotate(0deg); }
+    }
+
+    .p5-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .p5-flash {
+      position: absolute;
+      inset: 0;
+      background-color: #ffffff;
+      animation: p5-flash 0.22s ease-out forwards;
+    }
+
+    @keyframes p5-flash {
+      0% { opacity: 0.85; background-color: #ffffff; }
+      28% { opacity: 0.32; background-color: #e60012; }
+      100% { opacity: 0; background-color: #e60012; }
+    }
+
+    .p5-svg {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: visible;
+      transform-origin: center center;
+      animation: p5-cutin-master 1.72s linear forwards;
+      will-change: clip-path, transform, opacity;
+    }
+
+    @media (max-aspect-ratio: 4/3) {
+      .p5-svg {
+        position: relative;
+        inset: auto;
+        width: 106vw;
+        height: auto;
+      }
+    }
+
+    /* 1) Резкий диагональный прорез слева направо, 2) ударный холд, 3) схлопывание в линию */
+    @keyframes p5-cutin-master {
+      0% {
+        opacity: 1;
+        clip-path: inset(0 100% 0 0);
+        transform: scale(1.04) translate3d(0, 0, 0);
+      }
+      7% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scale(1) translate3d(-4px, 3px, 0);
+      }
+      10% {
+        transform: scale(1) translate3d(4px, -3px, 0);
+      }
+      13% {
+        transform: scale(1) translate3d(-2px, 2px, 0);
+      }
+      16%, 84% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+      94% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scaleY(0.04) scaleX(1.06) translate3d(40px, 0, 0);
+      }
+      100% {
+        opacity: 0;
+        clip-path: inset(0 0 0 100%);
+        transform: scaleY(0) scaleX(1.1) translate3d(120px, 0, 0);
+      }
+    }
+
+    .p5-edge-top {
+      animation: p5-edge-top 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-edge-top {
+      0% { transform: translateY(48px); }
+      9% { transform: translateY(-6px); }
+      15%, 84% { transform: translateY(0); }
+      96%, 100% { transform: translateY(56px); }
+    }
+
+    .p5-edge-bot {
+      animation: p5-edge-bot 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-edge-bot {
+      0% { transform: translateY(-48px); }
+      9% { transform: translateY(6px); }
+      15%, 84% { transform: translateY(0); }
+      96%, 100% { transform: translateY(-56px); }
+    }
+
+    .p5-splatters {
+      animation: p5-splatters 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-splatters {
+      0%, 5% { opacity: 0; transform: scale(0.86) translate3d(-30px, 12px, 0); }
+      12% { opacity: 1; transform: scale(1.03) translate3d(4px, -2px, 0); }
+      18%, 84% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: scale(0.92) translate3d(40px, -16px, 0); }
+    }
+
+    .p5-joker-wrap {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: p5-joker-slide 1.72s cubic-bezier(0.1, 0.94, 0.2, 1) forwards;
+    }
+
+    @keyframes p5-joker-slide {
+      0% { transform: translate3d(160px, 18px, 0) scale(1.18); }
+      10% { transform: translate3d(0, 0, 0) scale(1.02); }
+      84% { transform: translate3d(-22px, -4px, 0) scale(1.07); }
+      100% { transform: translate3d(-140px, -18px, 0) scale(1.1); }
+    }
+
+    .p5-streaks {
+      animation: p5-streaks-move 0.42s linear infinite;
+    }
+
+    @keyframes p5-streaks-move {
+      0% { transform: translate3d(240px, -48px, 0); }
+      100% { transform: translate3d(-240px, 48px, 0); }
+    }
+
+    .p5-buchi {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: p5-buchi-pop 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-buchi-pop {
+      0%, 7% { opacity: 0; transform: scale(1.75) rotate(8deg) translate3d(50px, -30px, 0); }
+      13% { opacity: 1; transform: scale(0.93) rotate(-1.5deg) translate3d(-4px, 3px, 0); }
+      17% { opacity: 1; transform: scale(1.03) rotate(0.5deg) translate3d(2px, -2px, 0); }
+      21%, 84% { opacity: 1; transform: scale(1) rotate(0deg) translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: scale(1.15) translate3d(40px, -20px, 0); }
+    }
+
     /* ==========================================================================
        Адаптивность
        ========================================================================== */
@@ -953,6 +1180,15 @@
       .projects-grid,
       .games-grid {
         gap: 18px 24px;
+      }
+
+      .project-panel,
+      .flow-explain {
+        height: 4.8em;
+      }
+
+      .game-panel {
+        height: 6.4em;
       }
     }
 
@@ -1135,6 +1371,15 @@
         gap: 28px;
       }
 
+      .link-row {
+        flex-wrap: wrap;
+        gap: 2px 10px;
+      }
+
+      .link-desc {
+        white-space: normal;
+      }
+
       .kv-item {
         grid-template-columns: 78px minmax(0, 1fr);
         gap: 10px;
@@ -1183,8 +1428,7 @@
         gap: 16px;
       }
 
-      .footer-meta,
-      .footer-tg {
+      .footer-meta {
         font-size: 12.5px;
       }
 
@@ -1196,7 +1440,7 @@
 
     @media (max-height: 480px) {
       .upper {
-        padding: 16px 28px 12px;
+        padding: 16px var(--pad-x) 12px;
       }
 
       .layout.is-open .upper {
@@ -1204,12 +1448,12 @@
       }
 
       .lower {
-        padding: 14px 28px 14px;
+        padding: 14px var(--pad-x) 14px;
       }
 
       .layout.is-open .lower {
         flex-basis: 30%;
-        padding: 10px 28px 10px;
+        padding: 10px var(--pad-x) 10px;
       }
 
       .layout.is-open .quote-box {
@@ -1263,7 +1507,6 @@
 
       <footer class="lower-footer">
         <button class="footer-meta" id="footer-meta" type="button" aria-label="московское время"><span class="footer-meta-text" id="footer-meta-text"></span></button>
-        <a class="footer-tg" href="https://t.me/qualbyy" target="_blank" rel="noopener noreferrer">@qualbyy</a>
         <button
           class="logo-btn"
           id="logo-reset"
@@ -1278,7 +1521,9 @@
   </div>
 
   <span class="sr-only" id="live-status" aria-live="polite"></span>
+  <div class="swiss-grid" aria-hidden="true"></div>
   <canvas class="bday-canvas" id="bday-canvas" aria-hidden="true"></canvas>
+  <div id="easter-stage" aria-hidden="true"></div>
 
   <script src="data.js"></script><script>
     (() => {
@@ -1324,7 +1569,7 @@
         'внимание к деталям': 'не терплю визуальный шум — цепляюсь к мелочам, пока всё не встанет на свои места',
         'спонтанность': 'могу внезапно загореться идеей и сразу сесть её делать',
         'юмор в стиле "угадай че сегодня выкину"': 'абсурдные и неожиданные шутки, к которым сложно быть готовым заранее',
-        'тип личности infp': 'интроверт-мечтатель: живу через эмоции, смыслы и творчество'
+        'infp': 'тип личности «посредник» (интроверт-мечтатель): живу через эмоции, личные ценности, смыслы и творчество, ценю искренность и глубину'
       };
 
       const DNI_NOTES = {
@@ -1403,10 +1648,11 @@
 
       const renderers = {
         about: () => {
-          const text = String(DATA.about || '')
-            .replace(/в соседней карточке есть список моих любимых игр/i, 'список любимых игр есть в отдельном разделе');
+          const text = String(DATA.about || '');
+          const age = String(DATA.years || '').split(' ')[0];
+          const ageLabel = age ? `${age} лет` : String(DATA.years || '');
           return `
-            <div class="section-kicker stagger" style="--i:0">${esc(DATA.name)} · ${esc(DATA.years)} · ${esc(DATA.location)}</div>
+            <div class="section-kicker stagger" style="--i:0">${esc(DATA.name)} · ${esc(ageLabel)} · ${esc(DATA.location)}</div>
             <p class="about-text stagger" style="--i:1">${esc(text)}</p>
           `;
         },
@@ -1414,7 +1660,7 @@
         projects: () => {
           const items = getProjectsList();
           return `
-            <div class="section-kicker stagger" style="--i:0">${items.length} проектов</div>
+            <div class="section-kicker stagger" style="--i:0">любимые проекты</div>
             <div class="projects-grid">
               ${items.map((p, idx) => `
                 <div class="project-item stagger" style="--i:${idx + 1}">
@@ -1452,7 +1698,7 @@
           return `
             <div class="two-cols">
               <div>
-                <h2 class="section-kicker stagger" style="--i:0">инструменты</h2>
+                <h2 class="section-kicker stagger" style="--i:0">чем делаю</h2>
                 <ul class="kv-list">
                   ${items.map((i, idx) => `
                     <li class="kv-item stagger" style="--i:${idx + 1}">
@@ -1463,7 +1709,7 @@
                 </ul>
               </div>
               <div>
-                <h2 class="section-kicker stagger" style="--i:0">сетап</h2>
+                <h2 class="section-kicker stagger" style="--i:0">на чём сижу</h2>
                 <ul class="kv-list">
                   ${(DATA.setup || []).map((i, idx) => `
                     <li class="kv-item stagger" style="--i:${idx + 1}">
@@ -1510,7 +1756,7 @@
         games: () => {
           const list = DATA.games || [];
           return `
-            <div class="section-kicker stagger" style="--i:0">${list.length} игр</div>
+            <div class="section-kicker stagger" style="--i:0">любимые тайтлы</div>
             <div class="games-grid">
               ${list.map((g, idx) => {
                 const title = typeof g === 'string' ? g : g.title;
@@ -1546,7 +1792,7 @@
         traits: () => {
           const list = DATA.traits || [];
           return `
-            <div class="section-kicker stagger" style="--i:0">${list.length} черт</div>
+            <div class="section-kicker stagger" style="--i:0">про меня как личность</div>
             <div class="type-flow">
               ${list.map((t, idx) => {
                 const note = TRAIT_NOTES[String(t).toLowerCase()] || '';
@@ -1567,7 +1813,7 @@
         dni: () => {
           const list = DATA.dni || [];
           return `
-            <div class="section-kicker stagger" style="--i:0">${list.length} пунктов</div>
+            <div class="section-kicker stagger" style="--i:0">не по пути</div>
             <div class="type-flow">
               ${list.map((d, idx) => {
                 const note = DNI_NOTES[String(d).toLowerCase()] || '';
@@ -1599,6 +1845,7 @@
       const footerMetaText = document.getElementById('footer-meta-text');
       const heroTitle = document.querySelector('.hero-title');
       const bdayCanvas = document.getElementById('bday-canvas');
+      const easterStage = document.getElementById('easter-stage');
 
       let currentSection = null;
       let swapTimer = null;
@@ -1623,6 +1870,8 @@
 
       let clockAltMode = false;
       let forcedBirthday = null;
+      let lastFooterHtml = '';
+      let footerFlashTimer = null;
 
       function getMskParts(now = new Date()) {
         return Object.fromEntries(mskPartsFmt.formatToParts(now).map((p) => [p.type, p.value]));
@@ -1660,8 +1909,11 @@
         return `мск ${hh}<span class="clock-colon">:</span>${mm}${bday ? ' · др' : ''}`;
       }
 
-      function renderFooterMeta(animate = false) {
-        const html = buildFooterMetaHtml();
+      function renderFooterMeta(animate = false, customHtml = null) {
+        if (customHtml === null && footerFlashTimer) return;
+        const html = customHtml !== null ? customHtml : buildFooterMetaHtml();
+        if (!animate && html === lastFooterHtml) return;
+        lastFooterHtml = html;
         if (!animate || mqReduce.matches) {
           footerMetaText.innerHTML = html;
           return;
@@ -1679,7 +1931,18 @@
         }, 140);
       }
 
+      function flashFooterMeta(text, duration = 2200) {
+        clearTimeout(footerFlashTimer);
+        renderFooterMeta(true, esc(text));
+        footerFlashTimer = setTimeout(() => {
+          footerFlashTimer = null;
+          renderFooterMeta(true);
+        }, duration);
+      }
+
       footerMeta.addEventListener('click', () => {
+        clearTimeout(footerFlashTimer);
+        footerFlashTimer = null;
         clockAltMode = !clockAltMode;
         renderFooterMeta(true);
       });
@@ -1930,14 +2193,18 @@
       });
 
       let logoHoldTimer = null;
+      let logoPointerId = null;
       let logoHoldStartX = 0;
       let logoHoldStartY = 0;
+      let logoSwipedUp = false;
       let suppressLogoClick = false;
 
       logoReset.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
+        logoPointerId = e.pointerId;
         logoHoldStartX = e.clientX;
         logoHoldStartY = e.clientY;
+        logoSwipedUp = false;
         clearTimeout(logoHoldTimer);
         logoHoldTimer = setTimeout(() => {
           suppressLogoClick = true;
@@ -1949,16 +2216,31 @@
       });
 
       logoReset.addEventListener('pointermove', (e) => {
-        if (!logoHoldTimer) return;
-        if (Math.abs(e.clientX - logoHoldStartX) > 8 || Math.abs(e.clientY - logoHoldStartY) > 8) {
+        if (e.pointerId !== logoPointerId || logoSwipedUp) return;
+        const dx = Math.abs(e.clientX - logoHoldStartX);
+        const dyUp = logoHoldStartY - e.clientY;
+        if (dyUp >= 24 && dx < 44) {
+          clearTimeout(logoHoldTimer);
+          logoHoldTimer = null;
+          logoSwipedUp = true;
+          suppressLogoClick = true;
+          triggerGdJump();
+          if (e.pointerType === 'touch' && navigator.vibrate) {
+            try { navigator.vibrate(8); } catch (_) {}
+          }
+          return;
+        }
+        if (logoHoldTimer && (dx > 8 || Math.abs(dyUp) > 8)) {
           clearTimeout(logoHoldTimer);
           logoHoldTimer = null;
         }
       });
 
-      const cancelLogoHold = () => {
+      const cancelLogoHold = (e) => {
+        if (e && e.pointerId !== undefined && e.pointerId !== logoPointerId) return;
         clearTimeout(logoHoldTimer);
         logoHoldTimer = null;
+        logoPointerId = null;
       };
 
       logoReset.addEventListener('pointerup', cancelLogoHold);
@@ -1998,6 +2280,8 @@
           setSection(null);
           return;
         }
+
+        handleKonamiKey(e.key);
 
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
@@ -2243,14 +2527,39 @@
         showGamePanel(btn);
       });
 
-      /* Доступность с клавиатуры: показывать пояснения при Tab-фокусе */
+      /* 3 быстрых тапа по заголовку раздела — швейцарская сетка */
+      let kickerTapCount = 0;
+      let kickerTapTimer = null;
+      contentStage.addEventListener('click', (e) => {
+        const kicker = e.target.closest('.section-kicker');
+        if (!kicker) return;
+        kickerTapCount += 1;
+        clearTimeout(kickerTapTimer);
+        if (kickerTapCount >= 3) {
+          kickerTapCount = 0;
+          toggleSwissGrid();
+          return;
+        }
+        kickerTapTimer = setTimeout(() => { kickerTapCount = 0; }, 520);
+      });
+
+      /* Доступность с клавиатуры: показывать пояснения при Tab-фокусе и убирать при уходе */
       contentStage.addEventListener('focusin', (e) => {
+        if (!e.target.matches || !e.target.matches(':focus-visible')) return;
         const proj = e.target.closest('[data-proj-desc]');
         if (proj) { showProjectPanel(proj); return; }
         const exp = e.target.closest('[data-explain]');
         if (exp) { showExplain(exp); return; }
         const game = e.target.closest('[data-game-idx]');
         if (game) showGamePanel(game);
+      });
+
+      contentStage.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget;
+        if (next && contentStage.contains(next)) return;
+        showProjectPanel(pinnedProjEl && contentStage.contains(pinnedProjEl) ? pinnedProjEl : null);
+        showExplain(pinnedExplainBtn && contentStage.contains(pinnedExplainBtn) ? pinnedExplainBtn : null);
+        showGamePanel(pinnedGameBtn && contentStage.contains(pinnedGameBtn) ? pinnedGameBtn : null);
       });
 
       /* Копирование по клику на сам ник с плавной сменой текста */
@@ -2334,6 +2643,9 @@
             return `«${s.charAt(0).toUpperCase()}${s.slice(1)}» — Мейбл Пайнс`;
           }
         }
+        if (idx === QUOTES.length) {
+          return '«25-й кадр: ты правда прокликал все 24 цитаты» — квалби';
+        }
         const q = QUOTES[idx];
         return `«${q[0]}» — ${q[1]}`;
       }
@@ -2358,6 +2670,7 @@
 
       function flashQuote(text, duration = 3400) {
         clearTimeout(quoteFlashTimer);
+        quoteBox.classList.remove('is-konami');
         swapQuoteText(text);
         quoteFlashTimer = setTimeout(() => {
           quoteFlashTimer = null;
@@ -2368,6 +2681,16 @@
       function nextQuote() {
         clearTimeout(quoteFlashTimer);
         quoteFlashTimer = null;
+        quoteBox.classList.remove('is-konami');
+        if (quoteIndex === QUOTES.length - 1) {
+          quoteIndex = QUOTES.length;
+          if (!mqReduce.matches) {
+            quoteBox.classList.add('is-frame25');
+            setTimeout(() => quoteBox.classList.remove('is-frame25'), 75);
+          }
+          swapQuoteText(formatPhrase(quoteIndex));
+          return;
+        }
         quoteIndex = quoteIndex < QUOTES.length - 1
           ? quoteIndex + 1
           : (DATA.status ? -1 : 0);
@@ -2383,21 +2706,181 @@
         }
       });
 
-      /* Секретные слова с клавиатуры (gd, flip, qualby — в любой раскладке) */
+      /* Секретные слова с клавиатуры (flip, gd, qualby, grid, objection, persona — в любой раскладке) */
       const RU_TO_EN = {
-        'п': 'g', 'в': 'd', 'а': 'f', 'д': 'l', 'ш': 'i', 'з': 'p',
-        'й': 'q', 'г': 'u', 'ф': 'a', 'и': 'b', 'н': 'y'
+        'й': 'q', 'ц': 'w', 'у': 'e', 'к': 'r', 'е': 't', 'н': 'y', 'г': 'u', 'ш': 'i', 'щ': 'o', 'з': 'p',
+        'ф': 'a', 'ы': 's', 'в': 'd', 'а': 'f', 'п': 'g', 'р': 'h', 'о': 'j', 'л': 'k', 'д': 'l',
+        'я': 'z', 'ч': 'x', 'с': 'c', 'м': 'v', 'и': 'b', 'т': 'n', 'ь': 'm'
       };
       const QUALBY_LINES = [
         'нашёл секрет. дальше тишина',
         'да, это я — можешь не проверять',
         'квалби на месте'
       ];
+      const HERO_TAP_LINES = [
+        'да, это всё ещё я',
+        'хватит тыкать в заголовок',
+        'ладно, ты нашёл ещё один секрет'
+      ];
+      const KONAMI_SEQ = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
       let secretBuf = '';
       let secretResetTimer = null;
+      let konamiPos = 0;
+      let konamiTimer = null;
       let gdAttempts = 50000;
       let logoAngle = 0;
       let qualbyLineIdx = 0;
+      let heroTapIdx = 0;
+      let easterClearTimer = null;
+      let aaAudio = null;
+      let p5Audio = null;
+
+      function playLazySfx(kind) {
+        try {
+          if (kind === 'aa') {
+            if (!aaAudio) {
+              aaAudio = new Audio('assets/easter/aa-objection.mp3');
+              aaAudio.volume = 0.85;
+            }
+            aaAudio.currentTime = 0;
+            aaAudio.play().catch(() => {});
+          } else if (kind === 'p5') {
+            if (!p5Audio) {
+              p5Audio = new Audio('assets/easter/p5-cutin.mp3');
+              p5Audio.volume = 0.85;
+            }
+            p5Audio.currentTime = 0;
+            p5Audio.play().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      function triggerGdJump() {
+        gdAttempts += 1;
+        const from = logoAngle;
+        logoAngle += 90;
+        if (logoGlyph) {
+          logoGlyph.style.setProperty('--gd-from', `${from}deg`);
+          logoGlyph.style.setProperty('--gd-mid', `${from + 45}deg`);
+          logoGlyph.style.setProperty('--gd-to', `${logoAngle}deg`);
+          logoGlyph.style.transform = `rotate(${logoAngle}deg)`;
+        }
+        triggerLogoAnim('is-gd-jump');
+        const label = `attempt ${gdAttempts}`;
+        if (getComputedStyle(quoteBox).display === 'none') {
+          flashFooterMeta(label, 2000);
+        } else {
+          flashQuote(label);
+        }
+      }
+
+      function toggleSwissGrid() {
+        const on = document.documentElement.classList.toggle('has-swiss-grid');
+        announce(on ? 'швейцарская сетка включена' : 'швейцарская сетка выключена');
+        return on;
+      }
+
+      function triggerObjection() {
+        playLazySfx('aa');
+        clearTimeout(easterClearTimer);
+        if (!mqReduce.matches) {
+          layoutEl.classList.remove('is-aa-shake');
+          void layoutEl.offsetWidth;
+          layoutEl.classList.add('is-aa-shake');
+          setTimeout(() => layoutEl.classList.remove('is-aa-shake'), 300);
+        }
+        if (easterStage) {
+          easterStage.innerHTML = `
+            <div class="aa-layer">
+              <div class="aa-flash"></div>
+              <img class="aa-img" src="assets/easter/aa-objection.webp" alt="">
+            </div>
+          `;
+          easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 1480);
+        }
+        flashQuote('протестую!', 2600);
+      }
+
+      function triggerPersonaCutIn() {
+        playLazySfx('p5');
+        clearTimeout(easterClearTimer);
+        if (easterStage) {
+          easterStage.innerHTML = `
+            <div class="p5-layer">
+              <div class="p5-flash"></div>
+              <svg class="p5-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <clipPath id="p5-slash-clip">
+                    <path d="M -80 610 L 160 530 L 290 505 L 430 445 L 555 430 L 710 365 L 860 350 L 1015 290 L 1160 280 L 1320 225 L 1510 215 L 1705 160 L 2000 120 L 2000 595 L 1740 615 L 1560 660 L 1400 665 L 1220 715 L 1060 725 L 890 775 L 720 785 L 545 835 L 385 830 L 210 875 L -80 865 Z"/>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#p5-slash-clip)">
+                  <rect x="-100" y="80" width="2120" height="860" fill="#e60012"/>
+                  <g class="p5-streaks" opacity="0.24" fill="#000">
+                    <polygon points="-360,575 2280,105 2280,145 -360,615"/>
+                    <polygon points="-360,720 2280,320 2280,375 -360,775"/>
+                    <polygon points="-360,845 2280,490 2280,520 -360,875"/>
+                  </g>
+                  <g class="p5-joker-wrap">
+                    <image href="assets/easter/p5-joker-cutin.webp" x="150" y="165" width="1580" height="632" transform="rotate(-5.5 960 540)" preserveAspectRatio="xMidYMid meet"/>
+                  </g>
+                </g>
+                <path class="p5-edge-top" d="M -80 620 L 130 515 L 255 495 L 390 420 L 520 412 L 690 335 L 820 332 L 995 260 L 1140 258 L 1300 195 L 1480 196 L 1690 130 L 2000 96 L 2000 154 L 1710 185 L 1515 240 L 1335 248 L 1170 302 L 1020 310 L 865 368 L 720 380 L 560 445 L 435 458 L 295 520 L 165 545 L -80 648 Z" fill="#ffffff" stroke="#000000" stroke-width="18" stroke-linejoin="miter"/>
+                <path class="p5-edge-bot" d="M -80 845 L 195 855 L 365 805 L 530 812 L 705 760 L 875 752 L 1045 700 L 1205 692 L 1385 640 L 1545 636 L 1730 588 L 2000 562 L 2000 622 L 1745 642 L 1565 688 L 1405 692 L 1230 742 L 1065 752 L 895 804 L 725 814 L 555 866 L 390 858 L 215 908 L -80 892 Z" fill="#ffffff" stroke="#000000" stroke-width="18" stroke-linejoin="miter"/>
+                <g class="p5-splatters" fill="#ffffff" stroke="#000000" stroke-width="10" stroke-linejoin="miter">
+                  <polygon points="220,420 345,355 370,378 275,432"/>
+                  <polygon points="585,320 715,245 760,262 845,235 895,260 740,305 625,338"/>
+                  <polygon points="955,212 1030,188 1042,206 968,225"/>
+                  <polygon points="560,915 705,840 735,862 630,928 590,948"/>
+                  <polygon points="755,895 840,852 862,870 780,910"/>
+                </g>
+                <g class="p5-buchi" fill="#ffffff" stroke="#000000" stroke-width="22" stroke-linejoin="miter" stroke-linecap="square">
+                  <path d="M 1165 205 L 1545 70 L 1715 48 L 1545 395 L 1425 465 L 1575 182 L 1215 288 Z"/>
+                  <path d="M 1695 105 L 1805 18 L 1835 55 L 1720 142 Z"/>
+                  <path d="M 1745 162 L 1865 78 L 1892 118 L 1770 202 Z"/>
+                  <path d="M 1495 452 L 1775 318 L 1810 370 L 1655 442 L 1642 505 L 1845 415 L 1872 472 L 1632 575 L 1565 745 L 1475 780 L 1545 612 L 1385 678 L 1365 622 L 1562 540 L 1575 478 L 1510 505 Z"/>
+                  <path d="M 1615 720 L 1672 685 L 1698 775 L 1642 802 Z"/>
+                  <path d="M 1705 680 L 1762 645 L 1785 732 L 1730 760 Z"/>
+                  <path d="M 1815 628 L 1872 605 L 1775 885 L 1710 912 Z"/>
+                </g>
+              </svg>
+            </div>
+          `;
+          easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 1780);
+        }
+        flashQuote('take your time', 3200);
+      }
+
+      const KONAMI_CHEATSHEET = [
+        '1–7, ← →, esc — навигация',
+        'flip — инверсия день / ночь',
+        'gd / свайп вверх по лого — прыжок куба',
+        'grid / 3× шапка раздела — швейцарская сетка',
+        'persona — кат-ин джокера',
+        'objection — протест',
+        'qualby / 5× заголовок — секретные фразы'
+      ].join('\n');
+
+      function handleKonamiKey(rawKey) {
+        const lower = rawKey.toLowerCase();
+        const norm = RU_TO_EN[lower] || lower;
+        if (norm === KONAMI_SEQ[konamiPos]) {
+          konamiPos += 1;
+          clearTimeout(konamiTimer);
+          konamiTimer = setTimeout(() => { konamiPos = 0; }, 2200);
+          if (konamiPos === KONAMI_SEQ.length) {
+            konamiPos = 0;
+            clearTimeout(quoteFlashTimer);
+            quoteFlashTimer = null;
+            triggerLogoAnim('is-pulse');
+            launchBirthdayConfetti();
+            quoteBox.classList.add('is-konami');
+            swapQuoteText(KONAMI_CHEATSHEET);
+          }
+        } else {
+          konamiPos = norm === KONAMI_SEQ[0] ? 1 : 0;
+        }
+      }
 
       function handleSecretKey(rawKey) {
         const lower = rawKey.toLowerCase();
@@ -2413,21 +2896,20 @@
           toggleInvert();
         } else if (secretBuf.endsWith('gd')) {
           secretBuf = '';
-          gdAttempts += 1;
-          const from = logoAngle;
-          logoAngle += 90;
-          if (logoGlyph) {
-            logoGlyph.style.setProperty('--gd-from', `${from}deg`);
-            logoGlyph.style.setProperty('--gd-mid', `${from + 45}deg`);
-            logoGlyph.style.setProperty('--gd-to', `${logoAngle}deg`);
-            logoGlyph.style.transform = `rotate(${logoAngle}deg)`;
-          }
-          triggerLogoAnim('is-gd-jump');
-          flashQuote(`attempt ${gdAttempts}`);
+          triggerGdJump();
         } else if (secretBuf.endsWith('qualby')) {
           secretBuf = '';
           triggerLogoAnim('is-pulse');
           flashQuote(QUALBY_LINES[qualbyLineIdx++ % QUALBY_LINES.length]);
+        } else if (secretBuf.endsWith('grid')) {
+          secretBuf = '';
+          toggleSwissGrid();
+        } else if (secretBuf.endsWith('objection')) {
+          secretBuf = '';
+          triggerObjection();
+        } else if (secretBuf.endsWith('persona')) {
+          secretBuf = '';
+          triggerPersonaCutIn();
         }
       }
 
@@ -2502,6 +2984,14 @@
         const step = () => {
           const cw = window.innerWidth;
           const ch = window.innerHeight;
+          const curDpr = Math.min(window.devicePixelRatio || 1, 2);
+          const tw = Math.round(cw * curDpr);
+          const th = Math.round(ch * curDpr);
+          if (bdayCanvas.width !== tw || bdayCanvas.height !== th) {
+            bdayCanvas.width = tw;
+            bdayCanvas.height = th;
+            ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+          }
           ctx.clearRect(0, 0, cw, ch);
           bdayParticles = bdayParticles.filter((p) => p.life > 0.02 && p.y < ch + 30);
           for (const p of bdayParticles) {
@@ -2524,7 +3014,7 @@
           if (bdayParticles.length) {
             bdayRaf = requestAnimationFrame(step);
           } else {
-            ctx.clearRect(0, 0, w, h);
+            ctx.clearRect(0, 0, cw, ch);
             bdayRaf = null;
           }
         };
@@ -2532,8 +3022,28 @@
       }
 
       if (heroTitle) {
-        heroTitle.addEventListener('click', () => {
-          if (isBirthdayNow()) launchBirthdayConfetti();
+        let heroTaps = 0;
+        let heroTapTimer = null;
+        heroTitle.addEventListener('click', (e) => {
+          if (isBirthdayNow()) {
+            launchBirthdayConfetti();
+            return;
+          }
+          heroTaps += 1;
+          clearTimeout(heroTapTimer);
+          if (heroTaps >= 5) {
+            e.stopPropagation();
+            heroTaps = 0;
+            triggerLogoAnim('is-pulse');
+            const msg = HERO_TAP_LINES[heroTapIdx++ % HERO_TAP_LINES.length];
+            if (getComputedStyle(quoteBox).display === 'none') {
+              flashFooterMeta(msg, 2400);
+            } else {
+              flashQuote(msg);
+            }
+            return;
+          }
+          heroTapTimer = setTimeout(() => { heroTaps = 0; }, 900);
         });
       }
 
@@ -2604,6 +3114,17 @@
         confetti() {
           launchBirthdayConfetti();
           return 'залп запущен';
+        },
+        grid() {
+          return toggleSwissGrid() ? 'сетка включена' : 'сетка выключена';
+        },
+        objection() {
+          triggerObjection();
+          return 'OBJECTION!';
+        },
+        persona() {
+          triggerPersonaCutIn();
+          return 'Persona 5 cut-in запущен';
         },
         reset() {
           forcedBirthday = null;

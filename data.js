@@ -11,7 +11,7 @@ const BIO_DATA = {
       "list": "endeavouros (arch linux), zsh, ии-агенты"
     },
     {
-      "cat": "стэк",
+      "cat": "стек",
       "list": "python, rust, html, css, javascript, git"
     },
     {
@@ -246,7 +246,7 @@ const BIO_DATA = {
     "внимание к деталям",
     "спонтанность",
     "юмор в стиле \"угадай че сегодня выкину\"",
-    "тип личности infp"
+    "infp"
   ],
   "dni": [
     "любая нетерпимость",
