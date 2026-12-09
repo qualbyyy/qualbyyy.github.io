@@ -22,11 +22,11 @@
   <meta name="twitter:image" content="https://qualby.ru/og-card.png">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
 
-  <!-- Lytkin + логотип -->
-  <link rel="preload" href="https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-Medium.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Локальный Lytkin + логотип -->
+  <link rel="preload" href="fonts/lytkin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lytkin-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lytkin-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lytkin-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="logo-glyph.svg" as="image" type="image/svg+xml">
 
   <!-- Заглавный шрифт Unbounded -->
@@ -40,28 +40,28 @@
       font-style: normal;
       font-weight: 400;
       font-display: swap;
-      src: url("https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-Regular.woff2") format("woff2");
+      src: url("fonts/lytkin-400.woff2") format("woff2");
     }
     @font-face {
       font-family: "Lytkin";
       font-style: normal;
       font-weight: 500;
       font-display: swap;
-      src: url("https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-Medium.woff2") format("woff2");
+      src: url("fonts/lytkin-500.woff2") format("woff2");
     }
     @font-face {
       font-family: "Lytkin";
       font-style: normal;
       font-weight: 600;
       font-display: swap;
-      src: url("https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-SemiBold.woff2") format("woff2");
+      src: url("fonts/lytkin-600.woff2") format("woff2");
     }
     @font-face {
       font-family: "Lytkin";
       font-style: normal;
       font-weight: 700;
       font-display: swap;
-      src: url("https://cdn.jsdelivr.net/gh/collectivetypeworks/Lytkin@5495de8b800bccfa0d87ae009d83e6dec08f8da8/fonts/webfonts/Lytkin-Bold.woff2") format("woff2");
+      src: url("fonts/lytkin-700.woff2") format("woff2");
     }
 
     :root {
@@ -1661,67 +1661,47 @@
       const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
       function getProjectsList() {
-        const list = [
-          {
-            name: 'locus',
-            desc: 'векторный редактор для linux и windows с фокусом на удобство для колледжей',
-            url: 'https://qualby.ru/locus/'
-          },
-          {
-            name: 'qplate',
-            desc: 'конструктор сайтов в моём собственном дизайн-коде',
-            url: 'https://qualby.ru/qplate',
-            mirror: 'https://qplate.pages.dev'
-          },
-          {
-            name: 'native home',
-            desc: 'минималистичный плагин decky loader для steam deck с логотипами игр и быстрыми действиями',
-            url: 'https://github.com/qualbyyy/decky-native-home'
-          }
-        ];
-
-        const knownDesc = {
-          qsak: 'швейцарский нож всех форматов, компрессия файлов и удобный инструмент',
-          gdlcheckbot: 'telegram-бот для проверки уровней, демонов и рекордов в demonlist.org'
-        };
-
-        (DATA.stack || []).forEach((item) => {
-          if (!Array.isArray(item.links)) return;
-          item.links
-            .slice()
-            .sort((a, b) => {
-              const order = { gdlcheckbot: 0, qsak: 1 };
-              return (order[a.text.replace(/^@/, '')] ?? 99) - (order[b.text.replace(/^@/, '')] ?? 99);
-            })
-            .forEach((l) => {
-              const name = l.text.replace(/^@/, '');
-              list.push({
-                name,
-                desc: knownDesc[name] || item.list,
-                url: l.url
-              });
-            });
-        });
-
-        list.push({
-          name: 'mskmeetsgmd',
-          desc: 'сайт для удобного просмотра информации по сходкам ГДшеров из Москвы',
-          url: 'https://mskmeethub.pages.dev',
-          note: 'нужен обход/впн'
-        });
-
+        const list = Array.isArray(DATA.projects) ? DATA.projects.slice() : [];
         (DATA.posts || []).forEach((p) => {
           list.push({ name: p.title || 'пост', desc: p.excerpt || p.date || '', url: p.url || '' });
         });
-
         return list;
+      }
+
+      function parseBirthday() {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(DATA.birthday || ''));
+        if (!m) return { year: null, month: 1, day: 11 };
+        return { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
+      }
+
+      function formatAgeYears(n) {
+        const mod100 = n % 100;
+        const mod10 = n % 10;
+        if (mod100 >= 11 && mod100 <= 14) return `${n} лет`;
+        if (mod10 === 1) return `${n} год`;
+        if (mod10 >= 2 && mod10 <= 4) return `${n} года`;
+        return `${n} лет`;
+      }
+
+      function getAgeLabel(now = new Date()) {
+        const b = parseBirthday();
+        if (b.year) {
+          const p = getMskParts(now);
+          const y = Number(p.year);
+          const m = Number(p.month);
+          const d = Number(p.day);
+          let age = y - b.year;
+          if (m < b.month || (m === b.month && d < b.day)) age -= 1;
+          if (age > 0) return formatAgeYears(age);
+        }
+        const fallback = String(DATA.years || '').split(' ')[0];
+        return fallback ? formatAgeYears(Number(fallback)) : String(DATA.years || '');
       }
 
       const renderers = {
         about: () => {
           const text = String(DATA.about || '');
-          const age = String(DATA.years || '').split(' ')[0];
-          const ageLabel = age ? `${age} лет` : String(DATA.years || '');
+          const ageLabel = getAgeLabel();
           return `
             <div class="section-kicker stagger" style="--i:0">${esc(DATA.name)} · ${esc(ageLabel)} · ${esc(DATA.location)}</div>
             <p class="about-text stagger" style="--i:1">${esc(text)}</p>
@@ -1928,6 +1908,7 @@
       /* Живое московское время в футере + тугл (дата и разница поясов) */
       const mskPartsFmt = new Intl.DateTimeFormat('ru-RU', {
         timeZone: 'Europe/Moscow',
+        year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
         day: 'numeric',
@@ -1950,8 +1931,9 @@
 
       function isBirthdayNow(now = new Date()) {
         if (forcedBirthday !== null) return forcedBirthday;
+        const b = parseBirthday();
         const p = getMskParts(now);
-        return Number(p.month) === 1 && Number(p.day) === 11;
+        return Number(p.month) === b.month && Number(p.day) === b.day;
       }
 
       function formatTzDiff(diffMin) {
