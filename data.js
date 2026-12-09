@@ -57,103 +57,83 @@ const BIO_DATA = {
     {
       "tag": "@qualbyyy",
       "desc": "личный блог",
-      "url": "https://t.me/qualbyyy",
-      "list": "личный блог"
+      "url": "https://t.me/qualbyyy"
     },
     {
       "tag": "@gmdarchive",
       "desc": "про историю geometry dash",
-      "url": "https://t.me/gmdarchive",
-      "list": "про историю geometry dash"
+      "url": "https://t.me/gmdarchive"
     },
     {
       "tag": "@gmdshodki",
       "desc": "сходки гдшеров",
-      "url": "https://t.me/gmdshodki",
-      "list": "сходки гдшеров"
+      "url": "https://t.me/gmdshodki"
     },
     {
       "tag": "@mskmeethub",
       "desc": "группа сходок мск гдшеров",
-      "url": "https://t.me/mskmeethub",
-      "list": "группа сходок мск гдшеров"
+      "url": "https://t.me/mskmeethub"
     },
     {
       "tag": "@квалби",
       "desc": "личный канал с 8 админами",
-      "url": "https://t.me/+9K6MPXTM8I42ZjRi",
-      "list": "личный канал с 8 админами"
+      "url": "https://t.me/+9K6MPXTM8I42ZjRi"
     }
   ],
   "accounts": [
     {
       "platform": "github",
       "value": "qualbyyy",
-      "url": "https://github.com/qualbyyy",
-      "copyable": false
+      "url": "https://github.com/qualbyyy"
     },
     {
       "platform": "steam",
       "value": "qualbyyy",
-      "url": "https://steamcommunity.com/id/qualbyyy",
-      "copyable": false
+      "url": "https://steamcommunity.com/id/qualbyyy"
     },
     {
       "platform": "discord",
-      "value": "qualbyyyy",
-      "copyable": true,
-      "url": ""
+      "value": "qualbyyyy"
     },
     {
       "platform": "xbox",
-      "value": "alpine9373",
-      "copyable": true,
-      "url": ""
+      "value": "alpine9373"
     },
     {
       "platform": "twitter",
       "value": "qualbyy",
-      "url": "https://x.com/qualbyy",
-      "copyable": false
+      "url": "https://x.com/qualbyy"
     },
     {
       "platform": "tiktok",
-      "value": "qualbyy",
-      "copyable": true,
-      "url": ""
+      "value": "qualbyy"
     }
   ],
   "setup": [
     {
       "key": "телефон",
-      "val": "samsung galaxy s25 12/256 gb",
-      "tag": "телефон"
+      "val": "samsung galaxy s25 12/256 gb"
     },
     {
       "key": "лаптоп",
-      "val": "acer swift 1 sf114-32",
-      "tag": "лаптоп"
+      "val": "acer swift 1 sf114-32"
     },
     {
       "key": "приставка",
-      "val": "steam deck lcd 256+512 gb",
-      "tag": "приставка"
+      "val": "steam deck lcd 256+512 gb"
     },
     {
       "key": "геймпад",
-      "val": "gamesir cyclone 2, gamesir x2",
-      "tag": "геймпад"
+      "val": "gamesir cyclone 2, gamesir x2"
     },
     {
       "key": "наушники",
-      "val": "marshall major iv",
-      "tag": "наушники"
+      "val": "marshall major iv"
     }
   ],
   "games": [
     {
       "title": "geometry dash",
-      "key": "gmd",
       "ign": "qualbyyyy",
       "details": [
         {
@@ -168,93 +148,46 @@ const BIO_DATA = {
           "label": "попытки",
           "val": "~50.000 attempts"
         }
-      ],
-      "tag": "geometry dash"
+      ]
     },
     {
       "title": "minecraft",
-      "key": "mcft",
       "ign": "qualbyy",
       "details": [
         {
           "label": "аккаунт",
           "val": "лицензия (licensed)"
         }
-      ],
-      "tag": "minecraft"
+      ]
     },
     {
       "title": "forza horizon 6",
-      "key": "frza",
       "ign": "qualbyyy",
       "details": [
         {
           "label": "уровень",
           "val": "100+ lvl"
         }
-      ],
-      "tag": "forza horizon 6"
+      ]
     },
     {
       "title": "fortnite",
-      "key": "fort",
       "ign": "qualbyy / alpine9373",
       "details": [
         {
           "label": "платформа",
           "val": "epic games / xbox"
         }
-      ],
-      "tag": "fortnite"
+      ]
     },
-    {
-      "title": "persona 3 / 4 / 5",
-      "tag": "persona 3 / 4 / 5",
-      "ign": "",
-      "key": ""
-    },
-    {
-      "title": "cyberpunk 2077",
-      "tag": "cyberpunk 2077",
-      "ign": "",
-      "key": ""
-    },
-    {
-      "title": "dispatch",
-      "tag": "dispatch",
-      "ign": "",
-      "key": ""
-    },
-    {
-      "title": "denshattack",
-      "tag": "denshattack",
-      "ign": "",
-      "key": ""
-    },
-    {
-      "title": "sonic racing crossworlds",
-      "tag": "sonic racing crossworlds",
-      "ign": "",
-      "key": ""
-    },
-    {
-      "title": "super smash bros. ultimate",
-      "tag": "super smash bros. ultimate",
-      "ign": "",
-      "key": ""
-    },
-    {
-      "title": "minecraft dungeons 1 / 2",
-      "tag": "minecraft dungeons 1 / 2",
-      "ign": "",
-      "key": ""
-    },
-    {
-      "title": "ace attorney",
-      "tag": "ace attorney",
-      "ign": "",
-      "key": ""
-    }
+    { "title": "persona 3 / 4 / 5" },
+    { "title": "cyberpunk 2077" },
+    { "title": "dispatch" },
+    { "title": "denshattack" },
+    { "title": "sonic racing crossworlds" },
+    { "title": "super smash bros. ultimate" },
+    { "title": "minecraft dungeons 1 / 2" },
+    { "title": "ace attorney" }
   ],
   "traits": [
     "сентиментальность",
@@ -268,6 +201,18 @@ const BIO_DATA = {
     "непредсказуемый юмор",
     "infj-t"
   ],
+  "traitNotes": {
+    "сентиментальность": "привязываюсь к мелочам, моментам и вещам с историей",
+    "креативность": "люблю придумывать своё — от визуала и типографики до странных пет-проектов",
+    "стеснительность": "с незнакомыми открываюсь не сразу, но со своими быстро осваиваюсь",
+    "искренность": "говорю от души и без двойного дна, не люблю притворяться",
+    "прямота": "без лишней воды и расшаркиваний — сразу говорю, что нравится, а что нет",
+    "адаптивность": "спокойно подстраиваюсь под новые обстоятельства и быстро втягиваюсь",
+    "внимание к деталям": "не терплю визуальный шум — цепляюсь к мелочам, пока всё не встанет на свои места",
+    "спонтанность": "могу внезапно загореться идеей и сразу сесть её делать",
+    "непредсказуемый юмор": "абсурдные и неожиданные шутки в стиле «угадай, че сегодня выкину»",
+    "infj-t": "интроверт с развитой интуицией и эмпатией: пропускаю всё через себя, ищу глубину, цельный смысл и честный контакт с людьми"
+  },
   "dni": [
     "любая нетерпимость",
     "радикалы",
@@ -278,6 +223,14 @@ const BIO_DATA = {
     "беспардонные",
     "фальшь и намёки"
   ],
-  "posts": [],
-  "footer": ".био в вечной бете - детали будут долетать и меняться по мере того, как я о них вспоминаю."
+  "dniNotes": {
+    "любая нетерпимость": "трансфобия, гомофобия, ксенофобия и любая предвзятость к людям за то, кто они",
+    "радикалы": "крайние взгляды, излишняя политизированность и нежелание слышать других",
+    "токсичные": "постоянный негатив, агрессия, язвительность и желание задеть на ровном месте",
+    "высокомерные": "снобизм, общение свысока и деление людей на «правильных» и «недостойных»",
+    "душнилы": "вечные придирки к мелочам, занудство и споры ради спора",
+    "навязчивые": "когда не чувствуют личных границ и не понимают слово «нет»",
+    "беспардонные": "наглость, отсутствие такта и неуважение к чужому личному пространству",
+    "фальшь и намёки": "лицемерие и пассивные намёки вместо простого прямого разговора"
+  }
 };

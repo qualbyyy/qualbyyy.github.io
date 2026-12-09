@@ -21,20 +21,64 @@
   <meta name="twitter:description" content="Личный сайт-биография Саши (qualbyy): обо мне, проекты, стек, ссылки, игры, черты и табу.">
   <meta name="twitter:image" content="https://qualby.ru/og-card.png">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Саша",
+      "alternateName": "qualbyy",
+      "url": "https://qualby.ru/",
+      "image": "https://qualby.ru/og-card.png",
+      "sameAs": [
+        "https://github.com/qualbyyy",
+        "https://steamcommunity.com/id/qualbyyy",
+        "https://x.com/qualbyy",
+        "https://t.me/qualbyyy"
+      ]
+    }
+  </script>
+  <script>
+    (() => {
+      try {
+        const p = new URLSearchParams(location.search).get('preview');
+        const saved = sessionStorage.getItem('qualby-theme');
+        const h = new Date().getHours();
+        const inverted = p === 'night' ? true : p === 'day' ? false : saved === 'night' ? true : saved === 'day' ? false : (h >= 21 || h < 7);
+        if (inverted) {
+          document.documentElement.classList.add('is-inverted');
+          const m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#eee4d4');
+        }
+      } catch {}
+    })();
+  </script>
 
-  <!-- Локальный Lytkin + логотип -->
+  <!-- Локальные шрифты Lytkin + Unbounded + логотип -->
   <link rel="preload" href="fonts/lytkin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lytkin-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lytkin-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lytkin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="logo-glyph.svg" as="image" type="image/svg+xml">
 
-  <!-- Заглавный шрифт Unbounded -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
-
   <style>
+    @font-face {
+      font-family: "Unbounded";
+      font-style: normal;
+      font-weight: 500 600;
+      font-display: swap;
+      src: url("fonts/unbounded-cyrillic.woff2") format("woff2");
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "Unbounded";
+      font-style: normal;
+      font-weight: 500 600;
+      font-display: swap;
+      src: url("fonts/unbounded-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
     @font-face {
       font-family: "Lytkin";
       font-style: normal;
@@ -1630,29 +1674,8 @@
       const VALID_SECTIONS = ['about', 'projects', 'stack', 'links', 'games', 'traits', 'dni'];
       const TALL_SECTIONS = new Set(['links', 'games']);
 
-      const TRAIT_NOTES = {
-        'сентиментальность': 'привязываюсь к мелочам, моментам и вещам с историей',
-        'креативность': 'люблю придумывать своё — от визуала и типографики до странных пет-проектов',
-        'стеснительность': 'с незнакомыми открываюсь не сразу, но со своими быстро осваиваюсь',
-        'искренность': 'говорю от души и без двойного дна, не люблю притворяться',
-        'прямота': 'без лишней воды и расшаркиваний — сразу говорю, что нравится, а что нет',
-        'адаптивность': 'спокойно подстраиваюсь под новые обстоятельства и быстро втягиваюсь',
-        'внимание к деталям': 'не терплю визуальный шум — цепляюсь к мелочам, пока всё не встанет на свои места',
-        'спонтанность': 'могу внезапно загореться идеей и сразу сесть её делать',
-        'непредсказуемый юмор': 'абсурдные и неожиданные шутки в стиле «угадай, че сегодня выкину»',
-        'infj-t': 'интроверт с развитой интуицией и эмпатией: пропускаю всё через себя, ищу глубину, цельный смысл и честный контакт с людьми'
-      };
-
-      const DNI_NOTES = {
-        'любая нетерпимость': 'трансфобия, гомофобия, ксенофобия и любая предвзятость к людям за то, кто они',
-        'радикалы': 'крайние взгляды, излишняя политизированность и нежелание слышать других',
-        'токсичные': 'постоянный негатив, агрессия, язвительность и желание задеть на ровном месте',
-        'высокомерные': 'снобизм, общение свысока и деление людей на «правильных» и «недостойных»',
-        'душнилы': 'вечные придирки к мелочам, занудство и споры ради спора',
-        'навязчивые': 'когда не чувствуют личных границ и не понимают слово «нет»',
-        'беспардонные': 'наглость, отсутствие такта и неуважение к чужому личному пространству',
-        'фальшь и намёки': 'лицемерие и пассивные намёки вместо простого прямого разговора'
-      };
+      const TRAIT_NOTES = DATA.traitNotes || {};
+      const DNI_NOTES = DATA.dniNotes || {};
 
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
@@ -2225,14 +2248,32 @@
         return h >= 21 || h < 7;
       }
 
-      function applyTheme(inverted, silent = false) {
+      const THEME_STORAGE_KEY = 'qualby-theme';
+
+      function getSavedTheme() {
+        try {
+          return sessionStorage.getItem(THEME_STORAGE_KEY);
+        } catch {
+          return null;
+        }
+      }
+
+      function saveTheme(mode) {
+        try {
+          if (mode === null) sessionStorage.removeItem(THEME_STORAGE_KEY);
+          else sessionStorage.setItem(THEME_STORAGE_KEY, mode);
+        } catch {}
+      }
+
+      function applyTheme(inverted, silent = false, persist = false) {
         document.documentElement.classList.toggle('is-inverted', inverted);
         if (themeColorMeta) themeColorMeta.setAttribute('content', inverted ? '#eee4d4' : '#362d23');
+        if (persist) saveTheme(inverted ? 'night' : 'day');
         if (!silent) announce(inverted ? 'ночная палитра' : 'дневная палитра');
       }
 
       function toggleInvert() {
-        applyTheme(!document.documentElement.classList.contains('is-inverted'));
+        applyTheme(!document.documentElement.classList.contains('is-inverted'), false, true);
       }
 
       function triggerLogoAnim(cls) {
@@ -3100,31 +3141,10 @@
         });
       }
 
-      /* Живой заголовок вкладки */
-      const AWAY_TITLES = [
-        'квалби · заглядывай ещё',
-        'квалби · на связи',
-        'квалби · скоро вернусь'
-      ];
-      let awayTitleIdx = 0;
-
-      function getBaseTitle() {
-        return isBirthdayNow() ? 'квалби · 11 января' : 'квалби';
-      }
-
-      function syncTitle() {
-        document.title = document.hidden
-          ? AWAY_TITLES[awayTitleIdx++ % AWAY_TITLES.length]
-          : getBaseTitle();
-      }
-
-      document.addEventListener('visibilitychange', syncTitle);
-
       function syncBirthday(withBurst = false) {
         const bday = isBirthdayNow();
         document.documentElement.classList.toggle('is-birthday', bday);
         renderFooterMeta(false);
-        syncTitle();
         if (quoteIndex < 0 && !quoteFlashTimer) {
           quoteBox.textContent = formatPhrase(quoteIndex);
         }
@@ -3136,10 +3156,13 @@
 
       /* Автоматическое разделение день/ночь + ?preview=day|night|birthday */
       const previewMode = new URLSearchParams(location.search).get('preview');
+      const savedTheme = getSavedTheme();
       if (previewMode === 'day') {
         applyTheme(false, true);
       } else if (previewMode === 'night') {
         applyTheme(true, true);
+      } else if (savedTheme === 'day' || savedTheme === 'night') {
+        applyTheme(savedTheme === 'night', true);
       } else {
         applyTheme(isLocalNight(), true);
       }
@@ -3152,11 +3175,11 @@
       /* Команды для проверки в консоли браузера */
       window.qualbyDebug = {
         day() {
-          applyTheme(false, false);
+          applyTheme(false, false, true);
           return 'включён дневной режим';
         },
         night() {
-          applyTheme(true, false);
+          applyTheme(true, false, true);
           return 'включён ночной режим';
         },
         birthday() {
@@ -3181,6 +3204,7 @@
         },
         reset() {
           forcedBirthday = null;
+          saveTheme(null);
           applyTheme(isLocalNight(), true);
           syncBirthday(false);
           return 'возвращён реальный режим по времени и дате';
