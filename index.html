@@ -463,12 +463,53 @@
 
     .project-name {
       display: inline-flex;
-      align-items: baseline;
-      gap: 0.25rem;
+      align-items: center;
+      gap: 0.3125rem;
       font-size: 0.90625rem;
       font-weight: 500;
       color: var(--dark-text);
       transition: color 0.18s ease, transform 0.2s var(--ease);
+    }
+
+    .project-icon {
+      width: 0.95em;
+      height: 0.95em;
+      flex: 0 0 auto;
+      display: inline-block;
+      color: currentColor;
+      opacity: 0.88;
+      transition: opacity 0.22s ease, transform 0.36s var(--ease);
+    }
+
+    .project-icon--locus .locus-leaf-l,
+    .project-icon--locus .locus-leaf-b {
+      transition: transform 0.38s var(--ease), opacity 0.24s ease;
+    }
+
+    .project-icon--locus .locus-handle {
+      transform-origin: 291px 231px;
+      transition: transform 0.42s var(--ease);
+    }
+
+    a.project-name.is-active .project-icon--locus,
+    .project-item.is-expanded .project-icon--locus {
+      opacity: 1;
+    }
+
+    a.project-name.is-active .project-icon--locus .locus-handle,
+    .project-item.is-expanded .project-icon--locus .locus-handle {
+      transform: rotate(-13deg) scale(1.06);
+    }
+
+    a.project-name.is-active .project-icon--locus .locus-leaf-l,
+    .project-item.is-expanded .project-icon--locus .locus-leaf-l {
+      transform: translate(-6px, -6px);
+      opacity: 0.82;
+    }
+
+    a.project-name.is-active .project-icon--locus .locus-leaf-b,
+    .project-item.is-expanded .project-icon--locus .locus-leaf-b {
+      transform: translate(6px, 6px);
     }
 
     a.project-name.is-active {
@@ -493,6 +534,23 @@
       a.project-name:hover {
         color: var(--dark-accent);
         transform: translateY(-1px);
+      }
+
+      a.project-name:hover .project-icon--locus {
+        opacity: 1;
+      }
+
+      a.project-name:hover .project-icon--locus .locus-handle {
+        transform: rotate(-13deg) scale(1.06);
+      }
+
+      a.project-name:hover .project-icon--locus .locus-leaf-l {
+        transform: translate(-6px, -6px);
+        opacity: 0.82;
+      }
+
+      a.project-name:hover .project-icon--locus .locus-leaf-b {
+        transform: translate(6px, 6px);
       }
 
       a:hover > .ext-arrow {
@@ -1369,6 +1427,13 @@
         color: var(--dark-muted);
       }
 
+      .inline-project-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 16px;
+      }
+
       .inline-project-open {
         display: inline-flex;
         align-items: baseline;
@@ -1668,7 +1733,12 @@
         ['Всё, что вы можете вообразить — реально', 'Пабло Пикассо'],
         ['Каждая великая мечта начинается с мечтателя', 'Гарриет Табмен'],
         ['Сделай шаг, и дорога появится сама собой', 'Стив Джобс'],
-        ['Главное — не смотреть на мир глазами других людей', 'Йоджи Ямамото']
+        ['Главное — не смотреть на мир глазами других людей', 'Йоджи Ямамото'],
+        ['Время никогда не ждёт — оно ведёт всех к одному финалу, поэтому цени каждый день', 'Игорь'],
+        ['Худшие времена — это именно те моменты, когда адвокат должен улыбаться', 'Мия Фей'],
+        ['Ты можешь это сделать. Просто дыши', 'Мэделин'],
+        ['В тёмные времена разве звёзды должны гаснуть?', 'Синди Череп'],
+        ['Вселенная есть, и мы есть', 'Солонум']
       ];
 
       const VALID_SECTIONS = ['about', 'projects', 'stack', 'links', 'games', 'traits', 'dni'];
@@ -1721,6 +1791,10 @@
         return fallback ? formatAgeYears(Number(fallback)) : String(DATA.years || '');
       }
 
+      const PROJECT_ICONS = {
+        locus: '<svg class="project-icon project-icon--locus" viewBox="72 72 384 360" aria-hidden="true"><path class="locus-leaf-l" fill="currentColor" d="M 199.36 87.36 C 185.87 92.39, 174.50 102.15, 162.24 109.76 C 138.38 126.96, 106.86 138.41, 95.36 168.00 C 93.86 172.64, 92.86 177.40, 91.52 182.08 C 90.03 251.22, 91.27 321.00, 92.16 390.08 C 93.84 398.20, 98.00 406.86, 106.56 409.92 C 110.09 410.89, 113.94 410.48, 117.44 409.60 C 121.39 407.71, 124.25 404.69, 128.00 402.56 C 163.33 372.80, 202.65 341.09, 216.32 295.36 C 217.29 289.60, 218.59 283.92, 219.20 278.08 C 218.75 218.93, 220.08 159.81, 219.20 100.80 C 218.84 99.72, 217.82 98.79, 217.92 97.60 C 214.97 90.07, 207.08 86.46, 199.36 87.36 Z"/><path class="locus-leaf-b" fill="currentColor" d="M 119.36 413.76 C 128.03 415.42, 137.12 413.63, 145.92 414.40 C 181.14 413.63, 217.07 414.32, 252.16 414.08 C 256.85 414.08, 261.55 414.08, 266.24 414.08 C 303.31 416.21, 339.36 401.49, 362.56 372.16 C 368.30 365.36, 373.17 357.95, 377.28 350.08 C 383.23 340.19, 388.92 330.11, 394.56 320.00 C 403.31 304.65, 411.86 290.11, 420.48 274.56 C 420.36 273.71, 420.78 272.73, 420.16 272.00 C 399.13 270.51, 377.44 271.78, 356.16 271.36 C 334.78 271.61, 313.10 270.55, 292.16 272.64 C 280.34 275.22, 268.48 278.72, 257.60 284.48 C 250.56 288.63, 243.82 293.27, 237.44 298.56 C 233.99 301.82, 230.51 305.03, 227.20 308.48 C 194.65 346.91, 161.92 386.34, 119.36 413.76 Z"/><g class="locus-handle" fill="currentColor" stroke="currentColor"><line x1="289.26" y1="228.17" x2="416.93" y2="147.25" stroke-width="14" stroke-linecap="round"/><circle cx="291.05" cy="231.00" r="28" stroke="none"/><rect x="394.56" y="125.76" width="48.32" height="48.64" rx="14.40" ry="14.40" stroke="none"/></g></svg>'
+      };
+
       const renderers = {
         about: () => {
           const text = String(DATA.about || '');
@@ -1736,15 +1810,22 @@
           return `
             <div class="section-kicker stagger" style="--i:0">любимые проекты</div>
             <div class="projects-grid">
-              ${items.map((p, idx) => `
+              ${items.map((p, idx) => {
+                const iconHtml = p.icon && PROJECT_ICONS[p.icon] ? PROJECT_ICONS[p.icon] : '';
+                const openLabel = p.openLabel || 'открыть';
+                return `
                 <div class="project-item stagger" style="--i:${idx + 1}">
                   <div class="project-head">
                     ${p.url
-                      ? `<a class="project-name" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${esc(p.name)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`
-                      : `<span class="project-name" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${esc(p.name)}</span>`
+                      ? `<a class="project-name" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`
+                      : `<span class="project-name" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}</span>`
                     }
                     ${p.mirror
                       ? `<a class="project-mirror" href="${esc(p.mirror)}" target="_blank" rel="noopener noreferrer">зеркало</a>`
+                      : ''
+                    }
+                    ${p.download
+                      ? `<a class="project-mirror" href="${esc(p.download)}" target="_blank" rel="noopener noreferrer">скачать</a>`
                       : ''
                     }
                     ${p.note
@@ -1756,12 +1837,18 @@
                     <div class="inline-detail">
                       <div class="inline-detail-inner">
                         <p class="inline-project-desc">${esc(p.desc)}</p>
-                        ${p.url ? `<a class="inline-project-open" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">открыть<span class="ext-arrow" aria-hidden="true">↗</span></a>` : ''}
+                        ${(p.url || p.download) ? `
+                          <div class="inline-project-actions">
+                            ${p.url ? `<a class="inline-project-open" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(openLabel)}<span class="ext-arrow" aria-hidden="true">↗</span></a>` : ''}
+                            ${p.download ? `<a class="inline-project-open" href="${esc(p.download)}" target="_blank" rel="noopener noreferrer">скачать<span class="ext-arrow" aria-hidden="true">↗</span></a>` : ''}
+                          </div>
+                        ` : ''}
                       </div>
                     </div>
                   ` : ''}
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
             <p class="project-panel" id="project-panel" aria-live="polite"></p>
           `;
@@ -2738,7 +2825,11 @@
           }
         }
         if (idx === QUOTES.length) {
-          return '«25-й кадр: ты правда прокликал все 24 цитаты» — квалби';
+          const n = QUOTES.length;
+          const m100 = n % 100;
+          const m10 = n % 10;
+          const word = (m100 >= 11 && m100 <= 14) ? 'цитат' : m10 === 1 ? 'цитату' : (m10 >= 2 && m10 <= 4) ? 'цитаты' : 'цитат';
+          return `«${n + 1}-й кадр: ты правда прокликал все ${n} ${word}» — квалби`;
         }
         const q = QUOTES[idx];
         return `«${q[0]}» — ${q[1]}`;

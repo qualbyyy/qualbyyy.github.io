@@ -9,7 +9,10 @@ const BIO_DATA = {
     {
       "name": "locus",
       "desc": "векторный редактор для linux и windows с фокусом на удобство для колледжей",
-      "url": "https://qualby.ru/locus/"
+      "url": "https://qualby.ru/locus/",
+      "openLabel": "открыть веб-демо",
+      "note": "веб-демо",
+      "icon": "locus"
     },
     {
       "name": "qplate",
@@ -20,7 +23,8 @@ const BIO_DATA = {
     {
       "name": "native home",
       "desc": "минималистичный плагин decky loader для steam deck с логотипами игр и быстрыми действиями",
-      "url": "https://github.com/qualbyyy/decky-native-home"
+      "url": "https://github.com/qualbyyy/decky-native-home",
+      "download": "https://github.com/qualbyyy/decky-native-home/releases/latest"
     },
     {
       "name": "gdlcheckbot",
