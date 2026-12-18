@@ -21,6 +21,11 @@ const BIO_DATA = {
       "mirror": "https://qplate.pages.dev"
     },
     {
+      "name": "aezakamiai",
+      "desc": "бесплатный telegram-бот для работы со своими нейросетями по byok",
+      "url": "https://t.me/aezakamiaibot"
+    },
+    {
       "name": "native home",
       "desc": "минималистичный плагин decky loader для steam deck с логотипами игр и быстрыми действиями",
       "url": "https://github.com/qualbyyy/decky-native-home",
