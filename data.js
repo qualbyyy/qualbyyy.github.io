@@ -28,8 +28,7 @@ const BIO_DATA = {
     {
       "name": "native home",
       "desc": "минималистичный плагин decky loader для steam deck с логотипами игр и быстрыми действиями",
-      "url": "https://github.com/qualbyyy/decky-native-home",
-      "download": "https://github.com/qualbyyy/decky-native-home/releases/latest"
+      "url": "https://github.com/qualbyyy/decky-native-home"
     },
     {
       "name": "gdlcheckbot",
