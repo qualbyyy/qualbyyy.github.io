@@ -140,36 +140,55 @@
 
     if (!isNetworkErr) return err;
 
+    const webApi = normalizeBaseUrl(DEFAULT_CFG.webApiUrl || "");
+    if (webApi && normalizeBaseUrl(baseUrl) === webApi) {
+      return new Error(
+        "Нет ответа от сервера модели. Возможно, модель временно перегружена, оборвалось соединение или мешает VPN/блокировщик — попробуй ещё раз или выбери другую модель."
+      );
+    }
+
     const hints = [];
     if (typeof window !== "undefined" && window.location?.protocol === "file:") {
-      hints.push("страница открыта через file:// — запусти через локальный http-сервер (например, python3 -m http.server 8080)");
+      hints.push("страница открыта через file:// — запусти через локальный http-сервер");
     } else if (
       typeof window !== "undefined" &&
       window.location?.protocol === "https:" &&
       /^http:\/\//i.test(baseUrl)
     ) {
-      hints.push("HTTPS-страница блокирует запросы на http:// (mixed content) — используй https:// или открой qchat локально по http://");
+      hints.push("HTTPS-страница блокирует запросы на http:// (mixed content)");
     } else if (isLocalEndpoint(baseUrl)) {
-      hints.push("локальный сервер недоступен или блокирует CORS (для Ollama задай OLLAMA_ORIGINS=\"*\")");
+      hints.push("локальный сервер недоступен или блокирует CORS");
     } else {
-      hints.push("сервер недоступен, заблокирован блокировщиком/VPN или не разрешает CORS-запросы из браузера");
+      hints.push("сервер модели временно недоступен, оборвалось соединение или мешает VPN/блокировщик");
     }
 
-    return new Error(`Сетевая ошибка при обращении к ${baseUrl}: ${hints.join("; ")}.`);
+    return new Error(`Сетевая ошибка: ${hints.join("; ")}.`);
   }
 
   async function extractErrorMessage(res) {
-    const text = await res.text().catch(() => "");
-    if (!text) return `HTTP ${res.status} ${res.statusText || ""}`.trim();
+    const text = (await res.text().catch(() => "")).trim();
+    if (!text) return `Ошибка сервера (HTTP ${res.status}). Попробуй ещё раз.`;
+    if (/^<!doctype|^<html/i.test(text)) {
+      return res.status >= 500
+        ? `Сервер модели временно недоступен (HTTP ${res.status}). Попробуй ещё раз или выбери другую модель.`
+        : `Ошибка запроса (HTTP ${res.status}).`;
+    }
     try {
-      const data = JSON.parse(text);
-      if (data?.error?.message) return `${data.error.message} (HTTP ${res.status})`;
-      if (typeof data?.error === "string") return `${data.error} (HTTP ${res.status})`;
-      if (data?.message) return `${data.message} (HTTP ${res.status})`;
+      const parsed = JSON.parse(text);
+      const data = Array.isArray(parsed) ? parsed[0] : parsed;
+      const msg =
+        data?.error?.message ||
+        (typeof data?.error === "string" ? data.error : "") ||
+        data?.message ||
+        data?.detail ||
+        "";
+      if (msg) {
+        return /\(HTTP \d+\)/.test(msg) ? msg : `${msg}`;
+      }
     } catch {
       // не JSON
     }
-    return `${text.slice(0, 240)} (HTTP ${res.status})`;
+    return `${text.slice(0, 220)} (HTTP ${res.status})`;
   }
 
   function resolveRequest(targetUrl, settings, hasBody = true, proxyOverride = null) {
@@ -744,6 +763,10 @@
           json = JSON.parse(dataStr);
         } catch {
           return;
+        }
+        if (json?.error?.message || typeof json?.error === "string") {
+          const errText = json.error.message || json.error;
+          throw new Error(String(errText));
         }
         const delta = json?.choices?.[0]?.delta;
         if (!delta) return;
