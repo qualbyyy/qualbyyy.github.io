@@ -408,6 +408,70 @@
     return res.json();
   }
 
+  async function revokeWebToken(settings) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl) throw new Error("Не задан адрес сервера");
+    const res = await fetch(`${webApiUrl}/revoke`, {
+      method: "POST",
+      headers: buildWebHeaders(settings, true),
+      body: "{}",
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function fetchWebChats(settings) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl) return [];
+    const res = await fetch(`${webApiUrl}/chats`, {
+      method: "GET",
+      headers: buildWebHeaders(settings, false),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    const data = await res.json();
+    return Array.isArray(data?.chats) ? data.chats : [];
+  }
+
+  async function saveWebChat(settings, chat) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl || !chat?.id) return null;
+    const res = await fetch(`${webApiUrl}/chats`, {
+      method: "POST",
+      headers: buildWebHeaders(settings, true),
+      body: JSON.stringify({
+        id: chat.id,
+        title: chat.title,
+        pinned: Boolean(chat.pinned),
+        messages: Array.isArray(chat.messages)
+          ? chat.messages.filter((m) => !m.error).slice(-60).map((m) => ({
+              id: m.id,
+              role: m.role,
+              content: m.content,
+              sources: m.sources,
+              searchQuery: m.searchQuery,
+              model: m.model,
+              createdAt: m.createdAt,
+            }))
+          : [],
+        updatedAt: chat.updatedAt,
+        createdAt: chat.createdAt,
+      }),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function deleteWebChat(settings, chatId) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl || !chatId) return null;
+    const res = await fetch(`${webApiUrl}/chats/${encodeURIComponent(chatId)}`, {
+      method: "DELETE",
+      headers: buildWebHeaders(settings, false),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
   async function saveWebTavily(settings, apiKey) {
     const webApiUrl = getWebApiUrl(settings);
     if (!webApiUrl) throw new Error("Не задан адрес сервера");
@@ -1172,6 +1236,10 @@
     testConnection,
     fetchWebStatus,
     requestWebPro,
+    revokeWebToken,
+    fetchWebChats,
+    saveWebChat,
+    deleteWebChat,
     saveWebTavily,
     searchWebTavily,
     transcribeWebAudio,

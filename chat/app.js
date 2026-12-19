@@ -17,6 +17,10 @@
     testConnection,
     fetchWebStatus,
     requestWebPro,
+    revokeWebToken,
+    fetchWebChats,
+    saveWebChat,
+    deleteWebChat,
     saveWebTavily,
     fetchWebSyncedModels,
     createWebPersona,
@@ -265,7 +269,9 @@
     webTokenInput: $("webTokenInput"),
     toggleWebTokenBtn: $("toggleWebTokenBtn"),
     linkWebTokenBtn: $("linkWebTokenBtn"),
+    revokeWebTokenBtn: $("revokeWebTokenBtn"),
     unlinkWebTokenBtn: $("unlinkWebTokenBtn"),
+    tariffTokenExpiryHint: $("tariffTokenExpiryHint"),
     tariffLinkStatus: $("tariffLinkStatus"),
     openBotWebBtn: $("openBotWebBtn"),
     requestPlusBtn: $("requestPlusBtn"),
@@ -627,7 +633,7 @@
         : "Включить поиск в сети";
     }
     if (els.searchStatusChipText) {
-      els.searchStatusChipText.textContent = webSearchActive ? `Поиск · ${count}` : "Поиск";
+      els.searchStatusChipText.textContent = "Поиск";
     }
     if (els.searchCountVal) els.searchCountVal.textContent = String(count);
     if (els.searchCountDecBtn) els.searchCountDecBtn.disabled = count <= 1;
@@ -1878,10 +1884,95 @@
     els.tariffPlusBanner.hidden = isPlus;
     els.tariffLinkSection.hidden = isTelegramMiniApp();
     els.unlinkWebTokenBtn.hidden = !String(settings.webAccessToken || "").trim();
+    if (els.revokeWebTokenBtn) {
+      els.revokeWebTokenBtn.hidden = !isCloudAccountLinked();
+    }
+    if (els.tariffTokenExpiryHint) {
+      const ti = webStatus?.tokenInfo;
+      if (isCloudAccountLinked() && !isTelegramMiniApp()) {
+        if (ti?.expiresAt) {
+          const dt = new Date(ti.expiresAt).toLocaleDateString("ru-RU");
+          els.tariffTokenExpiryHint.textContent = `Код доступа действует до ${dt}. Если код утёк — нажми «Отозвать».`;
+          els.tariffTokenExpiryHint.hidden = false;
+        } else {
+          els.tariffTokenExpiryHint.textContent = "Используется старый бессрочный код. Получи новый со сроком действия командой /web в боте.";
+          els.tariffTokenExpiryHint.hidden = false;
+        }
+      } else {
+        els.tariffTokenExpiryHint.hidden = true;
+      }
+    }
 
     const webApiUrl = normalizeBaseUrl(settings.webApiUrl || DEFAULT_CFG.webApiUrl || "");
     const botHref = webStatus?.botWebLink || (webApiUrl ? `${webApiUrl}/bot?start=web` : "https://t.me/qualbyy");
     els.openBotWebBtn.href = botHref;
+  }
+
+  const cloudSyncTimers = new Map();
+  let cloudPullInFlight = false;
+
+  function scheduleCloudChatSync(chat) {
+    if (!chat?.id || !isCloudAccountLinked() || !Array.isArray(chat.messages) || chat.messages.length === 0) return;
+    const prev = cloudSyncTimers.get(chat.id);
+    if (prev) clearTimeout(prev);
+    const timer = setTimeout(() => {
+      cloudSyncTimers.delete(chat.id);
+      if (!isCloudAccountLinked()) return;
+      saveWebChat(getRuntimeSettings(), chat).catch(() => {});
+    }, 900);
+    cloudSyncTimers.set(chat.id, timer);
+  }
+
+  function deleteChatFromCloud(chatId) {
+    if (!chatId || !isCloudAccountLinked()) return;
+    const prev = cloudSyncTimers.get(chatId);
+    if (prev) {
+      clearTimeout(prev);
+      cloudSyncTimers.delete(chatId);
+    }
+    deleteWebChat(getRuntimeSettings(), chatId).catch(() => {});
+  }
+
+  async function pullAndMergeCloudChats() {
+    if (cloudPullInFlight || !isCloudAccountLinked()) return;
+    cloudPullInFlight = true;
+    try {
+      const remoteChats = await fetchWebChats(getRuntimeSettings());
+      if (!Array.isArray(remoteChats) || remoteChats.length === 0) return;
+      let changed = false;
+      const byId = new Map(chats.map((c) => [c.id, c]));
+      for (const rc of remoteChats) {
+        if (!rc?.id || !Array.isArray(rc.messages)) continue;
+        const local = byId.get(rc.id);
+        const rUpdated = Number(rc.updatedAt) || 0;
+        if (!local) {
+          chats.push({
+            id: rc.id,
+            title: String(rc.title || "Новый чат").slice(0, 80),
+            pinned: Boolean(rc.pinned),
+            messages: rc.messages,
+            createdAt: Number(rc.createdAt) || rUpdated || Date.now(),
+            updatedAt: rUpdated || Date.now(),
+          });
+          changed = true;
+        } else if (rUpdated > (Number(local.updatedAt) || 0)) {
+          local.title = String(rc.title || local.title || "Новый чат").slice(0, 80);
+          local.pinned = Boolean(rc.pinned);
+          local.messages = rc.messages;
+          local.updatedAt = rUpdated;
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveChats();
+        renderChatList();
+        if (!currentAbort) renderMessages();
+      }
+    } catch {
+      // не мешаем работе офлайн
+    } finally {
+      cloudPullInFlight = false;
+    }
   }
 
   async function refreshWebStatus({ silent = false, tokenOverride = undefined } = {}) {
@@ -1905,6 +1996,9 @@
       renderProjectsUI();
       updateHeaderStatus();
       updateComposerState();
+      if (tokenOverride === undefined && data?.linked) {
+        pullAndMergeCloudChats();
+      }
       return data;
     } catch (err) {
       if (!silent) {
@@ -2562,6 +2656,7 @@
         chat.title = val.slice(0, 80);
         chat.updatedAt = Date.now();
         saveChats();
+        scheduleCloudChatSync(chat);
       }
       renderChatList();
     };
@@ -2654,7 +2749,9 @@
       pinBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         chat.pinned = !chat.pinned;
+        chat.updatedAt = Date.now();
         saveChats();
+        scheduleCloudChatSync(chat);
         renderChatList();
       });
 
@@ -2683,6 +2780,7 @@
         e.stopPropagation();
         chats = chats.filter((c) => c.id !== chat.id);
         saveChats();
+        deleteChatFromCloud(chat.id);
         if (activeChatId === chat.id) {
           editingMsgId = null;
           setActiveChatId(chats[0]?.id || null);
@@ -3017,6 +3115,19 @@
       }
 
       if (!isUser && isLast && !currentAbort) {
+        const searchRetryBtn = document.createElement("button");
+        searchRetryBtn.type = "button";
+        searchRetryBtn.className = "msg-icon-btn";
+        searchRetryBtn.title = "Переискать в сети";
+        searchRetryBtn.setAttribute("aria-label", "Переискать в сети");
+        searchRetryBtn.innerHTML =
+          `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+          `<circle cx="12" cy="12" r="10"/>` +
+          `<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>` +
+          `<path d="M2 12h20"/></svg>`;
+        searchRetryBtn.addEventListener("click", () => regenerateLastResponse(true));
+        actions.appendChild(searchRetryBtn);
+
         const regenBtn = document.createElement("button");
         regenBtn.type = "button";
         regenBtn.className = "msg-icon-btn";
@@ -3181,17 +3292,27 @@
     await runAssistantTurn(chat, useSearch);
   }
 
-  async function regenerateLastResponse() {
+  async function regenerateLastResponse(forceSearch = false) {
     if (currentAbort) return;
     const chat = getActiveChat();
     if (!chat || chat.messages.length === 0) return;
+
+    if (forceSearch) {
+      const hasLocalTavily = Boolean(String(settings.tavilyKey || "").trim());
+      const hasSyncedTavily = Boolean(webStatus?.tavilyConfigured && isCloudAccountLinked());
+      if (settings.providerId !== "openrouter" && !hasLocalTavily && !hasSyncedTavily) {
+        showToast("Добавь ключ Tavily в Настройки → Поиск");
+        openSettingsModal("search");
+        return;
+      }
+    }
 
     if (chat.messages[chat.messages.length - 1].role === "assistant") {
       chat.messages.pop();
       saveChats();
       renderMessages();
     }
-    await runAssistantTurn(chat, webSearchActive);
+    await runAssistantTurn(chat, forceSearch ? true : webSearchActive);
   }
 
   async function runAssistantTurn(chat, useSearch) {
@@ -3285,6 +3406,7 @@
       setStreamingUI(false);
       chat.updatedAt = Date.now();
       saveChats();
+      scheduleCloudChatSync(chat);
       renderMessages();
       if (!stoppedByUser && messageQueue.length > 0) {
         setTimeout(() => drainMessageQueue(), 0);
@@ -3766,6 +3888,34 @@
         els.linkWebTokenBtn.disabled = false;
       }
     });
+
+    if (els.revokeWebTokenBtn) {
+      els.revokeWebTokenBtn.addEventListener("click", async () => {
+        const ok = await askConfirm({
+          title: "Отозвать все коды доступа?",
+          text: "Все ранее выданные коды /web (включая этот браузер) перестанут работать. Новый код можно получить командой /web в боте.",
+          okLabel: "Отозвать",
+        });
+        if (!ok) return;
+        els.revokeWebTokenBtn.disabled = true;
+        try {
+          const res = await revokeWebToken(getRuntimeSettings());
+          settings.webAccessToken = "";
+          els.webTokenInput.value = "";
+          saveSettingsToStorage();
+          saveCachedWebStatus(null);
+          await refreshWebStatus({ silent: true, tokenOverride: "" });
+          els.tariffLinkStatus.textContent = res?.message || "Все старые коды отозваны.";
+          els.tariffLinkStatus.className = "health-status success";
+          showToast("Старые коды отозваны");
+        } catch (err) {
+          els.tariffLinkStatus.textContent = err?.message || "Не удалось отозвать коды";
+          els.tariffLinkStatus.className = "health-status error";
+        } finally {
+          els.revokeWebTokenBtn.disabled = false;
+        }
+      });
+    }
 
     els.unlinkWebTokenBtn.addEventListener("click", async () => {
       settings.webAccessToken = "";
