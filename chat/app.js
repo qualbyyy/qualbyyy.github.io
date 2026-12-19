@@ -12,6 +12,7 @@
     getPreset,
     normalizeBaseUrl,
     isLocalEndpoint,
+    isTelegramMiniApp,
     fetchModels,
     testConnection,
     fetchWebStatus,
@@ -227,6 +228,7 @@
     quotaRpmText: $("quotaRpmText"),
     useBuiltinBtn: $("useBuiltinBtn"),
     tariffPlusBanner: $("tariffPlusBanner"),
+    tariffLinkSection: $("tariffLinkSection"),
     webTokenInput: $("webTokenInput"),
     toggleWebTokenBtn: $("toggleWebTokenBtn"),
     linkWebTokenBtn: $("linkWebTokenBtn"),
@@ -315,11 +317,15 @@
   let messageQueue = [];
   let stoppedByUser = false;
 
+  function getAuthCacheKey() {
+    if (isTelegramMiniApp()) return "tma";
+    return String(settings.webAccessToken || "").trim() ? "token" : "anon";
+  }
+
   function loadCachedWebStatus() {
     const cached = safeParse(localStorage.getItem(STORAGE_KEYS.webStatus), null);
     if (!cached || typeof cached !== "object") return null;
-    const savedToken = String(settings.webAccessToken || "").trim();
-    if (cached._hasToken !== Boolean(savedToken)) return null;
+    if (cached._authKey && cached._authKey !== getAuthCacheKey()) return null;
     return cached.data || null;
   }
 
@@ -332,7 +338,7 @@
       localStorage.setItem(
         STORAGE_KEYS.webStatus,
         JSON.stringify({
-          _hasToken: Boolean(String(settings.webAccessToken || "").trim()),
+          _authKey: getAuthCacheKey(),
           savedAt: Date.now(),
           data,
         })
@@ -601,7 +607,7 @@
       return Boolean(settings.webApiUrl || DEFAULT_CFG.webApiUrl);
     }
     if (isSyncedProviderMode()) {
-      return Boolean(settings.webAccessToken) && Boolean(settings.webApiUrl || DEFAULT_CFG.webApiUrl);
+      return (Boolean(settings.webAccessToken) || isTelegramMiniApp()) && Boolean(settings.webApiUrl || DEFAULT_CFG.webApiUrl);
     }
     const baseUrl = normalizeBaseUrl(settings.baseUrl);
     const model = String(settings.model || "").trim();
@@ -903,6 +909,7 @@
 
     els.useBuiltinBtn.hidden = isBuiltinMode();
     els.tariffPlusBanner.hidden = isPlus;
+    els.tariffLinkSection.hidden = isTelegramMiniApp();
     els.unlinkWebTokenBtn.hidden = !String(settings.webAccessToken || "").trim();
 
     const webApiUrl = normalizeBaseUrl(settings.webApiUrl || DEFAULT_CFG.webApiUrl || "");
@@ -2305,7 +2312,7 @@
 
     webSearchActive = form.webSearchDefault;
     saveSettingsToStorage();
-    if (settings.webAccessToken && form.tavilyKey) {
+    if ((settings.webAccessToken || isTelegramMiniApp()) && form.tavilyKey) {
       saveWebTavily(getRuntimeSettings(), form.tavilyKey)
         .then((res) => {
           if (webStatus) {
@@ -2518,7 +2525,7 @@
 
     els.requestPlusBtn.addEventListener("click", async () => {
       const token = String(settings.webAccessToken || "").trim();
-      if (!token) {
+      if (!token && !isTelegramMiniApp()) {
         els.tariffLinkStatus.textContent =
           "Сначала привяжи код из бота AezakamiAI или напиши админу напрямую.";
         els.tariffLinkStatus.className = "health-status error";
@@ -2657,7 +2664,7 @@
       webSearchActive = !webSearchActive;
       els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
       const nowLocal = Boolean(settings.tavilyKey);
-      const nowSynced = Boolean(webStatus?.tavilyConfigured && settings.webAccessToken);
+      const nowSynced = Boolean(webStatus?.tavilyConfigured && (settings.webAccessToken || isTelegramMiniApp()));
       if (webSearchActive && settings.providerId !== "openrouter" && !nowLocal && !nowSynced) {
         showToast("Добавь ключ Tavily в Настройки → Поиск");
         openSettingsModal("search");
@@ -2840,6 +2847,26 @@
     });
   }
 
+  function initTelegramMiniApp() {
+    const tg = window?.Telegram?.WebApp;
+    if (!tg || !isTelegramMiniApp()) return;
+    try {
+      tg.ready();
+      tg.expand();
+      const effectiveDark =
+        settings.theme === "dark" ||
+        (settings.theme === "auto" && (tg.colorScheme === "dark" || window.matchMedia("(prefers-color-scheme: dark)").matches));
+      if (settings.theme === "auto" && (tg.colorScheme === "dark" || tg.colorScheme === "light")) {
+        document.documentElement.dataset.theme = tg.colorScheme;
+      }
+      const bgHex = effectiveDark ? "#111214" : "#F7F6F3";
+      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(bgHex);
+      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(bgHex);
+    } catch {
+      // игнорируем
+    }
+  }
+
   function init() {
     // Поддержка мгновенной привязки кода из URL (?token=qweb_... или #token=qweb_...) с очисткой адресной строки
     try {
@@ -2857,6 +2884,7 @@
     }
 
     applyTheme(settings.theme);
+    initTelegramMiniApp();
     updatePersonaUI();
     populateProviderSelect();
     els.providerSelect.dataset.prev = settings.providerId;

@@ -322,11 +322,28 @@
     return normalizeBaseUrl(settings?.webApiUrl || DEFAULT_CFG.webApiUrl || "");
   }
 
+  function getTelegramInitData() {
+    try {
+      return String(window?.Telegram?.WebApp?.initData || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
+  function isTelegramMiniApp() {
+    return Boolean(getTelegramInitData());
+  }
+
   function buildWebHeaders(settings, hasBody = false) {
     const headers = {};
     if (hasBody) headers["Content-Type"] = "application/json";
-    const token = String(settings?.webAccessToken || "").trim();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const tmaInitData = getTelegramInitData();
+    if (tmaInitData) {
+      headers["Authorization"] = `tma ${tmaInitData}`;
+    } else {
+      const token = String(settings?.webAccessToken || "").trim();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+    }
     return headers;
   }
 
@@ -444,7 +461,7 @@
         });
         const ctx = formatSearchContext(sources);
         systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
-      } else if (settings.tavilySynced && settings.webAccessToken && lastUser?.content) {
+      } else if (settings.tavilySynced && (settings.webAccessToken || isTelegramMiniApp()) && lastUser?.content) {
         sources = await searchWebTavily({
           settings,
           query: lastUser.content,
@@ -846,6 +863,7 @@
     getPreset,
     normalizeBaseUrl,
     isLocalEndpoint,
+    isTelegramMiniApp,
     fetchModels,
     testConnection,
     fetchWebStatus,

@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F6F3">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111214">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>AezakamiAI</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
@@ -315,7 +315,7 @@
               </div>
             </div>
 
-            <div class="tariff-link-section">
+            <div class="tariff-link-section" id="tariffLinkSection">
               <div class="tariff-link-head">
                 <label class="field-label" for="webTokenInput">Синхронизация с Telegram-ботом</label>
                 <a class="tariff-bot-link" id="openBotWebBtn" href="https://nethers-gemini.qualbyy.workers.dev/web/bot?start=web" target="_blank" rel="noopener noreferrer">
@@ -582,6 +582,7 @@
     <span id="toastText"></span>
   </div>
 
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="config.js"></script>
   <script src="markdown.js"></script>
   <script src="providers.js"></script>
