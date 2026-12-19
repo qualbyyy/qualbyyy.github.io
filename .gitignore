@@ -15,3 +15,5 @@
 !/fonts/
 !/fonts/*.ttf
 !/fonts/*.woff2
+!/chat/
+!/chat/*
