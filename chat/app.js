@@ -2335,14 +2335,81 @@
     return totalLoaded;
   }
 
-  function openModelPopover() {
+  let lastPopoverAnchor = { el: null, popover: null, align: "auto" };
+
+  function clearPopoverInlinePos(popover) {
+    if (!popover) return;
+    popover.style.left = "";
+    popover.style.right = "";
+    popover.style.top = "";
+    popover.style.bottom = "";
+    popover.style.maxHeight = "";
+  }
+
+  function positionPopoverToAnchor(popover, anchorEl, preferredAlign = "auto") {
+    if (!popover || !anchorEl) return;
+    lastPopoverAnchor = { el: anchorEl, popover, align: preferredAlign };
+    if (window.innerWidth <= 640) {
+      clearPopoverInlinePos(popover);
+      return;
+    }
+
+    const margin = 10;
+    const gap = 8;
+    const anchorRect = anchorEl.getBoundingClientRect();
+    // Сбрасываем ограничения перед замером реальной высоты
+    popover.style.maxHeight = "";
+    popover.style.top = "0px";
+    popover.style.left = "0px";
+    popover.style.right = "auto";
+    popover.style.bottom = "auto";
+
+    const popW = popover.offsetWidth || 290;
+    const popH = popover.offsetHeight || 220;
+
+    const align =
+      preferredAlign === "auto"
+        ? anchorRect.left + anchorRect.width / 2 > window.innerWidth / 2
+          ? "end"
+          : "start"
+        : preferredAlign;
+
+    let left = align === "end" ? anchorRect.right - popW : anchorRect.left;
+    left = Math.max(margin, Math.min(left, window.innerWidth - popW - margin));
+
+    const spaceBelow = window.innerHeight - anchorRect.bottom - margin - gap;
+    const spaceAbove = anchorRect.top - margin - gap;
+    const openBelow = spaceBelow >= popH || spaceBelow >= spaceAbove;
+    const avail = Math.max(150, openBelow ? spaceBelow : spaceAbove);
+    const maxH = Math.min(360, avail);
+    const effectiveH = Math.min(popH, maxH);
+
+    const top = openBelow
+      ? Math.min(window.innerHeight - effectiveH - margin, anchorRect.bottom + gap)
+      : Math.max(margin, anchorRect.top - effectiveH - gap);
+
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
+    if (popH > maxH) {
+      popover.style.maxHeight = `${Math.round(maxH)}px`;
+    }
+  }
+
+  function openModelPopover(anchorEl = els.modelPillBtn) {
     els.modelPopover.hidden = false;
     els.modelPopoverSearch.value = "";
     renderModelPopoverList();
+    positionPopoverToAnchor(els.modelPopover, anchorEl || els.modelPillBtn, "end");
     const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
     const needsFetch = syncedProviders.some((p) => !Array.isArray(modelsCache[`tg:${p.id}`]));
     if (needsFetch) {
-      refreshAllModelsLists().catch(() => {});
+      refreshAllModelsLists()
+        .then(() => {
+          if (!els.modelPopover.hidden) {
+            positionPopoverToAnchor(els.modelPopover, anchorEl || els.modelPillBtn, "end");
+          }
+        })
+        .catch(() => {});
     }
     setTimeout(() => els.modelPopoverSearch.focus(), 0);
   }
@@ -3704,6 +3771,19 @@
       els.mobileToolsBtn.setAttribute("aria-expanded", "false");
     };
 
+    document.addEventListener("submit", (e) => {
+      if (e.target?.classList?.contains("secret-form")) {
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      const { popover, el, align } = lastPopoverAnchor;
+      if (popover && !popover.hidden && el && el.isConnected) {
+        positionPopoverToAnchor(popover, el, align);
+      }
+    });
+
     els.personaBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeModelPopover();
@@ -3713,7 +3793,11 @@
       const willOpen = els.personaPopover.hidden;
       els.personaPopover.hidden = !willOpen;
       els.personaBtn.setAttribute("aria-expanded", String(willOpen));
-      if (willOpen) renderPersonaPopover();
+      if (willOpen) {
+        renderPersonaPopover();
+        const anchor = !els.personaStatusChip?.hidden ? els.personaStatusChip : els.mobileToolsBtn;
+        positionPopoverToAnchor(els.personaPopover, anchor, "start");
+      }
     });
 
     els.reasoningBtn.addEventListener("click", (e) => {
@@ -3725,7 +3809,10 @@
       const willOpen = els.reasoningPopover.hidden;
       els.reasoningPopover.hidden = !willOpen;
       els.reasoningBtn.setAttribute("aria-expanded", String(willOpen));
-      if (willOpen) renderReasoningPopover();
+      if (willOpen) {
+        renderReasoningPopover();
+        positionPopoverToAnchor(els.reasoningPopover, els.reasoningMetaBtn || els.mobileToolsBtn, "end");
+      }
     });
 
     if (els.reasoningMetaBtn) {
@@ -3738,7 +3825,10 @@
         const willOpen = els.reasoningPopover.hidden;
         els.reasoningPopover.hidden = !willOpen;
         els.reasoningBtn.setAttribute("aria-expanded", String(willOpen));
-        if (willOpen) renderReasoningPopover();
+        if (willOpen) {
+          renderReasoningPopover();
+          positionPopoverToAnchor(els.reasoningPopover, els.reasoningMetaBtn, "end");
+        }
       });
     }
 
@@ -3752,7 +3842,10 @@
         const willOpen = els.personaPopover.hidden;
         els.personaPopover.hidden = !willOpen;
         els.personaBtn.setAttribute("aria-expanded", String(willOpen));
-        if (willOpen) renderPersonaPopover();
+        if (willOpen) {
+          renderPersonaPopover();
+          positionPopoverToAnchor(els.personaPopover, els.personaStatusChip, "start");
+        }
       });
     }
 
@@ -3776,7 +3869,12 @@
       toggleModelPopover();
     });
 
-    els.modelPopoverSearch.addEventListener("input", renderModelPopoverList);
+    els.modelPopoverSearch.addEventListener("input", () => {
+      renderModelPopoverList();
+      if (!els.modelPopover.hidden) {
+        positionPopoverToAnchor(els.modelPopover, els.modelPillBtn, "end");
+      }
+    });
     els.modelPopoverSearch.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -4361,7 +4459,20 @@
     }
   }
 
+  function hideSplashScreen() {
+    const splash = $("appSplash");
+    if (!splash || splash.dataset.dismissed === "1") return;
+    splash.dataset.dismissed = "1";
+    splash.classList.add("is-hidden");
+    setTimeout(() => {
+      splash.remove();
+    }, 320);
+  }
+
   function init() {
+    const splashStart = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const splashSafetyTimer = setTimeout(hideSplashScreen, 2500);
+
     // Поддержка мгновенной привязки кода из URL (?token=qweb_... или #token=qweb_...) с очисткой адресной строки
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -4395,7 +4506,23 @@
     renderChatList();
     renderMessages();
     bindEvents();
-    refreshWebStatus({ silent: true });
+
+    const statusPromise = Promise.resolve(refreshWebStatus({ silent: true })).catch(() => null);
+    const minVisiblePromise = new Promise((resolve) => setTimeout(resolve, 320));
+    const maxWaitPromise = new Promise((resolve) => setTimeout(resolve, 1400));
+
+    Promise.all([
+      minVisiblePromise,
+      Promise.race([statusPromise, maxWaitPromise]),
+    ]).finally(() => {
+      const elapsed = (typeof performance !== "undefined" ? performance.now() : Date.now()) - splashStart;
+      clearTimeout(splashSafetyTimer);
+      if (elapsed >= 300) {
+        hideSplashScreen();
+      } else {
+        setTimeout(hideSplashScreen, Math.max(0, 320 - elapsed));
+      }
+    });
 
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

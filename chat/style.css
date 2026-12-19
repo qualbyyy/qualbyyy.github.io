@@ -5044,3 +5044,27 @@ button.badge {
     font-size: 12px;
   }
 }
+
+/* Isolate secret/key fields from search inputs so Firefox never flags searches as login forms */
+.secret-form {
+  display: contents;
+}
+
+/* Anchored popovers on desktop (> 640px) — positioned relative to clicked trigger */
+@media (min-width: 641px) {
+  .model-popover,
+  .persona-popover {
+    position: fixed;
+    margin: 0;
+    bottom: auto;
+    right: auto;
+  }
+
+  .model-popover {
+    width: min(340px, calc(100vw - 20px));
+  }
+
+  .persona-popover {
+    width: min(290px, calc(100vw - 20px));
+  }
+}

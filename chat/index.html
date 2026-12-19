@@ -14,9 +14,41 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
+  <style>
+    .app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#F7F6F3;color:#18191C;font-family:"Instrument Sans","Golos Text",system-ui,sans-serif;opacity:1;transition:opacity 280ms cubic-bezier(.2,0,0,1),transform 280ms cubic-bezier(.2,0,0,1)}
+    @media(prefers-color-scheme:dark){.app-splash{background:#111214;color:#ECEEF2}}
+    :root[data-theme="light"] .app-splash{background:#F7F6F3;color:#18191C}
+    :root[data-theme="dark"] .app-splash{background:#111214;color:#ECEEF2}
+    .app-splash.is-hidden{opacity:0;transform:scale(1.025);pointer-events:none}
+    .app-splash-badge{position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center;color:#1D4ED8}
+    .app-splash-shape{position:absolute;inset:0;width:100%;height:100%;fill:#DBEAFE}
+    @media(prefers-color-scheme:dark){.app-splash-shape{fill:#14365C}.app-splash-badge{color:#60A5FA}}
+    :root[data-theme="light"] .app-splash-shape{fill:#DBEAFE}:root[data-theme="light"] .app-splash-badge{color:#1D4ED8}
+    :root[data-theme="dark"] .app-splash-shape{fill:#14365C}:root[data-theme="dark"] .app-splash-badge{color:#60A5FA}
+    .app-splash-spark{position:relative;width:28px;height:28px}
+    .app-splash-title{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1}
+    .app-splash-spinner{width:24px;height:24px;border-radius:50%;border:2.5px solid color-mix(in srgb,currentColor 16%,transparent);border-top-color:#1D4ED8;animation:appSplashSpin 780ms linear infinite}
+    @media(prefers-color-scheme:dark){.app-splash-spinner{border-top-color:#60A5FA}}
+    :root[data-theme="light"] .app-splash-spinner{border-top-color:#1D4ED8}
+    :root[data-theme="dark"] .app-splash-spinner{border-top-color:#60A5FA}
+    @keyframes appSplashSpin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.app-splash-spinner{animation-duration:1.6s}.app-splash{transition-duration:.01ms}}
+  </style>
 </head>
 <body>
+  <div class="app-splash" id="appSplash" role="status" aria-live="polite" aria-label="Загрузка AezakamiAI">
+    <div class="app-splash-badge" aria-hidden="true">
+      <svg class="app-splash-shape" viewBox="0 0 100 100">
+        <path d="M98.20,50.00 L96.45,54.58 L92.17,58.39 L87.63,61.41 L84.92,64.47 L84.68,68.54 L85.75,73.89 L86.08,79.61 L84.08,84.08 L79.61,86.08 L73.89,85.75 L68.54,84.68 L64.47,84.92 L61.41,87.63 L58.39,92.17 L54.58,96.45 L50.00,98.20 L45.42,96.45 L41.61,92.17 L38.59,87.63 L35.53,84.92 L31.46,84.68 L26.11,85.75 L20.39,86.08 L15.92,84.08 L13.92,79.61 L14.25,73.89 L15.32,68.54 L15.08,64.47 L12.37,61.41 L7.83,58.39 L3.55,54.58 L1.80,50.00 L3.55,45.42 L7.83,41.61 L12.37,38.59 L15.08,35.53 L15.32,31.46 L14.25,26.11 L13.92,20.39 L15.92,15.92 L20.39,13.92 L26.11,14.25 L31.46,15.32 L35.53,15.08 L38.59,12.37 L41.61,7.83 L45.42,3.55 L50.00,1.80 L54.58,3.55 L58.39,7.83 L61.41,12.37 L64.47,15.08 L68.54,15.32 L73.89,14.25 L79.61,13.92 L84.08,15.92 L86.08,20.39 L85.75,26.11 L84.68,31.46 L84.92,35.53 L87.63,38.59 L92.17,41.61 L96.45,45.42 Z"/>
+      </svg>
+      <svg class="app-splash-spark" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2L12 2.5Z"/>
+      </svg>
+    </div>
+    <div class="app-splash-title">AezakamiAI</div>
+    <div class="app-splash-spinner" aria-hidden="true"></div>
+  </div>
 
   <div class="app-shell" id="appShell">
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -75,12 +107,12 @@
         </button>
       </nav>
 
-      <div class="sidebar-search-wrap" id="sidebarSearchWrap" hidden>
+      <div class="sidebar-search-wrap" id="sidebarSearchWrap" role="search" hidden>
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/>
           <path d="m21 21-4.3-4.3"/>
         </svg>
-        <input type="search" id="chatSearchInput" class="sidebar-search" placeholder="Поиск по чатам…" autocomplete="off" aria-label="Поиск по чатам">
+        <input type="search" id="chatSearchInput" name="chat-filter" class="sidebar-search" placeholder="Поиск по чатам…" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" aria-label="Поиск по чатам">
       </div>
 
       <div class="sidebar-projects" id="sidebarProjects" hidden>
@@ -204,8 +236,8 @@
           <div class="persona-popover" id="reasoningPopover" hidden role="menu" aria-label="Уровень размышлений"></div>
 
           <div class="model-popover" id="modelPopover" hidden role="dialog" aria-label="Выбор модели">
-            <div class="model-popover-search-wrap">
-              <input type="search" id="modelPopoverSearch" class="model-popover-search" placeholder="Найти или ввести модель…" autocomplete="off">
+            <div class="model-popover-search-wrap" role="search">
+              <input type="search" id="modelPopoverSearch" name="model-filter" class="model-popover-search" placeholder="Найти или ввести модель…" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other">
             </div>
             <div class="model-popover-list" id="modelPopoverList"></div>
             <div class="model-popover-footer">
@@ -444,15 +476,17 @@
                 </a>
               </div>
               <div class="tariff-token-row">
-                <div class="input-with-btn">
-                  <input type="password" id="webTokenInput" class="text-input" placeholder="Вставь код qweb_..." autocomplete="off" spellcheck="false">
-                  <button type="button" class="btn-secondary icon-only-secondary" id="toggleWebTokenBtn" title="Показать или скрыть код" aria-label="Показать или скрыть код">
-                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </button>
-                </div>
+                <form class="secret-form" autocomplete="off">
+                  <div class="input-with-btn">
+                    <input type="password" id="webTokenInput" name="qchat-web-token" class="text-input" placeholder="Вставь код qweb_..." autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" spellcheck="false">
+                    <button type="button" class="btn-secondary icon-only-secondary" id="toggleWebTokenBtn" title="Показать или скрыть код" aria-label="Показать или скрыть код">
+                      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                </form>
                 <div class="tariff-token-actions">
                   <button type="button" class="btn-secondary" id="linkWebTokenBtn">Привязать</button>
                   <button type="button" class="btn-secondary btn-danger" id="unlinkWebTokenBtn" hidden>Отвязать</button>
@@ -473,21 +507,23 @@
 
             <div id="apiKeyFieldGroup">
               <label class="field-label" for="apiKeyInput">API-ключ</label>
-              <div class="input-with-btn">
-                <input type="password" id="apiKeyInput" class="text-input" placeholder="Вставь свой API-ключ" autocomplete="off" spellcheck="false">
-                <button type="button" class="btn-secondary icon-only-secondary" id="toggleKeyVisibilityBtn" title="Показать или скрыть ключ" aria-label="Показать или скрыть ключ">
-                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                  </svg>
-                </button>
-              </div>
+              <form class="secret-form" autocomplete="off">
+                <div class="input-with-btn">
+                  <input type="password" id="apiKeyInput" name="qchat-api-key" class="text-input" placeholder="Вставь свой API-ключ" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" spellcheck="false">
+                  <button type="button" class="btn-secondary icon-only-secondary" id="toggleKeyVisibilityBtn" title="Показать или скрыть ключ" aria-label="Показать или скрыть ключ">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+              </form>
             </div>
 
             <div id="modelFieldGroup">
               <label class="field-label" for="modelInput">Модель</label>
               <div class="setup-row">
-                <input type="text" id="modelInput" class="text-input" list="modelsDatalist" placeholder="Введи ID модели или выбери ниже" autocomplete="off" spellcheck="false">
+                <input type="text" id="modelInput" name="qchat-model-id" class="text-input" list="modelsDatalist" placeholder="Введи ID модели или выбери ниже" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" spellcheck="false">
                 <datalist id="modelsDatalist"></datalist>
                 <button type="button" class="btn-secondary" id="fetchModelsBtn">Список</button>
               </div>
@@ -498,10 +534,10 @@
               <summary>Расширенные настройки</summary>
               <div class="m3-advanced-body">
                 <label class="field-label" for="baseUrlInput">Base URL</label>
-                <input type="url" id="baseUrlInput" class="text-input" placeholder="https://..." autocomplete="off" spellcheck="false">
+                <input type="url" id="baseUrlInput" name="qchat-base-url" class="text-input" placeholder="https://..." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" spellcheck="false">
 
                 <label class="field-label" for="customProxyInput">Свой CORS-прокси (необязательно)</label>
-                <input type="url" id="customProxyInput" class="text-input" placeholder="По умолчанию используется встроенный" autocomplete="off" spellcheck="false">
+                <input type="url" id="customProxyInput" name="qchat-proxy-url" class="text-input" placeholder="По умолчанию используется встроенный" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" spellcheck="false">
               </div>
             </details>
 
@@ -549,17 +585,19 @@
             </label>
 
             <label class="field-label" for="tavilyKeyInput">Tavily API-ключ (для любых провайдеров)</label>
-            <div class="setup-row">
-              <input type="password" id="tavilyKeyInput" class="text-input" placeholder="tvly-..." autocomplete="off" spellcheck="false">
-              <a class="btn-secondary tavily-link-btn" href="https://app.tavily.com/home" target="_blank" rel="noopener noreferrer">
-                <span>Получить</span>
-                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                  <polyline points="15 3 21 3 21 9"/>
-                  <line x1="10" y1="14" x2="21" y2="3"/>
-                </svg>
-              </a>
-            </div>
+            <form class="secret-form" autocomplete="off">
+              <div class="setup-row">
+                <input type="password" id="tavilyKeyInput" name="qchat-tavily-key" class="text-input" placeholder="tvly-..." autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" spellcheck="false">
+                <a class="btn-secondary tavily-link-btn" href="https://app.tavily.com/home" target="_blank" rel="noopener noreferrer">
+                  <span>Получить</span>
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                  </svg>
+                </a>
+              </div>
+            </form>
 
             <label class="field-label" for="searchMaxResultsInput">Сколько источников добавлять <span class="label-value" id="searchMaxResultsValue">5</span></label>
             <input type="range" id="searchMaxResultsInput" class="range-input" min="3" max="8" step="1" value="5">
@@ -716,12 +754,12 @@
             </div>
 
             <div class="project-source-pane" id="projectSourcePaneText">
-              <input type="text" id="projectSourceTitleInput" class="text-input" maxlength="80" placeholder="Название (необязательно)" autocomplete="off">
+              <input type="text" id="projectSourceTitleInput" name="qchat-source-title" class="text-input" maxlength="80" placeholder="Название (необязательно)" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
               <textarea id="projectSourceTextInput" class="text-input textarea-input" rows="3" placeholder="Вставь заметки, выдержку из документа или требования…"></textarea>
             </div>
 
             <div class="project-source-pane" id="projectSourcePaneUrl" hidden>
-              <input type="url" id="projectSourceUrlInput" class="text-input" placeholder="https://example.com/article" autocomplete="off">
+              <input type="url" id="projectSourceUrlInput" name="qchat-source-url" class="text-input" placeholder="https://example.com/article" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
             </div>
 
             <div class="project-source-pane" id="projectSourcePaneFile" hidden>
@@ -761,7 +799,7 @@
         </div>
         <div class="modal-body">
           <label class="field-label" for="personaNameInput">Название</label>
-          <input type="text" id="personaNameInput" class="text-input" maxlength="40" placeholder="Например: Кодер" autocomplete="off">
+          <input type="text" id="personaNameInput" name="qchat-persona-name" class="text-input" maxlength="40" placeholder="Например: Кодер" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
 
           <label class="field-label" for="personaPromptInput">Системный промпт</label>
           <textarea id="personaPromptInput" class="text-input textarea-input" rows="6" placeholder="Опиши роль, стиль и правила ответов…"></textarea>
@@ -807,7 +845,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="config.js"></script>
   <script src="markdown.js"></script>
-  <script src="providers.js?v=28"></script>
-  <script src="app.js?v=28"></script>
+  <script src="providers.js?v=29"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>
