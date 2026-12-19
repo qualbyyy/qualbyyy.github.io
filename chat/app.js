@@ -1402,7 +1402,7 @@
   function getUnifiedModelEntries() {
     const entries = [];
     const seen = new Set();
-    const pushEntry = (modelId, providerId, isBuiltin = false, customLabel = "") => {
+    const pushEntry = (modelId, providerId, group, isBuiltin = false, customLabel = "") => {
       const cleanId = String(modelId || "").trim();
       if (!cleanId) return;
       const key = `${providerId}::${cleanId}`;
@@ -1411,33 +1411,36 @@
       entries.push({
         id: cleanId,
         providerId,
+        group: group || "Модели",
         isBuiltin,
         label: customLabel || formatModelName(cleanId) || cleanId,
       });
     };
 
     const builtinId = webStatus?.model?.id || String(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free");
-    pushEntry(builtinId, "qualby_builtin", true, "Встроенная");
+    pushEntry(builtinId, "qualby_builtin", "Встроенная", true, "Встроенная");
 
     const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
     for (const p of syncedProviders) {
       const provKey = `tg:${p.id}`;
+      const groupName = p.name || "Провайдер";
       const cached = Array.isArray(modelsCache[provKey]) ? modelsCache[provKey] : [];
-      if (p.defaultModel) pushEntry(p.defaultModel, provKey, false);
-      for (const mId of cached) pushEntry(mId, provKey, false);
+      if (p.defaultModel) pushEntry(p.defaultModel, provKey, groupName, false);
+      for (const mId of cached) pushEntry(mId, provKey, groupName, false);
     }
 
     const localProv = isBuiltinMode() || isSyncedProviderMode() ? null : settings.providerId;
     if (localProv) {
+      const groupName = getPreset(localProv).label || "Свой ключ";
       const localList = modelsCache[localProv] || getPreset(localProv).suggestedModels || [];
-      if (settings.model) pushEntry(settings.model, localProv, false);
-      for (const mId of localList) pushEntry(mId, localProv, false);
+      if (settings.model) pushEntry(settings.model, localProv, groupName, false);
+      for (const mId of localList) pushEntry(mId, localProv, groupName, false);
     } else {
-      // Показываем также кэшированные модели локально настроенных провайдеров (у которых есть ключ)
       for (const [pid, keyVal] of Object.entries(settings.keysByProvider || {})) {
         if (!String(keyVal || "").trim()) continue;
+        const groupName = getPreset(pid).label || pid;
         const list = modelsCache[pid] || getPreset(pid).suggestedModels || [];
-        for (const mId of list) pushEntry(mId, pid, false);
+        for (const mId of list) pushEntry(mId, pid, groupName, false);
       }
     }
 
@@ -1501,10 +1504,22 @@
     const all = getUnifiedModelEntries();
     const filtered = all.filter((e) => {
       if (!q) return true;
-      return e.id.toLowerCase().includes(q) || e.label.toLowerCase().includes(q);
+      return (
+        e.id.toLowerCase().includes(q) ||
+        e.label.toLowerCase().includes(q) ||
+        e.group.toLowerCase().includes(q)
+      );
     });
 
+    let lastGroup = "";
     for (const entry of filtered) {
+      if (entry.group !== lastGroup) {
+        lastGroup = entry.group;
+        const sec = document.createElement("div");
+        sec.className = "model-popover-section";
+        sec.textContent = entry.group;
+        els.modelPopoverList.appendChild(sec);
+      }
       const isActive =
         (entry.isBuiltin && isBuiltinMode()) ||
         (!entry.isBuiltin && settings.providerId === entry.providerId && settings.model === entry.id);
