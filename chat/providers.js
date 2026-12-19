@@ -380,6 +380,54 @@
     return res.json();
   }
 
+  async function saveWebTavily(settings, apiKey) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl) throw new Error("Не задан адрес сервера");
+    let res;
+    try {
+      res = await fetch(`${webApiUrl}/tavily`, {
+        method: "POST",
+        headers: buildWebHeaders(settings, true),
+        body: JSON.stringify({ apiKey: String(apiKey || "").trim() }),
+      });
+    } catch (err) {
+      throw wrapFetchError(err, webApiUrl);
+    }
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function searchWebTavily({ settings, query, maxResults = 5, signal }) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl) throw new Error("Не задан адрес сервера");
+    let res;
+    try {
+      res = await fetch(`${webApiUrl}/search`, {
+        method: "POST",
+        headers: buildWebHeaders(settings, true),
+        body: JSON.stringify({ query: String(query || "").trim(), maxResults }),
+        signal,
+      });
+    } catch (err) {
+      throw wrapFetchError(err, webApiUrl);
+    }
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    const data = await res.json();
+    return Array.isArray(data?.results) ? data.results : [];
+  }
+
+  async function fetchWebSyncedModels(settings, providerId) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl) return [];
+    const res = await fetch(`${webApiUrl}/models?providerId=${encodeURIComponent(providerId)}`, {
+      method: "GET",
+      headers: buildWebHeaders(settings, false),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    const data = await res.json();
+    return Array.isArray(data?.models) ? data.models : [];
+  }
+
   async function sendChat({ settings, messages, signal, onDelta, webSearch = false }) {
     const preset = getPreset(settings.providerId);
     const stream = Boolean(settings.stream);
@@ -405,6 +453,15 @@
         });
         const ctx = formatSearchContext(sources);
         systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
+      } else if (settings.tavilySynced && settings.webAccessToken && lastUser?.content) {
+        sources = await searchWebTavily({
+          settings,
+          query: lastUser.content,
+          maxResults: settings.searchMaxResults || 5,
+          signal,
+        });
+        const ctx = formatSearchContext(sources);
+        systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
       } else if (settings.providerId === "openrouter") {
         useOpenRouterWebTool = true;
       } else {
@@ -414,7 +471,8 @@
       }
     }
 
-    if (preset.type === "builtin") {
+    const isSyncedTgProvider = String(settings.providerId || "").startsWith("tg:");
+    if (preset.type === "builtin" || isSyncedTgProvider) {
       const result = await sendBuiltinChat({
         settings,
         systemPrompt,
@@ -424,6 +482,8 @@
         stream,
         signal,
         onDelta,
+        syncedProviderId: isSyncedTgProvider ? String(settings.providerId).slice(3) : undefined,
+        syncedModel: isSyncedTgProvider ? String(settings.model || "").trim() : undefined,
       });
       return { text: result.text, sources, quotaUpdate: result.quotaUpdate };
     }
@@ -529,6 +589,8 @@
     stream,
     signal,
     onDelta,
+    syncedProviderId,
+    syncedModel,
   }) {
     const webApiUrl = getWebApiUrl(settings);
     if (!webApiUrl) throw new Error("Встроенная модель не настроена");
@@ -554,6 +616,8 @@
       stream,
       hasTextFiles,
     };
+    if (syncedProviderId) body.providerId = syncedProviderId;
+    if (syncedModel) body.model = syncedModel;
     if (temperature !== undefined) body.temperature = temperature;
     if (maxTokens !== undefined) body.max_tokens = maxTokens;
 
@@ -795,6 +859,9 @@
     testConnection,
     fetchWebStatus,
     requestWebPro,
+    saveWebTavily,
+    searchWebTavily,
+    fetchWebSyncedModels,
     searchTavily,
     sendChat,
   };

@@ -3699,6 +3699,8 @@ button.badge {
     right: 10px !important;
     width: auto !important;
     max-width: none !important;
+    max-height: min(60dvh, 360px);
+    transform: none !important;
   }
 
   /* M3 Bottom Sheet для модалок на телефоне */

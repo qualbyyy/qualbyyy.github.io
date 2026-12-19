@@ -16,6 +16,8 @@
     testConnection,
     fetchWebStatus,
     requestWebPro,
+    saveWebTavily,
+    fetchWebSyncedModels,
     sendChat,
   } = window.QChatProviders;
   const { renderMarkdown, escapeHtml } = window.QChatMarkdown;
@@ -387,6 +389,28 @@
     return getPreset(providerId).type === "builtin";
   }
 
+  function isSyncedProviderMode(providerId = settings.providerId) {
+    return String(providerId || "").startsWith("tg:");
+  }
+
+  function getAvailablePersonas() {
+    const synced = Array.isArray(webStatus?.syncedPersonas) ? webStatus.syncedPersonas : [];
+    if (synced.length > 0) {
+      return synced.map((p) => ({
+        id: p.id,
+        name: p.name,
+        desc: "Синхронизировано с Telegram",
+        prompt: p.prompt,
+      }));
+    }
+    return PERSONAS;
+  }
+
+  function getPersona(id) {
+    const list = getAvailablePersonas();
+    return list.find((p) => p.id === id) || list[0];
+  }
+
   function saveSettingsToStorage() {
     const toPersist = {
       ...settings,
@@ -406,10 +430,6 @@
 
   function getActiveApiKey(providerId = settings.providerId) {
     return String(settings.keysByProvider?.[providerId] || "").trim();
-  }
-
-  function getPersona(id) {
-    return PERSONAS.find((p) => p.id === id) || PERSONAS[0];
   }
 
   function applyTheme(mode) {
@@ -450,7 +470,8 @@
 
   function renderPersonaPopover() {
     els.personaPopover.innerHTML = "";
-    for (const p of PERSONAS) {
+    const list = getAvailablePersonas();
+    for (const p of list) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `persona-option${p.id === settings.personaId ? " active" : ""}`;
@@ -571,12 +592,16 @@
         normalizeBaseUrl(DEFAULT_CFG.proxyUrl || ""),
       webApiUrl: settings.webApiUrl || normalizeBaseUrl(DEFAULT_CFG.webApiUrl || ""),
       webAccessToken: String(settings.webAccessToken || "").trim(),
+      tavilySynced: Boolean(webStatus?.tavilyConfigured),
     };
   }
 
   function isConfigured() {
     if (isBuiltinMode()) {
       return Boolean(settings.webApiUrl || DEFAULT_CFG.webApiUrl);
+    }
+    if (isSyncedProviderMode()) {
+      return Boolean(settings.webAccessToken) && Boolean(settings.webApiUrl || DEFAULT_CFG.webApiUrl);
     }
     const baseUrl = normalizeBaseUrl(settings.baseUrl);
     const model = String(settings.model || "").trim();
@@ -754,10 +779,21 @@
     const isPlus = Boolean(webStatus?.isPro);
     const dayUsed = Number(webStatus?.quota?.dayUsed ?? 0);
     const dayLimit = Number(webStatus?.quota?.dailyLimit ?? (isPlus ? 300 : 50));
+    const syncedNick =
+      webStatus?.linked
+        ? webStatus.username || (webStatus.telegramId ? `ID ${webStatus.telegramId}` : "")
+        : "";
 
     els.sidebarTariffPill.classList.toggle("is-plus", isPlus);
-    els.sidebarTariffLabel.textContent = isPlus ? "Plus" : "Стандарт";
-    els.sidebarTariffQuota.textContent = webStatus?.quota ? `${dayUsed}/${dayLimit}` : "";
+    if (syncedNick) {
+      els.sidebarTariffLabel.textContent = syncedNick;
+      els.sidebarTariffQuota.textContent = isPlus
+        ? `Plus · ${dayUsed}/${dayLimit}`
+        : `Стандарт · ${dayUsed}/${dayLimit}`;
+    } else {
+      els.sidebarTariffLabel.textContent = isPlus ? "Plus" : "Стандарт";
+      els.sidebarTariffQuota.textContent = webStatus?.quota ? `${dayUsed}/${dayLimit}` : "";
+    }
 
     // В шапке показываем бейдж только если BYOK-провайдеру нужен ключ (тариф живёт в капсуле сайдбара)
     els.statusBadge.hidden = ready;
@@ -835,15 +871,22 @@
 
     const modelName =
       webStatus?.model?.name || formatModelName(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free");
+    const nickPart = webStatus?.username || (webStatus?.telegramId ? `TG ${webStatus.telegramId}` : "");
     if (isPlus) {
       const until = webStatus?.proUntil
         ? `до ${new Date(webStatus.proUntil).toLocaleDateString("ru-RU")}`
         : "навсегда";
-      els.tariffPlanMeta.textContent = `${modelName} · ${until}`;
-    } else if (linked && webStatus?.telegramId) {
-      els.tariffPlanMeta.textContent = `${modelName} · TG ${webStatus.telegramId}`;
+      els.tariffPlanMeta.textContent = nickPart ? `${nickPart} · ${until}` : `${modelName} · ${until}`;
+    } else if (linked && nickPart) {
+      els.tariffPlanMeta.textContent = `${nickPart} · ${modelName}`;
     } else {
       els.tariffPlanMeta.textContent = modelName;
+    }
+
+    if (els.tavilyKeyInput) {
+      els.tavilyKeyInput.placeholder = webStatus?.tavilyConfigured
+        ? `Синхронизирован (${webStatus.tavilyMasked || "tvly-..."})`
+        : "tvly-...";
     }
 
     const dayPct = quota.dailyLimit > 0 ? Math.min(100, Math.round((quota.dayUsed / quota.dailyLimit) * 100)) : 0;
@@ -884,6 +927,7 @@
         settings.model = data.model.id;
       }
       renderTariffUI();
+      updatePersonaUI();
       updateHeaderStatus();
       updateComposerState();
       return data;
@@ -1213,7 +1257,45 @@
       els.modelPopoverList.appendChild(btn);
     }
 
-    const byokProviderId = isBuiltinMode() ? "default" : settings.providerId;
+    const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
+    const matchingSynced = syncedProviders.filter((p) => {
+      if (!q) return true;
+      return (
+        String(p.name || "").toLowerCase().includes(q) ||
+        String(p.defaultModel || "").toLowerCase().includes(q) ||
+        formatModelName(p.defaultModel || "").toLowerCase().includes(q)
+      );
+    });
+
+    if (matchingSynced.length > 0) {
+      const sec = document.createElement("div");
+      sec.className = "model-popover-section";
+      sec.textContent = `Telegram · ${webStatus?.username || "Мои ключи"}`;
+      els.modelPopoverList.appendChild(sec);
+
+      for (const p of matchingSynced) {
+        const provKey = `tg:${p.id}`;
+        const pretty = formatModelName(p.defaultModel || p.name);
+        const isActive = settings.providerId === provKey;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `model-popover-item${isActive ? " active" : ""}`;
+        btn.title = `${p.name} · ${p.defaultModel}`;
+        btn.innerHTML = `<span>${escapeHtml(pretty)} · ${escapeHtml(p.name)}</span>${isActive ? "<span>✓</span>" : ""}`;
+        btn.addEventListener("click", () => {
+          settings.providerId = provKey;
+          settings.model = p.defaultModel || "";
+          saveSettingsToStorage();
+          updateHeaderStatus();
+          updateComposerState();
+          closeModelPopover();
+          showToast(`${p.name}: ${pretty}`);
+        });
+        els.modelPopoverList.appendChild(btn);
+      }
+    }
+
+    const byokProviderId = isBuiltinMode() || isSyncedProviderMode() ? "default" : settings.providerId;
     const list = modelsCache[byokProviderId] || getPreset(byokProviderId).suggestedModels || [];
     const filtered = list.filter((id) => {
       if (!q) return true;
@@ -2223,6 +2305,18 @@
 
     webSearchActive = form.webSearchDefault;
     saveSettingsToStorage();
+    if (settings.webAccessToken && form.tavilyKey) {
+      saveWebTavily(getRuntimeSettings(), form.tavilyKey)
+        .then((res) => {
+          if (webStatus) {
+            webStatus.tavilyConfigured = Boolean(res?.tavilyConfigured);
+            webStatus.tavilyMasked = res?.tavilyMasked || null;
+          }
+          saveCachedWebStatus(webStatus);
+          renderTariffUI();
+        })
+        .catch(() => {});
+    }
     saveCachedWebStatus(webStatus);
     renderTariffUI();
     updateHeaderStatus();
@@ -2372,6 +2466,7 @@
       loadProviderIntoForm(settings.providerId);
       saveSettingsToStorage();
       renderTariffUI();
+      updatePersonaUI();
       updateHeaderStatus();
       updateComposerState();
       showToast("Включена встроенная модель AezakamiAI");
@@ -2556,14 +2651,20 @@
     els.setupBanner.addEventListener("click", () => openSettingsModal("connection"));
     els.closeSettingsBtn.addEventListener("click", () => closeModal(els.settingsModal));
 
+    const hasLocalTavily = Boolean(settings.tavilyKey);
+    const hasSyncedTavily = Boolean(webStatus?.tavilyConfigured && settings.webAccessToken);
     els.webSearchToggleBtn.addEventListener("click", () => {
       webSearchActive = !webSearchActive;
       els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
-      if (webSearchActive && settings.providerId !== "openrouter" && !settings.tavilyKey) {
+      const nowLocal = Boolean(settings.tavilyKey);
+      const nowSynced = Boolean(webStatus?.tavilyConfigured && settings.webAccessToken);
+      if (webSearchActive && settings.providerId !== "openrouter" && !nowLocal && !nowSynced) {
         showToast("Добавь ключ Tavily в Настройки → Поиск");
         openSettingsModal("search");
       }
     });
+    void hasLocalTavily;
+    void hasSyncedTavily;
 
     document.querySelectorAll("#settingsModal .m3-seg-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchSettingsTab(btn.dataset.tab));
