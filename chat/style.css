@@ -6,48 +6,48 @@
    ============================================================ */
 
 :root {
-  /* M3 Tonal Surface Ladder (Light — Warm Orange Seed) */
-  --md-surface: #FCF8F5;
+  /* M3 Tonal Surface Ladder — синхронизировано с AezakamiAI Warm Paper Light */
+  --md-surface: #F7F6F3;
   --md-surface-container-lowest: #FFFFFF;
-  --md-surface-container-low: #F6F0EB;
-  --md-surface-container: #F0E8E1;
-  --md-surface-container-high: #E8DED6;
-  --md-surface-container-highest: #DED3C9;
+  --md-surface-container-low: #F0EEE9;
+  --md-surface-container: #ECEAE4;
+  --md-surface-container-high: #E5E2DB;
+  --md-surface-container-highest: #DFDCD4;
 
-  --md-on-surface: #201A16;
-  --md-on-surface-variant: #52443B;
-  --md-outline: #85746A;
-  --md-outline-variant: #D5C3B8;
+  --md-on-surface: #18191C;
+  --md-on-surface-variant: #434750;
+  --md-outline: #5B616D;
+  --md-outline-variant: rgba(24, 25, 28, 0.14);
 
-  /* M3 Brand Accent Roles (Warm Tangerine / Terracotta) */
-  --md-primary: #C2591A;
-  --md-primary-hover: #A84A12;
+  /* AezakamiAI Cobalt Blue Accent Roles */
+  --md-primary: #1D4ED8;
+  --md-primary-hover: #1E40AF;
   --md-on-primary: #FFFFFF;
-  --md-primary-container: #FFDBCA;
-  --md-on-primary-container: #381100;
+  --md-primary-container: #DBEAFE;
+  --md-on-primary-container: #132C68;
 
-  --md-secondary-container: #F5DDD0;
-  --md-secondary-container-hover: #EBD0C1;
-  --md-on-secondary-container: #2E1508;
+  --md-secondary-container: #E7EEF9;
+  --md-secondary-container-hover: #DAE6F7;
+  --md-on-secondary-container: #132C68;
 
   --md-tertiary-container: #EDE3B8;
   --md-on-tertiary-container: #221C00;
 
   /* M3 Semantic Status Roles */
-  --md-error: #BA1A1A;
+  --md-error: #B3261E;
   --md-error-container: #FFDAD6;
   --md-on-error-container: #410002;
 
-  --md-warning-container: #FFDEA8;
-  --md-on-warning-container: #291800;
+  --md-warning-container: #FEF3C7;
+  --md-on-warning-container: #78350F;
 
-  --md-inverse-surface: #362F2A;
-  --md-inverse-on-surface: #FBF0E9;
+  --md-inverse-surface: #202328;
+  --md-inverse-on-surface: #ECEEF2;
 
   /* M3 Elevation */
-  --md-elev-1: 0 1px 3px rgba(56, 22, 0, 0.06), 0 1px 2px rgba(56, 22, 0, 0.04);
-  --md-elev-2: 0 4px 16px rgba(56, 22, 0, 0.08), 0 1px 4px rgba(56, 22, 0, 0.05);
-  --md-elev-3: 0 12px 32px rgba(56, 22, 0, 0.16), 0 2px 8px rgba(56, 22, 0, 0.08);
+  --md-elev-1: 0 1px 2px rgba(24, 25, 28, 0.06);
+  --md-elev-2: 0 6px 24px rgba(24, 25, 28, 0.08), 0 1px 4px rgba(24, 25, 28, 0.04);
+  --md-elev-3: 0 16px 40px rgba(24, 25, 28, 0.14), 0 2px 8px rgba(24, 25, 28, 0.06);
 
   /* M3 Expressive Shape Scale */
   --shape-xs: 8px;
@@ -61,7 +61,7 @@
   --spring-spatial: cubic-bezier(0.34, 1.45, 0.64, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  --font: "Roboto Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font: "Instrument Sans", "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --sidebar-width: 280px;
@@ -69,44 +69,45 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --md-surface: #17120F;
-    --md-surface-container-lowest: #110D0A;
-    --md-surface-container-low: #201915;
-    --md-surface-container: #251D18;
-    --md-surface-container-high: #2F2620;
-    --md-surface-container-highest: #3A3029;
+    /* AezakamiAI Spotlight Workspace — Dark Surface System */
+    --md-surface: #111214;
+    --md-surface-container-lowest: #0B0C0E;
+    --md-surface-container-low: #181A1D;
+    --md-surface-container: #202328;
+    --md-surface-container-high: #282B31;
+    --md-surface-container-highest: #2A2E35;
 
-    --md-on-surface: #EFE0D7;
-    --md-on-surface-variant: #D5C3B8;
-    --md-outline: #9E8D83;
-    --md-outline-variant: #52443B;
+    --md-on-surface: #ECEEF2;
+    --md-on-surface-variant: #B9C0CC;
+    --md-outline: #848C99;
+    --md-outline-variant: rgba(235, 237, 240, 0.14);
 
-    --md-primary: #FFB68E;
-    --md-primary-hover: #FFC8A8;
-    --md-on-primary: #552000;
-    --md-primary-container: #7C3308;
-    --md-on-primary-container: #FFDBCA;
+    --md-primary: #60A5FA;
+    --md-primary-hover: #7CB6FB;
+    --md-on-primary: #091B33;
+    --md-primary-container: #14365C;
+    --md-on-primary-container: #DCEBFF;
 
-    --md-secondary-container: #4E372A;
-    --md-secondary-container-hover: #5C4334;
-    --md-on-secondary-container: #FFDBCA;
+    --md-secondary-container: #1E2837;
+    --md-secondary-container-hover: #263347;
+    --md-on-secondary-container: #DCEBFF;
 
     --md-tertiary-container: #4B431B;
     --md-on-tertiary-container: #EDE3B8;
 
-    --md-error: #FFB4AB;
-    --md-error-container: #93000A;
+    --md-error: #F2B8B5;
+    --md-error-container: #601410;
     --md-on-error-container: #FFDAD6;
 
-    --md-warning-container: #5C4300;
-    --md-on-warning-container: #FFDEA8;
+    --md-warning-container: #452F05;
+    --md-on-warning-container: #FDE68A;
 
-    --md-inverse-surface: #EFE0D7;
-    --md-inverse-on-surface: #362F2A;
+    --md-inverse-surface: #ECEEF2;
+    --md-inverse-on-surface: #181A1D;
 
-    --md-elev-1: 0 2px 6px rgba(0, 0, 0, 0.35);
-    --md-elev-2: 0 6px 20px rgba(0, 0, 0, 0.42);
-    --md-elev-3: 0 14px 36px rgba(0, 0, 0, 0.56);
+    --md-elev-1: 0 1px 3px rgba(0, 0, 0, 0.28);
+    --md-elev-2: 0 8px 28px rgba(0, 0, 0, 0.42);
+    --md-elev-3: 0 16px 48px rgba(0, 0, 0, 0.58);
   }
 }
 
@@ -291,10 +292,10 @@ body {
 }
 
 .brand-wordmark {
-  font-family: "Unbounded", var(--font);
+  font-family: var(--font);
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--md-on-surface);
 }
 
@@ -621,7 +622,7 @@ body {
 }
 
 .badge.pending .badge-dot {
-  background: #C2591A;
+  background: var(--md-primary);
   animation: dotPulse 1.8s ease-in-out infinite;
 }
 
@@ -2612,36 +2613,36 @@ input[type="search"]::-webkit-search-results-decoration {
 /* ---------- Explicit Theme Override (Авто / Светлая / Тёмная) ---------- */
 
 :root[data-theme="dark"] {
-  --md-surface: #17120F;
-  --md-surface-container-lowest: #110D0A;
-  --md-surface-container-low: #201915;
-  --md-surface-container: #251D18;
-  --md-surface-container-high: #2F2620;
-  --md-surface-container-highest: #3A3029;
-  --md-on-surface: #EFE0D7;
-  --md-on-surface-variant: #D5C3B8;
-  --md-outline: #9E8D83;
-  --md-outline-variant: #52443B;
-  --md-primary: #FFB68E;
-  --md-primary-hover: #FFC8A8;
-  --md-on-primary: #552000;
-  --md-primary-container: #7C3308;
-  --md-on-primary-container: #FFDBCA;
-  --md-secondary-container: #4E372A;
-  --md-secondary-container-hover: #5C4334;
-  --md-on-secondary-container: #FFDBCA;
+  --md-surface: #111214;
+  --md-surface-container-lowest: #0B0C0E;
+  --md-surface-container-low: #181A1D;
+  --md-surface-container: #202328;
+  --md-surface-container-high: #282B31;
+  --md-surface-container-highest: #2A2E35;
+  --md-on-surface: #ECEEF2;
+  --md-on-surface-variant: #B9C0CC;
+  --md-outline: #848C99;
+  --md-outline-variant: rgba(235, 237, 240, 0.14);
+  --md-primary: #60A5FA;
+  --md-primary-hover: #7CB6FB;
+  --md-on-primary: #091B33;
+  --md-primary-container: #14365C;
+  --md-on-primary-container: #DCEBFF;
+  --md-secondary-container: #1E2837;
+  --md-secondary-container-hover: #263347;
+  --md-on-secondary-container: #DCEBFF;
   --md-tertiary-container: #4B431B;
   --md-on-tertiary-container: #EDE3B8;
-  --md-error: #FFB4AB;
-  --md-error-container: #93000A;
+  --md-error: #F2B8B5;
+  --md-error-container: #601410;
   --md-on-error-container: #FFDAD6;
-  --md-warning-container: #5C4300;
-  --md-on-warning-container: #FFDEA8;
-  --md-inverse-surface: #EFE0D7;
-  --md-inverse-on-surface: #362F2A;
-  --md-elev-1: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --md-elev-2: 0 6px 20px rgba(0, 0, 0, 0.42);
-  --md-elev-3: 0 14px 36px rgba(0, 0, 0, 0.56);
+  --md-warning-container: #452F05;
+  --md-on-warning-container: #FDE68A;
+  --md-inverse-surface: #ECEEF2;
+  --md-inverse-on-surface: #181A1D;
+  --md-elev-1: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --md-elev-2: 0 8px 28px rgba(0, 0, 0, 0.42);
+  --md-elev-3: 0 16px 48px rgba(0, 0, 0, 0.58);
 }
 
 :root[data-theme="dark"] .composer-card {
@@ -2659,36 +2660,36 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 :root[data-theme="light"] {
-  --md-surface: #FCF8F5;
+  --md-surface: #F7F6F3;
   --md-surface-container-lowest: #FFFFFF;
-  --md-surface-container-low: #F6F0EB;
-  --md-surface-container: #F0E8E1;
-  --md-surface-container-high: #E8DED6;
-  --md-surface-container-highest: #DED3C9;
-  --md-on-surface: #201A16;
-  --md-on-surface-variant: #52443B;
-  --md-outline: #85746A;
-  --md-outline-variant: #D5C3B8;
-  --md-primary: #C2591A;
-  --md-primary-hover: #A84A12;
+  --md-surface-container-low: #F0EEE9;
+  --md-surface-container: #ECEAE4;
+  --md-surface-container-high: #E5E2DB;
+  --md-surface-container-highest: #DFDCD4;
+  --md-on-surface: #18191C;
+  --md-on-surface-variant: #434750;
+  --md-outline: #5B616D;
+  --md-outline-variant: rgba(24, 25, 28, 0.14);
+  --md-primary: #1D4ED8;
+  --md-primary-hover: #1E40AF;
   --md-on-primary: #FFFFFF;
-  --md-primary-container: #FFDBCA;
-  --md-on-primary-container: #381100;
-  --md-secondary-container: #F5DDD0;
-  --md-secondary-container-hover: #EBD0C1;
-  --md-on-secondary-container: #2E1508;
+  --md-primary-container: #DBEAFE;
+  --md-on-primary-container: #132C68;
+  --md-secondary-container: #E7EEF9;
+  --md-secondary-container-hover: #DAE6F7;
+  --md-on-secondary-container: #132C68;
   --md-tertiary-container: #EDE3B8;
   --md-on-tertiary-container: #221C00;
-  --md-error: #BA1A1A;
+  --md-error: #B3261E;
   --md-error-container: #FFDAD6;
   --md-on-error-container: #410002;
-  --md-warning-container: #FFDEA8;
-  --md-on-warning-container: #291800;
-  --md-inverse-surface: #362F2A;
-  --md-inverse-on-surface: #FBF0E9;
-  --md-elev-1: 0 1px 3px rgba(56, 22, 0, 0.06), 0 1px 2px rgba(56, 22, 0, 0.04);
-  --md-elev-2: 0 4px 16px rgba(56, 22, 0, 0.08), 0 1px 4px rgba(56, 22, 0, 0.05);
-  --md-elev-3: 0 12px 32px rgba(56, 22, 0, 0.16), 0 2px 8px rgba(56, 22, 0, 0.08);
+  --md-warning-container: #FEF3C7;
+  --md-on-warning-container: #78350F;
+  --md-inverse-surface: #202328;
+  --md-inverse-on-surface: #ECEEF2;
+  --md-elev-1: 0 1px 2px rgba(24, 25, 28, 0.06);
+  --md-elev-2: 0 6px 24px rgba(24, 25, 28, 0.08), 0 1px 4px rgba(24, 25, 28, 0.04);
+  --md-elev-3: 0 16px 40px rgba(24, 25, 28, 0.14), 0 2px 8px rgba(24, 25, 28, 0.06);
 }
 
 :root[data-theme="light"] .composer-card,

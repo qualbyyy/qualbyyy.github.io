@@ -117,7 +117,6 @@
     messagesScroll: $("messagesScroll"),
     scrollBottomBtn: $("scrollBottomBtn"),
     emptyState: $("emptyState"),
-    starterGrid: $("starterGrid"),
     messagesList: $("messagesList"),
 
     composerBox: $("composerBox"),
@@ -663,20 +662,11 @@
     els.sidebarTariffLabel.textContent = isPlus ? "Plus" : "Стандарт";
     els.sidebarTariffQuota.textContent = webStatus?.quota ? `${dayUsed}/${dayLimit}` : "";
 
-    if (builtin) {
-      els.statusBadge.hidden = false;
-      els.statusBadge.className = `badge ${isPlus ? "plus" : "free"}`;
-      els.statusBadgeText.textContent = webStatus?.quota
-        ? `${isPlus ? "Plus" : "Стандарт"} · ${dayUsed}/${dayLimit}`
-        : isPlus
-          ? "Plus"
-          : "Стандарт";
-    } else if (!ready) {
-      els.statusBadge.hidden = false;
+    // В шапке показываем бейдж только если BYOK-провайдеру нужен ключ (тариф живёт в капсуле сайдбара)
+    els.statusBadge.hidden = ready;
+    if (!ready) {
       els.statusBadgeText.textContent = "Нужен ключ";
       els.statusBadge.className = "badge pending";
-    } else {
-      els.statusBadge.hidden = true;
     }
 
     if (ready && hasMessages && chat.title) {
@@ -1096,7 +1086,7 @@
       !q ||
       builtinName.toLowerCase().includes(q) ||
       "встроенная".includes(q) ||
-      "квалби".includes(q) ||
+      "aezakami".includes(q) ||
       "deepseek".includes(q);
 
     if (matchesBuiltin) {
@@ -1533,7 +1523,7 @@
         `<span class="msg-avatar" aria-hidden="true">` +
         `<svg class="icon-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2L12 2.5Z"/></svg>` +
         `</span>` +
-        `<span class="msg-role">${escapeHtml(msg.model ? formatModelName(msg.model) : "квалби")}</span>`;
+        `<span class="msg-role">${escapeHtml(msg.model ? formatModelName(msg.model) : "AezakamiAI")}</span>`;
       wrap.appendChild(head);
 
       if (searching) {
@@ -2190,7 +2180,7 @@
 
   // ===== ЭКСПОРТ =====
   function chatToMarkdown(chat) {
-    const lines = [`# ${chat.title || "Диалог квалби"}`, ""];
+    const lines = [`# ${chat.title || "Диалог AezakamiAI"}`, ""];
     for (const m of chat.messages) {
       const header = m.role === "user" ? "## Ты" : `## ${m.model || "Ассистент"}`;
       lines.push(header, "", m.content || "", "");
@@ -2282,7 +2272,7 @@
       renderTariffUI();
       updateHeaderStatus();
       updateComposerState();
-      showToast("Включена встроенная модель квалби");
+      showToast("Включена встроенная модель AezakamiAI");
     });
 
     els.toggleWebTokenBtn.addEventListener("click", () => {
@@ -2558,7 +2548,7 @@
     els.exportMdBtn.addEventListener("click", () => {
       const chat = getActiveChat();
       if (!chat) return;
-      downloadFile(`qualby-${chat.id.slice(0, 8)}.md`, chatToMarkdown(chat), "text/markdown;charset=utf-8");
+      downloadFile(`aezakami-${chat.id.slice(0, 8)}.md`, chatToMarkdown(chat), "text/markdown;charset=utf-8");
       closeModal(els.exportModal);
       showToast("Markdown сохранён");
     });
@@ -2566,7 +2556,7 @@
     els.exportJsonBtn.addEventListener("click", () => {
       const chat = getActiveChat();
       if (!chat) return;
-      downloadFile(`qualby-${chat.id.slice(0, 8)}.json`, JSON.stringify(chat, null, 2), "application/json;charset=utf-8");
+      downloadFile(`aezakami-${chat.id.slice(0, 8)}.json`, JSON.stringify(chat, null, 2), "application/json;charset=utf-8");
       closeModal(els.exportModal);
       showToast("JSON сохранён");
     });
@@ -2640,22 +2630,6 @@
       if (currentAbort) {
         stoppedByUser = true;
         currentAbort.abort();
-      }
-    });
-
-    els.starterGrid.addEventListener("click", (e) => {
-      const chip = e.target.closest(".starter-chip");
-      if (!chip) return;
-      const prompt = chip.dataset.prompt || "";
-      const wantSearch = chip.dataset.search === "true";
-      els.promptInput.value = prompt;
-      autoResizeTextarea();
-      if (isConfigured()) {
-        sendMessage(prompt, wantSearch ? true : false);
-      } else {
-        els.promptInput.focus();
-        openSettingsModal("connection");
-        showToast("Введи ключ и модель, чтобы отправить сообщение");
       }
     });
   }

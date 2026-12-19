@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FCF8F5">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17120F">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F6F3">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111214">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>квалби</title>
+  <title>AezakamiAI</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&family=Unbounded:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,7 +30,7 @@
               <path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2L12 2.5Z"/>
             </svg>
           </span>
-          <span class="brand-wordmark">квалби</span>
+          <span class="brand-wordmark">AezakamiAI</span>
         </div>
         <button class="icon-btn m3-icon-circle sidebar-close-mobile" id="sidebarCloseBtn" type="button" aria-label="Закрыть меню">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -85,9 +85,9 @@
 
           <span class="top-chat-title" id="topChatTitle" hidden></span>
 
-          <button type="button" class="badge pending" id="statusBadge" title="Открыть тариф и лимиты">
+          <button type="button" class="badge pending" id="statusBadge" hidden title="Настройки подключения">
             <span class="badge-dot" aria-hidden="true"></span>
-            <span class="badge-content" id="statusBadgeText">Стандарт</span>
+            <span class="badge-content" id="statusBadgeText">Нужен ключ</span>
           </button>
         </div>
 
@@ -230,21 +230,6 @@
                 </button>
               </div>
             </div>
-          </div>
-
-          <div class="starter-chips" id="starterGrid">
-            <button class="starter-chip" type="button" data-prompt="Объясни простыми словами, как работает CORS в браузере и как его чинить.">
-              <span>Разбор про CORS</span>
-            </button>
-            <button class="starter-chip" type="button" data-prompt="Напиши живой короткий пост для Telegram о запуске нового pet-проекта, без штампов и канцелярита.">
-              <span>Пост для Telegram</span>
-            </button>
-            <button class="starter-chip" type="button" data-prompt="Напиши чистую функцию debounce на JavaScript с отменой и коротким примером.">
-              <span>Debounce на JS</span>
-            </button>
-            <button class="starter-chip" type="button" data-prompt="Составь короткий чеклист проверки веб-сайта перед публикацией: скорость, мобилка, SEO и безопасность.">
-              <span>Чеклист релиза</span>
-            </button>
           </div>
         </div>
       </div>

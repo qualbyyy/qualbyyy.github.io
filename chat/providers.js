@@ -10,7 +10,7 @@
   const PRESETS = [
     {
       id: "qualby_builtin",
-      label: "Встроенная (квалби)",
+      label: "Встроенная (AezakamiAI)",
       type: "builtin",
       baseUrl: "",
       defaultModel: String(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free"),

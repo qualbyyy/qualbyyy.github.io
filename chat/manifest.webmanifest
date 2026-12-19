@@ -1,11 +1,11 @@
 {
-  "name": "квалби",
-  "short_name": "квалби",
+  "name": "AezakamiAI",
+  "short_name": "AezakamiAI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FCF8F5",
-  "theme_color": "#C2591A",
+  "background_color": "#F7F6F3",
+  "theme_color": "#1D4ED8",
   "icons": [
     {
       "src": "favicon.svg",
