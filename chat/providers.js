@@ -181,32 +181,42 @@
     return `${text.slice(0, 240)} (HTTP ${res.status})`;
   }
 
-  function resolveRequest(targetUrl, settings, hasBody = true) {
-    const proxyUrl = normalizeBaseUrl(settings.proxyUrl);
+  function resolveRequest(targetUrl, settings, hasBody = true, proxyOverride = null) {
+    const proxyUrl = normalizeBaseUrl(proxyOverride !== null ? proxyOverride : settings.proxyUrl);
     const headers = buildHeaders(settings, hasBody);
 
     if (proxyUrl && !isLocalEndpoint(targetUrl)) {
       headers["X-Proxy-Target"] = targetUrl;
-      return { url: proxyUrl, headers, errorTarget: proxyUrl };
+      return { url: proxyUrl, headers, errorTarget: proxyUrl, usedProxy: true };
     }
-    return { url: targetUrl, headers, errorTarget: normalizeBaseUrl(settings.baseUrl) };
+    return { url: targetUrl, headers, errorTarget: normalizeBaseUrl(settings.baseUrl), usedProxy: false };
+  }
+
+  async function fetchViaProxy(targetUrl, settings, init, hasBody = true) {
+    const req = resolveRequest(targetUrl, settings, hasBody);
+    try {
+      return await fetch(req.url, { ...init, headers: req.headers });
+    } catch (err) {
+      if (err?.name === "AbortError") throw err;
+      const fallbackProxy = normalizeBaseUrl(DEFAULT_CFG.fallbackProxyUrl || "");
+      const hasCustomProxy = Boolean(normalizeBaseUrl(settings.customProxyUrl || ""));
+      if (req.usedProxy && !hasCustomProxy && fallbackProxy && fallbackProxy !== req.url) {
+        const fbReq = resolveRequest(targetUrl, settings, hasBody, fallbackProxy);
+        try {
+          return await fetch(fbReq.url, { ...init, headers: fbReq.headers });
+        } catch (fbErr) {
+          throw wrapFetchError(fbErr, fbReq.errorTarget);
+        }
+      }
+      throw wrapFetchError(err, req.errorTarget);
+    }
   }
 
   async function fetchModels(settings) {
     const baseUrl = normalizeBaseUrl(settings.baseUrl);
     if (!baseUrl) throw new Error("Укажи Base URL");
     const preset = getPreset(settings.providerId);
-    const req = resolveRequest(`${baseUrl}/models`, settings, false);
-
-    let res;
-    try {
-      res = await fetch(req.url, {
-        method: "GET",
-        headers: req.headers,
-      });
-    } catch (err) {
-      throw wrapFetchError(err, req.errorTarget);
-    }
+    const res = await fetchViaProxy(`${baseUrl}/models`, settings, { method: "GET" }, false);
 
     if (!res.ok) {
       throw new Error(await extractErrorMessage(res));
@@ -682,18 +692,12 @@
       body.tools = [{ type: "openrouter:web_search" }];
     }
 
-    const req = resolveRequest(`${baseUrl}/chat/completions`, settings, true);
-    let res;
-    try {
-      res = await fetch(req.url, {
-        method: "POST",
-        headers: req.headers,
-        body: JSON.stringify(body),
-        signal,
-      });
-    } catch (err) {
-      throw wrapFetchError(err, req.errorTarget);
-    }
+    const res = await fetchViaProxy(
+      `${baseUrl}/chat/completions`,
+      settings,
+      { method: "POST", body: JSON.stringify(body), signal },
+      true
+    );
 
     if (!res.ok) {
       throw new Error(await extractErrorMessage(res));
@@ -734,18 +738,12 @@
     if (systemPrompt) body.system = systemPrompt;
     if (temperature !== undefined) body.temperature = Math.min(1, Math.max(0, temperature));
 
-    const req = resolveRequest(`${baseUrl}/messages`, settings, true);
-    let res;
-    try {
-      res = await fetch(req.url, {
-        method: "POST",
-        headers: req.headers,
-        body: JSON.stringify(body),
-        signal,
-      });
-    } catch (err) {
-      throw wrapFetchError(err, req.errorTarget);
-    }
+    const res = await fetchViaProxy(
+      `${baseUrl}/messages`,
+      settings,
+      { method: "POST", body: JSON.stringify(body), signal },
+      true
+    );
 
     if (!res.ok) {
       throw new Error(await extractErrorMessage(res));

@@ -30,6 +30,7 @@
     sidebarCollapsed: "qchat_sidebar_collapsed_v1",
     modelsCache: "qchat_models_cache_v1",
     draft: "qchat_draft_v1",
+    webStatus: "qchat_web_status_v1",
   };
 
   const MAX_TEXT_FILE_BYTES = 120 * 1024;
@@ -308,9 +309,36 @@
   let recognition = null;
   let isRecording = false;
   let activeSpeakMsgId = null;
-  let webStatus = null;
+  let webStatus = loadCachedWebStatus();
   let messageQueue = [];
   let stoppedByUser = false;
+
+  function loadCachedWebStatus() {
+    const cached = safeParse(localStorage.getItem(STORAGE_KEYS.webStatus), null);
+    if (!cached || typeof cached !== "object") return null;
+    const savedToken = String(settings.webAccessToken || "").trim();
+    if (cached._hasToken !== Boolean(savedToken)) return null;
+    return cached.data || null;
+  }
+
+  function saveCachedWebStatus(data) {
+    try {
+      if (!data) {
+        localStorage.removeItem(STORAGE_KEYS.webStatus);
+        return;
+      }
+      localStorage.setItem(
+        STORAGE_KEYS.webStatus,
+        JSON.stringify({
+          _hasToken: Boolean(String(settings.webAccessToken || "").trim()),
+          savedAt: Date.now(),
+          data,
+        })
+      );
+    } catch {
+      // игнорируем переполнение localStorage
+    }
+  }
 
   function uid() {
     if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -849,6 +877,9 @@
     try {
       const data = await fetchWebStatus(runtime);
       webStatus = data;
+      if (tokenOverride === undefined) {
+        saveCachedWebStatus(data);
+      }
       if (data?.model?.id && isBuiltinMode()) {
         settings.model = data.model.id;
       }
@@ -893,6 +924,7 @@
         ...(quotaUpdate.imageDailyLimit !== undefined ? { imageDailyLimit: quotaUpdate.imageDailyLimit } : {}),
       };
     }
+    saveCachedWebStatus(webStatus);
     renderTariffUI();
     updateHeaderStatus();
     updateComposerState();
@@ -2191,6 +2223,7 @@
 
     webSearchActive = form.webSearchDefault;
     saveSettingsToStorage();
+    saveCachedWebStatus(webStatus);
     renderTariffUI();
     updateHeaderStatus();
     updateComposerState();
@@ -2363,6 +2396,7 @@
         if (data && data.linked) {
           settings.webAccessToken = token;
           saveSettingsToStorage();
+          saveCachedWebStatus(data);
           renderTariffUI();
           updateHeaderStatus();
           els.tariffLinkStatus.textContent = data.isPro
@@ -2380,6 +2414,7 @@
       settings.webAccessToken = "";
       els.webTokenInput.value = "";
       saveSettingsToStorage();
+      saveCachedWebStatus(null);
       await refreshWebStatus({ silent: true, tokenOverride: "" });
       els.tariffLinkStatus.textContent = "Аккаунт отвязан.";
       els.tariffLinkStatus.className = "health-status";
@@ -2581,6 +2616,7 @@
       localStorage.removeItem(STORAGE_KEYS.settings);
       localStorage.removeItem(STORAGE_KEYS.chats);
       localStorage.removeItem(STORAGE_KEYS.activeChat);
+      localStorage.removeItem(STORAGE_KEYS.webStatus);
       sessionStorage.removeItem(STORAGE_KEYS.sessionKeyPrefix);
       sessionStorage.removeItem(STORAGE_KEYS.sessionTavilyKey);
       settings = loadSettings();
@@ -2704,6 +2740,21 @@
   }
 
   function init() {
+    // Поддержка мгновенной привязки кода из URL (?token=qweb_... или #token=qweb_...) с очисткой адресной строки
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hashMatch = String(window.location.hash || "").match(/token=(qweb_[A-Za-z0-9._-]+)/);
+      const urlToken = (urlParams.get("token") || hashMatch?.[1] || "").trim();
+      if (urlToken && /^qweb_\d+\.[A-Za-z0-9_-]{24,64}$/.test(urlToken)) {
+        settings.webAccessToken = urlToken;
+        saveSettingsToStorage();
+        const cleanUrl = `${window.location.pathname}`;
+        window.history.replaceState(null, "", cleanUrl);
+      }
+    } catch {
+      // игнорируем
+    }
+
     applyTheme(settings.theme);
     updatePersonaUI();
     populateProviderSelect();
