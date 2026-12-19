@@ -450,7 +450,7 @@
   }
 
   function isBuiltinMode(providerId = settings.providerId) {
-    return getPreset(providerId).type === "builtin";
+    return providerId === "qualby_builtin";
   }
 
   function isSyncedProviderMode(providerId = settings.providerId) {
@@ -2470,7 +2470,7 @@
   }
 
   function loadProviderIntoForm(providerId) {
-    const isBuiltin = getPreset(providerId).type === "builtin";
+    const isBuiltin = isBuiltinMode(providerId);
     const isSynced = String(providerId || "").startsWith("tg:");
     const syncedList = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
     const syncedObj = isSynced ? syncedList.find((p) => `tg:${p.id}` === providerId) : null;
@@ -2578,7 +2578,7 @@
 
   function handleSaveSettings() {
     const form = collectFormSettings();
-    const isBuiltin = getPreset(form.providerId).type === "builtin";
+    const isBuiltin = isBuiltinMode(form.providerId);
     const isSynced = String(form.providerId || "").startsWith("tg:");
     if (!isBuiltin && !isSynced && !form.baseUrl) {
       switchSettingsTab("connection");
@@ -2634,7 +2634,7 @@
 
   async function handleFetchModels() {
     const form = collectFormSettings();
-    const isBuiltin = getPreset(form.providerId).type === "builtin";
+    const isBuiltin = isBuiltinMode(form.providerId);
     const isSynced = String(form.providerId || "").startsWith("tg:");
     if (isBuiltin) {
       els.healthStatus.textContent = "Для встроенного тарифа используется DeepSeek v4.1 Flash 1214.";
@@ -2668,7 +2668,7 @@
 
   async function handleTestConnection() {
     const form = collectFormSettings();
-    const isBuiltin = getPreset(form.providerId).type === "builtin";
+    const isBuiltin = isBuiltinMode(form.providerId);
     const isSynced = String(form.providerId || "").startsWith("tg:");
     switchSettingsTab("connection");
     els.testConnectionBtn.disabled = true;
