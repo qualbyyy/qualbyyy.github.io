@@ -1814,7 +1814,6 @@
                 const iconHtml = p.icon && PROJECT_ICONS[p.icon] ? PROJECT_ICONS[p.icon] : '';
                 const openLabel = p.openLabel || 'открыть';
                 const customLinks = Array.isArray(p.links) ? p.links.filter((l) => l && l.url && l.label) : [];
-                const extraHeadLinks = customLinks.filter((l) => l.url !== p.url);
                 const hasInlineActions = Boolean(customLinks.length || p.url || p.download);
                 return `
                 <div class="project-item stagger" style="--i:${idx + 1}">
@@ -1823,7 +1822,6 @@
                       ? `<a class="project-name" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`
                       : `<span class="project-name" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}</span>`
                     }
-                    ${extraHeadLinks.map((l) => `<a class="project-mirror" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}
                     ${p.mirror
                       ? `<a class="project-mirror" href="${esc(p.mirror)}" target="_blank" rel="noopener noreferrer">зеркало</a>`
                       : ''
