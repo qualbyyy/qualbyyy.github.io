@@ -227,6 +227,10 @@
     reasoningMetaLabel: $("reasoningMetaLabel"),
     reasoningPopover: $("reasoningPopover"),
     searchStatusChip: $("searchStatusChip"),
+    searchStatusChipText: $("searchStatusChipText"),
+    searchCountDecBtn: $("searchCountDecBtn"),
+    searchCountIncBtn: $("searchCountIncBtn"),
+    searchCountVal: $("searchCountVal"),
     personaStatusChip: $("personaStatusChip"),
     personaStatusChipText: $("personaStatusChipText"),
     voiceWaveBar: $("voiceWaveBar"),
@@ -606,6 +610,42 @@
     { id: "high", name: "Высокий", desc: "Глубокий пошаговый разбор" },
   ];
 
+  function getSearchMaxResults() {
+    const n = Number(settings.searchMaxResults);
+    if (!Number.isFinite(n)) return 5;
+    return Math.min(8, Math.max(1, Math.round(n)));
+  }
+
+  function syncSearchUI() {
+    const count = getSearchMaxResults();
+    els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
+    if (els.searchStatusChip) {
+      els.searchStatusChip.hidden = false;
+      els.searchStatusChip.setAttribute("aria-pressed", String(webSearchActive));
+      els.searchStatusChip.title = webSearchActive
+        ? `Поиск в сети включён (${count} ист.) — нажми, чтобы выключить`
+        : "Включить поиск в сети";
+    }
+    if (els.searchStatusChipText) {
+      els.searchStatusChipText.textContent = webSearchActive ? `Поиск · ${count}` : "Поиск";
+    }
+    if (els.searchCountVal) els.searchCountVal.textContent = String(count);
+    if (els.searchCountDecBtn) els.searchCountDecBtn.disabled = count <= 1;
+    if (els.searchCountIncBtn) els.searchCountIncBtn.disabled = count >= 8;
+    if (els.searchMaxResultsInput) {
+      els.searchMaxResultsInput.value = String(count);
+      updateRangeFill(els.searchMaxResultsInput);
+    }
+    if (els.searchMaxResultsValue) els.searchMaxResultsValue.textContent = String(count);
+  }
+
+  function setSearchMaxResults(nextVal) {
+    const clamped = Math.min(8, Math.max(1, Math.round(Number(nextVal) || 5)));
+    settings.searchMaxResults = clamped;
+    saveSettingsToStorage();
+    syncSearchUI();
+  }
+
   function updateReasoningUI() {
     const level = REASONING_LEVELS.find((l) => l.id === settings.reasoningEffort) || REASONING_LEVELS[0];
     els.reasoningBtnLabel.textContent = level.name;
@@ -915,14 +955,6 @@
     };
     if (voiceAnimFrame) cancelAnimationFrame(voiceAnimFrame);
     voiceAnimFrame = requestAnimationFrame(animate);
-  }
-
-  function canUseServerTranscribe() {
-    return Boolean(
-      navigator.mediaDevices?.getUserMedia &&
-        typeof window.MediaRecorder !== "undefined" &&
-        (settings.webAccessToken || isTelegramMiniApp())
-    );
   }
 
   function blobToBase64(blob) {
@@ -1238,14 +1270,27 @@
       startSpeechDictation();
       return;
     }
-    if (canUseServerTranscribe()) {
-      startRecorderDictation();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast(
+        window.isSecureContext === false
+          ? "Для микрофона открой сайт по HTTPS (https://qualby.ru/chat/)"
+          : "Браузер не даёт доступ к микрофону",
+        "error"
+      );
       return;
     }
-    showToast(
-      "Браузер не поддерживает диктовку. Привяжи Telegram в «Настройки → Тариф» для серверной расшифровки голоса",
-      "error"
-    );
+    if (typeof window.MediaRecorder === "undefined") {
+      showToast("Браузер не поддерживает запись аудио для диктовки", "error");
+      return;
+    }
+    if (!String(settings.webAccessToken || "").trim() && !isTelegramMiniApp()) {
+      showToast(
+        "Привяжи Telegram в «Настройки → Тариф» для расшифровки голоса",
+        "error"
+      );
+      return;
+    }
+    startRecorderDictation();
   }
 
   function getRuntimeSettings() {
@@ -1752,10 +1797,7 @@
       els.modelPillText.textContent = "Выбрать модель";
     }
 
-    els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
-    if (els.searchStatusChip) {
-      els.searchStatusChip.hidden = !webSearchActive;
-    }
+    syncSearchUI();
   }
 
   function updateComposerState() {
@@ -2365,7 +2407,7 @@
     popover.style.bottom = "auto";
 
     const popW = popover.offsetWidth || 290;
-    const popH = popover.offsetHeight || 220;
+    const popH = Math.max(popover.scrollHeight, popover.offsetHeight) || 220;
 
     const align =
       preferredAlign === "auto"
@@ -2390,9 +2432,7 @@
 
     popover.style.left = `${Math.round(left)}px`;
     popover.style.top = `${Math.round(top)}px`;
-    if (popH > maxH) {
-      popover.style.maxHeight = `${Math.round(maxH)}px`;
-    }
+    popover.style.maxHeight = `${Math.round(maxH)}px`;
   }
 
   function openModelPopover(anchorEl = els.modelPillBtn) {
@@ -3993,13 +4033,9 @@
 
     const hasLocalTavily = Boolean(settings.tavilyKey);
     const hasSyncedTavily = Boolean(webStatus?.tavilyConfigured && settings.webAccessToken);
-    const syncSearchToggleUI = () => {
-      els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
-      if (els.searchStatusChip) els.searchStatusChip.hidden = !webSearchActive;
-    };
-    els.webSearchToggleBtn.addEventListener("click", () => {
+    const toggleWebSearch = () => {
       webSearchActive = !webSearchActive;
-      syncSearchToggleUI();
+      syncSearchUI();
       closeMobileToolsDrawer();
       const nowLocal = Boolean(settings.tavilyKey);
       const nowSynced = Boolean(webStatus?.tavilyConfigured && (settings.webAccessToken || isTelegramMiniApp()));
@@ -4007,12 +4043,28 @@
         showToast("Добавь ключ Tavily в Настройки → Поиск");
         openSettingsModal("search");
       }
-    });
+    };
+    els.webSearchToggleBtn.addEventListener("click", toggleWebSearch);
     if (els.searchStatusChip) {
       els.searchStatusChip.addEventListener("click", () => {
-        webSearchActive = false;
-        syncSearchToggleUI();
-        showToast("Поиск в сети выключен");
+        toggleWebSearch();
+        showToast(
+          webSearchActive
+            ? `Поиск в сети включён (${getSearchMaxResults()} ист.)`
+            : "Поиск в сети выключен"
+        );
+      });
+    }
+    if (els.searchCountDecBtn) {
+      els.searchCountDecBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setSearchMaxResults(getSearchMaxResults() - 1);
+      });
+    }
+    if (els.searchCountIncBtn) {
+      els.searchCountIncBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setSearchMaxResults(getSearchMaxResults() + 1);
       });
     }
     void hasLocalTavily;
@@ -4043,8 +4095,7 @@
     });
 
     els.searchMaxResultsInput.addEventListener("input", () => {
-      els.searchMaxResultsValue.textContent = String(els.searchMaxResultsInput.value);
-      updateRangeFill(els.searchMaxResultsInput);
+      setSearchMaxResults(els.searchMaxResultsInput.value);
     });
 
     const stepTokens = (delta) => {
