@@ -19,6 +19,10 @@
     requestWebPro,
     saveWebTavily,
     fetchWebSyncedModels,
+    createWebPersona,
+    updateWebPersona,
+    deleteWebPersona,
+    resetWebPersonas,
     sendChat,
   } = window.QChatProviders;
   const { renderMarkdown, escapeHtml } = window.QChatMarkdown;
@@ -34,6 +38,7 @@
     modelsCache: "qchat_models_cache_v1",
     draft: "qchat_draft_v1",
     webStatus: "qchat_web_status_v1",
+    localPersonas: "qchat_personas_v1",
   };
 
   const MAX_TEXT_FILE_BYTES = 120 * 1024;
@@ -148,6 +153,7 @@
     webAccessToken: "",
     theme: "auto",
     personaId: "default",
+    reasoningEffort: "auto",
     systemPrompt: "",
     temperature: 0.7,
     maxTokens: "",
@@ -204,6 +210,9 @@
     personaBtn: $("personaBtn"),
     personaBtnLabel: $("personaBtnLabel"),
     personaPopover: $("personaPopover"),
+    reasoningBtn: $("reasoningBtn"),
+    reasoningBtnLabel: $("reasoningBtnLabel"),
+    reasoningPopover: $("reasoningPopover"),
     micBtn: $("micBtn"),
     composerCounter: $("composerCounter"),
     sendBtn: $("sendBtn"),
@@ -271,6 +280,16 @@
     exportJsonBtn: $("exportJsonBtn"),
     copyChatMdBtn: $("copyChatMdBtn"),
 
+    // Persona modal
+    personaModal: $("personaModal"),
+    personaModalTitle: $("personaModalTitle"),
+    closePersonaModalBtn: $("closePersonaModalBtn"),
+    personaNameInput: $("personaNameInput"),
+    personaPromptInput: $("personaPromptInput"),
+    deletePersonaBtn: $("deletePersonaBtn"),
+    cancelPersonaBtn: $("cancelPersonaBtn"),
+    savePersonaBtn: $("savePersonaBtn"),
+
     // Confirm modal
     confirmModal: $("confirmModal"),
     confirmModalTitle: $("confirmModalTitle"),
@@ -314,8 +333,39 @@
   let isRecording = false;
   let activeSpeakMsgId = null;
   let webStatus = loadCachedWebStatus();
+  let localPersonas = loadLocalPersonas();
+  let editingPersonaId = null;
   let messageQueue = [];
   let stoppedByUser = false;
+
+  const PERSONA_DESCS = {
+    Ассистент: "Точный и практичный, сразу к сути",
+    Кодер: "Старший разработчик, чистый рабочий код",
+    Редактор: "Живой текст без канцелярита и штампов",
+    Аналитик: "Сравнение вариантов, факты и риски",
+    Репетитор: "От простого к сложному с примерами",
+    Переводчик: "Точный и естественный перевод RU / EN",
+  };
+
+  function loadLocalPersonas() {
+    const saved = safeParse(localStorage.getItem(STORAGE_KEYS.localPersonas), null);
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+    return PERSONAS.map((p) => ({ ...p }));
+  }
+
+  function saveLocalPersonas() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.localPersonas, JSON.stringify(localPersonas));
+    } catch {
+      // ignore
+    }
+  }
+
+  function summarizePersonaPrompt(name, prompt) {
+    if (PERSONA_DESCS[name]) return PERSONA_DESCS[name];
+    const firstLine = String(prompt || "").split(/\r?\n/)[0].trim();
+    return firstLine.length > 56 ? `${firstLine.slice(0, 56)}…` : firstLine || "Своя роль";
+  }
 
   function getAuthCacheKey() {
     if (isTelegramMiniApp()) return "tma";
@@ -399,17 +449,24 @@
     return String(providerId || "").startsWith("tg:");
   }
 
+  function isCloudAccountLinked() {
+    return Boolean(webStatus?.linked && (settings.webAccessToken || isTelegramMiniApp()));
+  }
+
   function getAvailablePersonas() {
     const synced = Array.isArray(webStatus?.syncedPersonas) ? webStatus.syncedPersonas : [];
     if (synced.length > 0) {
       return synced.map((p) => ({
         id: p.id,
         name: p.name,
-        desc: "Синхронизировано с Telegram",
+        desc: summarizePersonaPrompt(p.name, p.prompt),
         prompt: p.prompt,
       }));
     }
-    return PERSONAS;
+    return localPersonas.map((p) => ({
+      ...p,
+      desc: p.desc || summarizePersonaPrompt(p.name, p.prompt),
+    }));
   }
 
   function getPersona(id) {
@@ -468,32 +525,142 @@
     showToast(`Тема: ${names[next]}`);
   }
 
+  const REASONING_LEVELS = [
+    { id: "auto", name: "Авто", desc: "По умолчанию модели" },
+    { id: "off", name: "Выкл", desc: "Быстрый ответ без размышлений" },
+    { id: "low", name: "Низкий", desc: "Краткие рассуждения" },
+    { id: "medium", name: "Средний", desc: "Баланс скорости и глубины" },
+    { id: "high", name: "Высокий", desc: "Глубокий пошаговый разбор" },
+  ];
+
+  function updateReasoningUI() {
+    const level = REASONING_LEVELS.find((l) => l.id === settings.reasoningEffort) || REASONING_LEVELS[0];
+    els.reasoningBtnLabel.textContent = level.name;
+    els.reasoningBtn.setAttribute("aria-pressed", String(level.id !== "auto"));
+    els.reasoningBtn.title = `Размышления: ${level.name}`;
+  }
+
+  function renderReasoningPopover() {
+    els.reasoningPopover.innerHTML = "";
+    const current = settings.reasoningEffort || "auto";
+    for (const lvl of REASONING_LEVELS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `persona-option${lvl.id === current ? " active" : ""}`;
+      btn.innerHTML =
+        `<span class="persona-option-name">${escapeHtml(lvl.name)}</span>` +
+        `<span class="persona-option-desc">${escapeHtml(lvl.desc)}</span>`;
+      btn.addEventListener("click", () => {
+        settings.reasoningEffort = lvl.id;
+        saveSettingsToStorage();
+        updateReasoningUI();
+        els.reasoningPopover.hidden = true;
+        els.reasoningBtn.setAttribute("aria-expanded", "false");
+        showToast(`Размышления: ${lvl.name}`);
+      });
+      els.reasoningPopover.appendChild(btn);
+    }
+  }
+
   function updatePersonaUI() {
     const persona = getPersona(settings.personaId);
     els.personaBtnLabel.textContent = persona.name;
     els.personaBtn.setAttribute("aria-pressed", String(persona.id !== "default"));
   }
 
+  function openPersonaModal(persona = null) {
+    editingPersonaId = persona ? persona.id : null;
+    els.personaModalTitle.textContent = persona ? "Редактировать персону" : "Новая персона";
+    els.personaNameInput.value = persona ? persona.name : "";
+    els.personaPromptInput.value = persona ? persona.prompt : "";
+    els.deletePersonaBtn.hidden = !persona;
+    els.personaPopover.hidden = true;
+    els.personaBtn.setAttribute("aria-expanded", "false");
+    openModal(els.personaModal);
+    setTimeout(() => els.personaNameInput.focus(), 0);
+  }
+
   function renderPersonaPopover() {
     els.personaPopover.innerHTML = "";
     const list = getAvailablePersonas();
+    const active = getPersona(settings.personaId);
+
     for (const p of list) {
+      const row = document.createElement("div");
+      row.className = "persona-option-row";
+
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `persona-option${p.id === settings.personaId ? " active" : ""}`;
+      btn.className = `persona-option${p.id === active.id ? " active" : ""}`;
       btn.innerHTML =
         `<span class="persona-option-name">${escapeHtml(p.name)}</span>` +
-        `<span class="persona-option-desc">${escapeHtml(p.desc)}</span>`;
+        `<span class="persona-option-desc">${escapeHtml(p.desc || "")}</span>`;
       btn.addEventListener("click", () => {
         settings.personaId = p.id;
         saveSettingsToStorage();
         updatePersonaUI();
         els.personaPopover.hidden = true;
         els.personaBtn.setAttribute("aria-expanded", "false");
-        showToast(`Режим: ${p.name}`);
+        showToast(`Персона: ${p.name}`);
       });
-      els.personaPopover.appendChild(btn);
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "persona-edit-btn";
+      editBtn.title = "Редактировать";
+      editBtn.setAttribute("aria-label", `Редактировать ${p.name}`);
+      editBtn.innerHTML =
+        `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
+        `<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPersonaModal(p);
+      });
+
+      row.append(btn, editBtn);
+      els.personaPopover.appendChild(row);
     }
+
+    const footer = document.createElement("div");
+    footer.className = "persona-popover-footer";
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "popover-footer-btn";
+    addBtn.textContent = "+ Новая персона";
+    addBtn.addEventListener("click", () => openPersonaModal(null));
+
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "popover-footer-btn";
+    resetBtn.textContent = "Сбросить";
+    resetBtn.addEventListener("click", async () => {
+      els.personaPopover.hidden = true;
+      els.personaBtn.setAttribute("aria-expanded", "false");
+      if (isCloudAccountLinked()) {
+        try {
+          const res = await resetWebPersonas(getRuntimeSettings());
+          if (webStatus && Array.isArray(res?.personas)) {
+            webStatus.syncedPersonas = res.personas;
+            saveCachedWebStatus(webStatus);
+          }
+          updatePersonaUI();
+          showToast("Стандартные персоны восстановлены");
+        } catch (err) {
+          showToast(err?.message || "Не удалось сбросить персоны", "error");
+        }
+      } else {
+        localPersonas = PERSONAS.map((p) => ({ ...p }));
+        saveLocalPersonas();
+        settings.personaId = localPersonas[0].id;
+        saveSettingsToStorage();
+        updatePersonaUI();
+        showToast("Стандартные персоны восстановлены");
+      }
+    });
+
+    footer.append(addBtn, resetBtn);
+    els.personaPopover.appendChild(footer);
   }
 
   function openArtifactPreview(code, lang) {
@@ -891,7 +1058,7 @@
 
     if (els.tavilyKeyInput) {
       els.tavilyKeyInput.placeholder = webStatus?.tavilyConfigured
-        ? `Синхронизирован (${webStatus.tavilyMasked || "tvly-..."})`
+        ? `Ключ подключён (${webStatus.tavilyMasked || "tvly-..."})`
         : "tvly-...";
     }
 
@@ -1277,7 +1444,7 @@
     if (matchingSynced.length > 0) {
       const sec = document.createElement("div");
       sec.className = "model-popover-section";
-      sec.textContent = `Telegram · ${webStatus?.username || "Мои ключи"}`;
+      sec.textContent = "Мои ключи";
       els.modelPopoverList.appendChild(sec);
 
       for (const p of matchingSynced) {
@@ -2553,10 +2720,23 @@
     els.personaBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeModelPopover();
+      els.reasoningPopover.hidden = true;
+      els.reasoningBtn.setAttribute("aria-expanded", "false");
       const willOpen = els.personaPopover.hidden;
       els.personaPopover.hidden = !willOpen;
       els.personaBtn.setAttribute("aria-expanded", String(willOpen));
       if (willOpen) renderPersonaPopover();
+    });
+
+    els.reasoningBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeModelPopover();
+      els.personaPopover.hidden = true;
+      els.personaBtn.setAttribute("aria-expanded", "false");
+      const willOpen = els.reasoningPopover.hidden;
+      els.reasoningPopover.hidden = !willOpen;
+      els.reasoningBtn.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) renderReasoningPopover();
     });
 
     els.closeArtifactBtn.addEventListener("click", closeArtifactPreview);
@@ -2574,6 +2754,8 @@
       e.stopPropagation();
       els.personaPopover.hidden = true;
       els.personaBtn.setAttribute("aria-expanded", "false");
+      els.reasoningPopover.hidden = true;
+      els.reasoningBtn.setAttribute("aria-expanded", "false");
       toggleModelPopover();
     });
 
@@ -2613,6 +2795,14 @@
       ) {
         els.personaPopover.hidden = true;
         els.personaBtn.setAttribute("aria-expanded", "false");
+      }
+      if (
+        !els.reasoningPopover.hidden &&
+        !els.reasoningPopover.contains(e.target) &&
+        !els.reasoningBtn.contains(e.target)
+      ) {
+        els.reasoningPopover.hidden = true;
+        els.reasoningBtn.setAttribute("aria-expanded", "false");
       }
     });
 
@@ -2739,6 +2929,97 @@
       showToast("Данные удалены");
     });
 
+    els.closePersonaModalBtn.addEventListener("click", () => closeModal(els.personaModal));
+    els.cancelPersonaBtn.addEventListener("click", () => closeModal(els.personaModal));
+    els.personaModal.addEventListener("click", (e) => {
+      if (e.target === els.personaModal) closeModal(els.personaModal);
+    });
+
+    els.savePersonaBtn.addEventListener("click", async () => {
+      const name = els.personaNameInput.value.trim();
+      const prompt = els.personaPromptInput.value.trim();
+      if (!name || !prompt) {
+        showToast("Заполни название и системный промпт", "error");
+        return;
+      }
+      els.savePersonaBtn.disabled = true;
+      try {
+        if (isCloudAccountLinked()) {
+          const res = editingPersonaId
+            ? await updateWebPersona(getRuntimeSettings(), editingPersonaId, name, prompt)
+            : await createWebPersona(getRuntimeSettings(), name, prompt);
+          if (webStatus && Array.isArray(res?.personas)) {
+            webStatus.syncedPersonas = res.personas;
+            saveCachedWebStatus(webStatus);
+          }
+          if (res?.id) settings.personaId = res.id;
+          saveSettingsToStorage();
+        } else {
+          if (editingPersonaId) {
+            const target = localPersonas.find((p) => p.id === editingPersonaId);
+            if (target) {
+              target.name = name;
+              target.prompt = prompt;
+              target.desc = summarizePersonaPrompt(name, prompt);
+            }
+          } else {
+            const created = {
+              id: `local_${uid().slice(0, 8)}`,
+              name,
+              desc: summarizePersonaPrompt(name, prompt),
+              prompt,
+            };
+            localPersonas.push(created);
+            settings.personaId = created.id;
+            saveSettingsToStorage();
+          }
+          saveLocalPersonas();
+        }
+        updatePersonaUI();
+        closeModal(els.personaModal);
+        showToast(editingPersonaId ? "Персона обновлена" : "Персона создана");
+      } catch (err) {
+        showToast(err?.message || "Не удалось сохранить персону", "error");
+      } finally {
+        els.savePersonaBtn.disabled = false;
+      }
+    });
+
+    els.deletePersonaBtn.addEventListener("click", async () => {
+      if (!editingPersonaId) return;
+      const ok = await askConfirm({
+        title: "Удалить персону?",
+        text: "Персона будет удалена из списка.",
+        okLabel: "Удалить",
+      });
+      if (!ok) return;
+      els.deletePersonaBtn.disabled = true;
+      try {
+        if (isCloudAccountLinked()) {
+          const res = await deleteWebPersona(getRuntimeSettings(), editingPersonaId);
+          if (webStatus && Array.isArray(res?.personas)) {
+            webStatus.syncedPersonas = res.personas;
+            saveCachedWebStatus(webStatus);
+          }
+        } else {
+          localPersonas = localPersonas.filter((p) => p.id !== editingPersonaId);
+          if (localPersonas.length === 0) localPersonas = PERSONAS.map((p) => ({ ...p }));
+          saveLocalPersonas();
+        }
+        if (settings.personaId === editingPersonaId) {
+          settings.personaId = getAvailablePersonas()[0]?.id || "default";
+          saveSettingsToStorage();
+        }
+        updatePersonaUI();
+        closeModal(els.personaModal);
+        showToast("Персона удалена");
+      } catch (err) {
+        showToast(err?.message || "Не удалось удалить персону", "error");
+      } finally {
+        els.deletePersonaBtn.disabled = false;
+      }
+    });
+
     // Confirm modal events
     els.closeConfirmBtn.addEventListener("click", () => settleConfirm(false));
     els.confirmCancelBtn.addEventListener("click", () => settleConfirm(false));
@@ -2795,10 +3076,16 @@
           els.personaBtn.setAttribute("aria-expanded", "false");
           return;
         }
+        if (!els.reasoningPopover.hidden) {
+          els.reasoningPopover.hidden = true;
+          els.reasoningBtn.setAttribute("aria-expanded", "false");
+          return;
+        }
         if (els.lightboxModal.classList.contains("active")) return closeModal(els.lightboxModal);
         if (els.artifactModal.classList.contains("active")) return closeArtifactPreview();
         if (!els.modelPopover.hidden) return closeModelPopover();
         if (els.confirmModal.classList.contains("active")) return settleConfirm(false);
+        if (els.personaModal.classList.contains("active")) return closeModal(els.personaModal);
         if (els.settingsModal.classList.contains("active")) return closeModal(els.settingsModal);
         if (els.exportModal.classList.contains("active")) return closeModal(els.exportModal);
         if (currentAbort) {
@@ -2886,6 +3173,7 @@
     applyTheme(settings.theme);
     initTelegramMiniApp();
     updatePersonaUI();
+    updateReasoningUI();
     populateProviderSelect();
     els.providerSelect.dataset.prev = settings.providerId;
     initSidebarState();

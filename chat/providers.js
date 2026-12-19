@@ -436,6 +436,51 @@
     return Array.isArray(data?.models) ? data.models : [];
   }
 
+  async function createWebPersona(settings, name, systemPrompt) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(`${webApiUrl}/personas`, {
+      method: "POST",
+      headers: buildWebHeaders(settings, true),
+      body: JSON.stringify({ name, systemPrompt }),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function updateWebPersona(settings, id, name, systemPrompt) {
+    const webApiUrl = getWebApiUrl(settings);
+    const cleanId = String(id || "").replace(/^tg:/, "");
+    const res = await fetch(`${webApiUrl}/personas/${encodeURIComponent(cleanId)}`, {
+      method: "PATCH",
+      headers: buildWebHeaders(settings, true),
+      body: JSON.stringify({ name, systemPrompt }),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function deleteWebPersona(settings, id) {
+    const webApiUrl = getWebApiUrl(settings);
+    const cleanId = String(id || "").replace(/^tg:/, "");
+    const res = await fetch(`${webApiUrl}/personas/${encodeURIComponent(cleanId)}`, {
+      method: "DELETE",
+      headers: buildWebHeaders(settings, false),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function resetWebPersonas(settings) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(`${webApiUrl}/personas/reset`, {
+      method: "POST",
+      headers: buildWebHeaders(settings, true),
+      body: "{}",
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
   async function sendChat({ settings, messages, signal, onDelta, webSearch = false }) {
     const preset = getPreset(settings.providerId);
     const stream = Boolean(settings.stream);
@@ -628,6 +673,9 @@
     if (syncedModel) body.model = syncedModel;
     if (temperature !== undefined) body.temperature = temperature;
     if (maxTokens !== undefined) body.max_tokens = maxTokens;
+    const effort = String(settings.reasoningEffort || "auto");
+    if (effort === "off") body.reasoning_effort = "none";
+    else if (effort === "low" || effort === "medium" || effort === "high") body.reasoning_effort = effort;
 
     let res;
     try {
@@ -760,6 +808,12 @@
     };
     if (temperature !== undefined) body.temperature = temperature;
     if (maxTokens !== undefined) body.max_tokens = maxTokens;
+    const effort = String(settings.reasoningEffort || "auto");
+    if (effort === "low" || effort === "medium" || effort === "high") {
+      body.reasoning_effort = effort;
+    } else if (effort === "off") {
+      body.reasoning_effort = "none";
+    }
     if (useOpenRouterWebTool) {
       body.tools = [{ type: "openrouter:web_search" }];
     }
@@ -871,6 +925,10 @@
     saveWebTavily,
     searchWebTavily,
     fetchWebSyncedModels,
+    createWebPersona,
+    updateWebPersona,
+    deleteWebPersona,
+    resetWebPersonas,
     searchTavily,
     sendChat,
   };

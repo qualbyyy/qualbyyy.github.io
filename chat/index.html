@@ -153,7 +153,8 @@
 
         <!-- Centered on empty, anchored at bottom in active chat (Claude/Gemini style) -->
         <div class="composer-wrap" id="composerWrap">
-          <div class="persona-popover" id="personaPopover" hidden role="menu" aria-label="Режим ассистента"></div>
+          <div class="persona-popover" id="personaPopover" hidden role="menu" aria-label="Персона ассистента"></div>
+          <div class="persona-popover" id="reasoningPopover" hidden role="menu" aria-label="Уровень размышлений"></div>
 
           <div class="model-popover" id="modelPopover" hidden role="dialog" aria-label="Выбор модели">
             <div class="model-popover-search-wrap">
@@ -204,6 +205,14 @@
                   <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m6 9 6 6 6-6"/>
                   </svg>
+                </button>
+
+                <button class="tool-chip" id="reasoningBtn" type="button" title="Уровень размышлений" aria-haspopup="menu" aria-expanded="false">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+                  </svg>
+                  <span class="tool-chip-label" id="reasoningBtnLabel">Авто</span>
                 </button>
               </div>
 
@@ -317,7 +326,7 @@
 
             <div class="tariff-link-section" id="tariffLinkSection">
               <div class="tariff-link-head">
-                <label class="field-label" for="webTokenInput">Синхронизация с Telegram-ботом</label>
+                <label class="field-label" for="webTokenInput">Вход через бота</label>
                 <a class="tariff-bot-link" id="openBotWebBtn" href="https://nethers-gemini.qualbyy.workers.dev/web/bot?start=web" target="_blank" rel="noopener noreferrer">
                   <span>Получить код</span>
                   <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -554,6 +563,38 @@
       </svg>
     </button>
     <img id="lightboxImg" class="lightbox-img" alt="Просмотр изображения">
+  </div>
+
+  <!-- Редактор персон -->
+  <div class="modal-overlay" id="personaModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="personaModalTitle">
+      <div class="modal-inner">
+        <div class="modal-header">
+          <h2 class="modal-title" id="personaModalTitle">Персона</h2>
+          <button class="icon-btn close-modal-btn" id="closePersonaModalBtn" type="button" aria-label="Закрыть">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label" for="personaNameInput">Название</label>
+          <input type="text" id="personaNameInput" class="text-input" maxlength="40" placeholder="Например: Кодер" autocomplete="off">
+
+          <label class="field-label" for="personaPromptInput">Системный промпт</label>
+          <textarea id="personaPromptInput" class="text-input textarea-input" rows="6" placeholder="Опиши роль, стиль и правила ответов…"></textarea>
+
+          <div class="modal-actions persona-modal-actions">
+            <button type="button" class="btn-secondary btn-danger" id="deletePersonaBtn" hidden>Удалить</button>
+            <div class="persona-modal-right">
+              <button type="button" class="btn-secondary" id="cancelPersonaBtn">Отмена</button>
+              <button type="button" class="save-btn" id="savePersonaBtn">Сохранить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Подтверждение (M3 вместо window.confirm) -->
