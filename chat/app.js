@@ -2312,7 +2312,7 @@
     const lastIdx = chat.messages.length - 1;
     const streamEl = createMessageElement(assistantMsg, lastIdx, chat.messages.length, {
       streaming: true,
-      searching: useSearch && Boolean(runtime.tavilyKey),
+      searching: useSearch && Boolean(runtime.tavilyKey || runtime.tavilySynced),
     });
     els.messagesList.appendChild(streamEl);
     const bubbleEl = streamEl.querySelector(".msg-bubble");
@@ -2877,9 +2877,15 @@
     els.themeToggleBtn.addEventListener("click", cycleTheme);
     els.micBtn.addEventListener("click", toggleDictation);
 
+    const closeMobileToolsDrawer = () => {
+      els.composerSecondaryTools.classList.remove("is-open");
+      els.mobileToolsBtn.setAttribute("aria-expanded", "false");
+    };
+
     els.personaBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeModelPopover();
+      closeMobileToolsDrawer();
       els.reasoningPopover.hidden = true;
       els.reasoningBtn.setAttribute("aria-expanded", "false");
       const willOpen = els.personaPopover.hidden;
@@ -2891,6 +2897,7 @@
     els.reasoningBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeModelPopover();
+      closeMobileToolsDrawer();
       els.personaPopover.hidden = true;
       els.personaBtn.setAttribute("aria-expanded", "false");
       const willOpen = els.reasoningPopover.hidden;
@@ -3038,6 +3045,7 @@
     els.webSearchToggleBtn.addEventListener("click", () => {
       webSearchActive = !webSearchActive;
       els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
+      closeMobileToolsDrawer();
       const nowLocal = Boolean(settings.tavilyKey);
       const nowSynced = Boolean(webStatus?.tavilyConfigured && (settings.webAccessToken || isTelegramMiniApp()));
       if (webSearchActive && settings.providerId !== "openrouter" && !nowLocal && !nowSynced) {
@@ -3264,6 +3272,10 @@
         if (!els.reasoningPopover.hidden) {
           els.reasoningPopover.hidden = true;
           els.reasoningBtn.setAttribute("aria-expanded", "false");
+          return;
+        }
+        if (els.composerSecondaryTools.classList.contains("is-open")) {
+          closeMobileToolsDrawer();
           return;
         }
         if (els.lightboxModal.classList.contains("active")) return closeModal(els.lightboxModal);

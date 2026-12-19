@@ -818,12 +818,23 @@
       body.tools = [{ type: "openrouter:web_search" }];
     }
 
-    const res = await fetchViaProxy(
+    let res = await fetchViaProxy(
       `${baseUrl}/chat/completions`,
       settings,
       { method: "POST", body: JSON.stringify(body), signal },
       true
     );
+
+    if (!res.ok && res.status === 400 && body.reasoning_effort) {
+      const retryBody = { ...body };
+      delete retryBody.reasoning_effort;
+      res = await fetchViaProxy(
+        `${baseUrl}/chat/completions`,
+        settings,
+        { method: "POST", body: JSON.stringify(retryBody), signal },
+        true
+      );
+    }
 
     if (!res.ok) {
       throw new Error(await extractErrorMessage(res));
