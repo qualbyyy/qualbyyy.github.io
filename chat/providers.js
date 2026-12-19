@@ -18,15 +18,6 @@
       requiresKey: false,
     },
     {
-      id: "default",
-      label: "По умолчанию (BYOK)",
-      type: "openai",
-      baseUrl: String(DEFAULT_CFG.baseUrl || "https://ascengate.me/v1"),
-      defaultModel: "",
-      keyPlaceholder: "Вставь свой API-ключ",
-      requiresKey: true,
-    },
-    {
       id: "openrouter",
       label: "OpenRouter",
       type: "openai",

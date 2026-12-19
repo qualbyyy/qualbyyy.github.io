@@ -1295,7 +1295,7 @@
       }
     }
 
-    const byokProviderId = isBuiltinMode() || isSyncedProviderMode() ? "default" : settings.providerId;
+    const byokProviderId = isBuiltinMode() || isSyncedProviderMode() ? "openrouter" : settings.providerId;
     const list = modelsCache[byokProviderId] || getPreset(byokProviderId).suggestedModels || [];
     const filtered = list.filter((id) => {
       if (!q) return true;

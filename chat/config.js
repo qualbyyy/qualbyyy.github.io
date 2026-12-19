@@ -2,7 +2,6 @@
    config.js — дефолтные скрытые настройки (необязательно).
    ============================================================ */
 window.QCHAT_DEFAULTS = {
-  baseUrl: "https://ascengate.me/v1",
   proxyUrl: "https://nethers-gemini.qualbyy.workers.dev/proxy",
   fallbackProxyUrl: "https://functions.yandexcloud.net/d4ejhdgq420dskr1gqff",
   webApiUrl: "https://nethers-gemini.qualbyy.workers.dev/web",
