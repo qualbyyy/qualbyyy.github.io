@@ -3927,3 +3927,78 @@ button.badge {
   color: var(--md-on-primary-container);
   font-weight: 600;
 }
+
+/* ============================================================
+   Живой визуализатор голосового ввода (вертикальные полосочки)
+   ============================================================ */
+.composer-card.is-recording {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 16%, transparent);
+}
+
+.composer-card.is-recording .composer-tools,
+.composer-card.is-recording .composer-counter,
+.composer-card.is-recording .send-fab {
+  display: none !important;
+}
+
+.voice-wave-bar {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: var(--shape-pill);
+  background: var(--md-surface-container);
+  overflow: hidden;
+}
+
+.voice-wave-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--md-error);
+  flex-shrink: 0;
+  animation: dotPulse 1s ease-in-out infinite;
+}
+
+.voice-wave-bars {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5px;
+}
+
+.voice-bar {
+  flex: 1 1 2px;
+  max-width: 3.5px;
+  min-width: 2px;
+  height: 4px;
+  border-radius: var(--shape-pill);
+  background: var(--md-primary);
+  transition: height 75ms linear;
+  will-change: height;
+}
+
+.voice-wave-timer {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.composer-card.is-recording .mic-btn {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.composer-card.is-recording .voice-cancel-btn {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}

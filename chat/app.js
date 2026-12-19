@@ -215,6 +215,10 @@
     reasoningBtn: $("reasoningBtn"),
     reasoningBtnLabel: $("reasoningBtnLabel"),
     reasoningPopover: $("reasoningPopover"),
+    voiceWaveBar: $("voiceWaveBar"),
+    voiceWaveBars: $("voiceWaveBars"),
+    voiceWaveTimer: $("voiceWaveTimer"),
+    voiceCancelBtn: $("voiceCancelBtn"),
     micBtn: $("micBtn"),
     composerCounter: $("composerCounter"),
     sendBtn: $("sendBtn"),
@@ -339,6 +343,14 @@
   let activeArtifactCode = "";
   let recognition = null;
   let isRecording = false;
+  let voiceCancelRequested = false;
+  let voiceBeforeText = "";
+  let voiceAudioCtx = null;
+  let voiceMediaStream = null;
+  let voiceAnimFrame = null;
+  let voiceTimerInterval = null;
+  let voiceStartTs = 0;
+  let voiceBarEls = [];
   let activeSpeakMsgId = null;
   let webStatus = loadCachedWebStatus();
   let localPersonas = loadLocalPersonas();
@@ -720,6 +732,118 @@
     window.speechSynthesis.speak(utter);
   }
 
+  function ensureVoiceBars() {
+    if (voiceBarEls.length > 0) return;
+    els.voiceWaveBars.innerHTML = "";
+    const count = 28;
+    for (let i = 0; i < count; i++) {
+      const bar = document.createElement("span");
+      bar.className = "voice-bar";
+      els.voiceWaveBars.appendChild(bar);
+      voiceBarEls.push(bar);
+    }
+  }
+
+  function formatVoiceDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function stopVoiceVisualizer() {
+    if (voiceAnimFrame) {
+      cancelAnimationFrame(voiceAnimFrame);
+      voiceAnimFrame = null;
+    }
+    if (voiceTimerInterval) {
+      clearInterval(voiceTimerInterval);
+      voiceTimerInterval = null;
+    }
+    if (voiceMediaStream) {
+      voiceMediaStream.getTracks().forEach((t) => t.stop());
+      voiceMediaStream = null;
+    }
+    if (voiceAudioCtx) {
+      voiceAudioCtx.close().catch(() => {});
+      voiceAudioCtx = null;
+    }
+    els.composerBox.classList.remove("is-recording");
+    els.voiceWaveBar.hidden = true;
+    els.voiceCancelBtn.hidden = true;
+    for (const bar of voiceBarEls) {
+      bar.style.height = "4px";
+    }
+  }
+
+  async function startVoiceVisualizer() {
+    ensureVoiceBars();
+    els.composerBox.classList.add("is-recording");
+    els.voiceWaveBar.hidden = false;
+    els.voiceCancelBtn.hidden = false;
+    els.composerSecondaryTools.classList.remove("is-open");
+    els.mobileToolsBtn.setAttribute("aria-expanded", "false");
+    closeModelPopover();
+    els.personaPopover.hidden = true;
+    els.reasoningPopover.hidden = true;
+
+    voiceStartTs = Date.now();
+    els.voiceWaveTimer.textContent = "0:00";
+    voiceTimerInterval = setInterval(() => {
+      els.voiceWaveTimer.textContent = formatVoiceDuration(Date.now() - voiceStartTs);
+    }, 250);
+
+    let analyser = null;
+    let freqData = null;
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        voiceMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && isRecording) {
+          voiceAudioCtx = new AudioCtx();
+          const src = voiceAudioCtx.createMediaStreamSource(voiceMediaStream);
+          analyser = voiceAudioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          analyser.smoothingTimeConstant = 0.72;
+          src.connect(analyser);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+        } else if (!isRecording && voiceMediaStream) {
+          voiceMediaStream.getTracks().forEach((t) => t.stop());
+          voiceMediaStream = null;
+          return;
+        }
+      } catch {
+        // Fallback к плавной органической анимации, если getUserMedia недоступен параллельно
+      }
+    }
+
+    const animate = () => {
+      if (!isRecording) return;
+      const now = performance.now() * 0.006;
+      const count = voiceBarEls.length;
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        for (let i = 0; i < count; i++) {
+          const bin = Math.min(freqData.length - 1, Math.floor((i / count) * (freqData.length * 0.75)));
+          const val = freqData[bin] / 255;
+          const h = Math.max(4, Math.min(22, Math.round(4 + val * 19)));
+          voiceBarEls[i].style.height = `${h}px`;
+        }
+      } else {
+        for (let i = 0; i < count; i++) {
+          const wave =
+            Math.sin(now + i * 0.55) * 0.5 +
+            Math.sin(now * 1.7 + i * 0.9) * 0.3 +
+            Math.cos(now * 0.8 - i * 0.35) * 0.2;
+          const h = Math.max(4, Math.min(20, Math.round(9 + wave * 8)));
+          voiceBarEls[i].style.height = `${h}px`;
+        }
+      }
+      voiceAnimFrame = requestAnimationFrame(animate);
+    };
+    voiceAnimFrame = requestAnimationFrame(animate);
+  }
+
   function toggleDictation() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
@@ -727,17 +851,24 @@
       return;
     }
     if (isRecording && recognition) {
+      voiceCancelRequested = false;
       recognition.stop();
       return;
     }
     recognition = new SpeechRec();
     recognition.lang = "ru-RU";
     recognition.interimResults = true;
-    const baseText = els.promptInput.value ? `${els.promptInput.value.trim()} ` : "";
+    recognition.continuous = true;
+    voiceCancelRequested = false;
+    voiceBeforeText = els.promptInput.value;
+    const baseText = voiceBeforeText ? `${voiceBeforeText.trim()} ` : "";
+
     recognition.onstart = () => {
       isRecording = true;
       els.micBtn.classList.add("recording");
       els.micBtn.setAttribute("aria-pressed", "true");
+      els.micBtn.title = "Остановить запись";
+      startVoiceVisualizer();
     };
     recognition.onresult = (event) => {
       let transcript = "";
@@ -749,7 +880,7 @@
       saveDraft();
     };
     recognition.onerror = (e) => {
-      if (e.error !== "aborted") {
+      if (e.error !== "aborted" && e.error !== "no-speech") {
         showToast("Ошибка микрофона", "error");
       }
     };
@@ -757,6 +888,14 @@
       isRecording = false;
       els.micBtn.classList.remove("recording");
       els.micBtn.setAttribute("aria-pressed", "false");
+      els.micBtn.title = "Голосовой ввод";
+      stopVoiceVisualizer();
+      if (voiceCancelRequested) {
+        els.promptInput.value = voiceBeforeText;
+        autoResizeTextarea();
+        saveDraft();
+        voiceCancelRequested = false;
+      }
     };
     recognition.start();
   }
@@ -2887,6 +3026,12 @@
     });
     els.themeToggleBtn.addEventListener("click", cycleTheme);
     els.micBtn.addEventListener("click", toggleDictation);
+    els.voiceCancelBtn.addEventListener("click", () => {
+      if (isRecording && recognition) {
+        voiceCancelRequested = true;
+        recognition.abort();
+      }
+    });
 
     const closeMobileToolsDrawer = () => {
       els.composerSecondaryTools.classList.remove("is-open");
