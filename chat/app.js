@@ -929,7 +929,7 @@
     const base = String(rawId || "").split("/").pop().trim();
     if (!base) return "";
     if (/^deepseek-v4[.-]1-flash/i.test(base)) {
-      return "DeepSeek v4.1 Flash 1214";
+      return "Встроенная";
     }
     // Заменяем разделители - и _ на пробелы, а пары цифр вроде "4-7" на "4.7"
     const withVersions = base
@@ -994,9 +994,7 @@
     els.setupBanner.hidden = ready;
 
     if (builtin) {
-      const modelLabel =
-        webStatus?.model?.name || formatModelName(settings.model || "deepseek-v4.1-flash-free");
-      els.modelPillText.textContent = modelLabel;
+      els.modelPillText.textContent = "Встроенная";
     } else if (ready) {
       els.modelPillText.textContent =
         formatModelName(settings.model) || getPreset(settings.providerId).label;
@@ -1050,8 +1048,7 @@
     els.tariffPlanBadge.textContent = isPlus ? "Plus" : "Стандарт";
     els.tariffPlanBadge.classList.toggle("is-plus", isPlus);
 
-    const modelName =
-      webStatus?.model?.name || formatModelName(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free");
+    const modelName = "Встроенная";
     const nickPart = webStatus?.username || (webStatus?.telegramId ? `TG ${webStatus.telegramId}` : "");
     if (isPlus) {
       const until = webStatus?.proUntil
@@ -1420,8 +1417,7 @@
     };
 
     const builtinId = webStatus?.model?.id || String(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free");
-    const builtinLabel = webStatus?.model?.name || formatModelName(builtinId);
-    pushEntry(builtinId, "qualby_builtin", true, builtinLabel);
+    pushEntry(builtinId, "qualby_builtin", true, "Встроенная");
 
     const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
     for (const p of syncedProviders) {
@@ -2637,7 +2633,7 @@
     const isBuiltin = isBuiltinMode(form.providerId);
     const isSynced = String(form.providerId || "").startsWith("tg:");
     if (isBuiltin) {
-      els.healthStatus.textContent = "Для встроенного тарифа используется DeepSeek v4.1 Flash 1214.";
+      els.healthStatus.textContent = "Используется встроенная модель (ключ не нужен).";
       els.healthStatus.className = "health-status success";
       return;
     }
@@ -2679,7 +2675,7 @@
       if (isBuiltin) {
         const st = await fetchWebStatus(getRuntimeSettings());
         els.healthStatus.textContent = st?.available
-          ? `Связь есть. Модель: ${st.model?.name || "DeepSeek v4.1 Flash 1214"}.`
+          ? "Связь есть. Встроенная модель доступна."
           : "Встроенная модель сейчас недоступна.";
         els.healthStatus.className = st?.available ? "health-status success" : "health-status error";
       } else if (isSynced) {
