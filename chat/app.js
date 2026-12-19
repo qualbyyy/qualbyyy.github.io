@@ -23,6 +23,11 @@
     updateWebPersona,
     deleteWebPersona,
     resetWebPersonas,
+    createWebProject,
+    deleteWebProject,
+    fetchWebProjectSources,
+    addWebProjectSource,
+    deleteWebProjectSource,
     shouldRunWebSearch,
     sendChat,
   } = window.QChatProviders;
@@ -303,6 +308,34 @@
     cancelPersonaBtn: $("cancelPersonaBtn"),
     savePersonaBtn: $("savePersonaBtn"),
 
+    // Projects / Notebook
+    sidebarProjects: $("sidebarProjects"),
+    sidebarProjectsQuota: $("sidebarProjectsQuota"),
+    newProjectBtn: $("newProjectBtn"),
+    sidebarProjectsList: $("sidebarProjectsList"),
+    activeProjectBar: $("activeProjectBar"),
+    activeProjectOpenBtn: $("activeProjectOpenBtn"),
+    activeProjectName: $("activeProjectName"),
+    activeProjectCount: $("activeProjectCount"),
+    activeProjectClearBtn: $("activeProjectClearBtn"),
+    projectModal: $("projectModal"),
+    projectModalTitle: $("projectModalTitle"),
+    projectQuotaMeta: $("projectQuotaMeta"),
+    closeProjectModalBtn: $("closeProjectModalBtn"),
+    projectToggleActiveBtn: $("projectToggleActiveBtn"),
+    deleteProjectBtn: $("deleteProjectBtn"),
+    projectQuotaFill: $("projectQuotaFill"),
+    projectSourcePaneText: $("projectSourcePaneText"),
+    projectSourcePaneUrl: $("projectSourcePaneUrl"),
+    projectSourcePaneFile: $("projectSourcePaneFile"),
+    projectSourceTitleInput: $("projectSourceTitleInput"),
+    projectSourceTextInput: $("projectSourceTextInput"),
+    projectSourceUrlInput: $("projectSourceUrlInput"),
+    projectSourceFileInput: $("projectSourceFileInput"),
+    projectSourceFileLabel: $("projectSourceFileLabel"),
+    addProjectSourceBtn: $("addProjectSourceBtn"),
+    projectSourcesList: $("projectSourcesList"),
+
     // Confirm modal
     confirmModal: $("confirmModal"),
     confirmModalTitle: $("confirmModalTitle"),
@@ -343,8 +376,14 @@
   let modelsCache = safeParse(localStorage.getItem(STORAGE_KEYS.modelsCache), {});
   let activeArtifactCode = "";
   let recognition = null;
+  let voiceMode = null;
+  let voiceMediaRecorder = null;
+  let voiceAudioChunks = [];
   let isRecording = false;
+  let voiceTranscribing = false;
   let voiceCancelRequested = false;
+  let voiceStopRequested = false;
+  let voiceSpeechEnergy = 0;
   let voiceBeforeText = "";
   let voiceAudioCtx = null;
   let voiceMediaStream = null;
@@ -356,6 +395,11 @@
   let webStatus = loadCachedWebStatus();
   let localPersonas = loadLocalPersonas();
   let editingPersonaId = null;
+  let viewingProjectId = null;
+  let projectSourcesCache = {};
+  let activeProjectSourceTab = "text";
+  let pendingProjectFile = null;
+  let creatingProjectInline = false;
   let messageQueue = [];
   let stoppedByUser = false;
 
@@ -769,7 +813,11 @@
       voiceAudioCtx.close().catch(() => {});
       voiceAudioCtx = null;
     }
+    voiceSpeechEnergy = 0;
     els.composerBox.classList.remove("is-recording");
+    els.micBtn.classList.remove("recording");
+    els.micBtn.setAttribute("aria-pressed", "false");
+    els.micBtn.title = "Голосовой ввод";
     els.voiceWaveBar.hidden = true;
     els.voiceCancelBtn.hidden = true;
     for (const bar of voiceBarEls) {
@@ -777,9 +825,12 @@
     }
   }
 
-  async function startVoiceVisualizer() {
+  function startVoiceVisualizer(existingStream = null) {
     ensureVoiceBars();
     els.composerBox.classList.add("is-recording");
+    els.micBtn.classList.add("recording");
+    els.micBtn.setAttribute("aria-pressed", "true");
+    els.micBtn.title = "Остановить запись";
     els.voiceWaveBar.hidden = false;
     els.voiceCancelBtn.hidden = false;
     els.composerSecondaryTools.classList.remove("is-open");
@@ -790,37 +841,36 @@
 
     voiceStartTs = Date.now();
     els.voiceWaveTimer.textContent = "0:00";
+    if (voiceTimerInterval) clearInterval(voiceTimerInterval);
     voiceTimerInterval = setInterval(() => {
       els.voiceWaveTimer.textContent = formatVoiceDuration(Date.now() - voiceStartTs);
     }, 250);
 
     let analyser = null;
     let freqData = null;
-    if (navigator.mediaDevices?.getUserMedia) {
+    // ВАЖНО: используем AudioContext/Analyser только от уже открытого потока MediaRecorder.
+    // Вызывать getUserMedia параллельно с SpeechRecognition нельзя — на Android Chrome это отбирает микрофон и сразу убивает диктовку.
+    if (existingStream) {
       try {
-        voiceMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx && isRecording) {
+        if (AudioCtx) {
           voiceAudioCtx = new AudioCtx();
-          const src = voiceAudioCtx.createMediaStreamSource(voiceMediaStream);
+          const src = voiceAudioCtx.createMediaStreamSource(existingStream);
           analyser = voiceAudioCtx.createAnalyser();
           analyser.fftSize = 64;
           analyser.smoothingTimeConstant = 0.72;
           src.connect(analyser);
           freqData = new Uint8Array(analyser.frequencyBinCount);
-        } else if (!isRecording && voiceMediaStream) {
-          voiceMediaStream.getTracks().forEach((t) => t.stop());
-          voiceMediaStream = null;
-          return;
         }
       } catch {
-        // Fallback к плавной органической анимации, если getUserMedia недоступен параллельно
+        analyser = null;
+        freqData = null;
       }
     }
 
     const animate = () => {
       if (!isRecording) return;
-      const now = performance.now() * 0.006;
+      const now = performance.now() * 0.0065;
       const count = voiceBarEls.length;
       if (analyser && freqData) {
         analyser.getByteFrequencyData(freqData);
@@ -831,74 +881,353 @@
           voiceBarEls[i].style.height = `${h}px`;
         }
       } else {
+        voiceSpeechEnergy = Math.max(0, voiceSpeechEnergy * 0.92);
+        const boost = 1 + voiceSpeechEnergy * 0.95;
         for (let i = 0; i < count; i++) {
+          const centerWeight = 1 - Math.abs((i / (count - 1)) * 2 - 1) * 0.35;
           const wave =
             Math.sin(now + i * 0.55) * 0.5 +
             Math.sin(now * 1.7 + i * 0.9) * 0.3 +
-            Math.cos(now * 0.8 - i * 0.35) * 0.2;
-          const h = Math.max(4, Math.min(20, Math.round(9 + wave * 8)));
+            Math.cos(now * 0.85 - i * 0.35) * 0.2;
+          const h = Math.max(4, Math.min(22, Math.round((8 + wave * 6.5 * boost) * centerWeight)));
           voiceBarEls[i].style.height = `${h}px`;
         }
       }
       voiceAnimFrame = requestAnimationFrame(animate);
     };
+    if (voiceAnimFrame) cancelAnimationFrame(voiceAnimFrame);
     voiceAnimFrame = requestAnimationFrame(animate);
   }
 
-  function toggleDictation() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      showToast("Голосовой ввод не поддерживается в этом браузере", "error");
+  function canUseServerTranscribe() {
+    return Boolean(
+      navigator.mediaDevices?.getUserMedia &&
+        typeof window.MediaRecorder !== "undefined" &&
+        (settings.webAccessToken || isTelegramMiniApp())
+    );
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || "");
+        const commaIdx = res.indexOf(",");
+        resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+      };
+      reader.onerror = () => reject(new Error("Не удалось прочитать аудио"));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function startRecorderDictation() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder === "undefined") {
+      showToast("Браузер не поддерживает запись с микрофона", "error");
       return;
     }
-    if (isRecording && recognition) {
-      voiceCancelRequested = false;
-      recognition.stop();
-      return;
-    }
-    recognition = new SpeechRec();
-    recognition.lang = "ru-RU";
-    recognition.interimResults = true;
-    recognition.continuous = true;
     voiceCancelRequested = false;
+    voiceStopRequested = false;
     voiceBeforeText = els.promptInput.value;
     const baseText = voiceBeforeText ? `${voiceBeforeText.trim()} ` : "";
 
-    recognition.onstart = () => {
-      isRecording = true;
-      els.micBtn.classList.add("recording");
-      els.micBtn.setAttribute("aria-pressed", "true");
-      els.micBtn.title = "Остановить запись";
-      startVoiceVisualizer();
-    };
-    recognition.onresult = (event) => {
-      let transcript = "";
-      for (let i = 0; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      const name = err?.name || "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        showToast("Разреши доступ к микрофону в браузере", "error");
+      } else if (name === "NotFoundError") {
+        showToast("Микрофон не найден", "error");
+      } else {
+        showToast("Не удалось открыть микрофон", "error");
       }
-      els.promptInput.value = baseText + transcript;
+      return;
+    }
+
+    voiceMediaStream = stream;
+    voiceAudioChunks = [];
+    const preferredTypes = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/mp4",
+      "audio/ogg;codecs=opus",
+    ];
+    let mimeType = "";
+    for (const candidate of preferredTypes) {
+      if (window.MediaRecorder.isTypeSupported?.(candidate)) {
+        mimeType = candidate;
+        break;
+      }
+    }
+
+    try {
+      voiceMediaRecorder = mimeType
+        ? new window.MediaRecorder(stream, { mimeType })
+        : new window.MediaRecorder(stream);
+    } catch {
+      stream.getTracks().forEach((t) => t.stop());
+      voiceMediaStream = null;
+      showToast("Не удалось запустить запись аудио", "error");
+      return;
+    }
+
+    voiceMode = "recorder";
+    isRecording = true;
+    startVoiceVisualizer(stream);
+
+    voiceMediaRecorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) {
+        voiceAudioChunks.push(ev.data);
+      }
+    };
+
+    voiceMediaRecorder.onstop = async () => {
+      const cancelled = voiceCancelRequested;
+      const chunks = voiceAudioChunks.slice();
+      const recordedMime = voiceMediaRecorder?.mimeType || mimeType || "audio/webm";
+      voiceAudioChunks = [];
+      voiceMediaRecorder = null;
+      isRecording = false;
+      voiceMode = null;
+
+      if (voiceTimerInterval) {
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = null;
+      }
+      if (voiceMediaStream) {
+        voiceMediaStream.getTracks().forEach((t) => t.stop());
+        voiceMediaStream = null;
+      }
+      if (voiceAudioCtx) {
+        voiceAudioCtx.close().catch(() => {});
+        voiceAudioCtx = null;
+      }
+
+      if (cancelled) {
+        voiceCancelRequested = false;
+        stopVoiceVisualizer();
+        els.promptInput.value = voiceBeforeText;
+        autoResizeTextarea();
+        saveDraft();
+        return;
+      }
+
+      const blob = new Blob(chunks, { type: recordedMime });
+      if (!blob.size) {
+        stopVoiceVisualizer();
+        showToast("Запись пустая — попробуй ещё раз", "error");
+        return;
+      }
+
+      voiceTranscribing = true;
+      els.voiceWaveTimer.textContent = "…";
+      try {
+        const audioBase64 = await blobToBase64(blob);
+        const text = await QChatProviders.transcribeWebAudio({
+          settings: getRuntimeSettings(),
+          audioBase64,
+          mimeType: recordedMime,
+        });
+        if (text) {
+          els.promptInput.value = baseText + text;
+          autoResizeTextarea();
+          saveDraft();
+          els.promptInput.focus();
+        } else {
+          showToast("Речь не распознана", "error");
+        }
+      } catch (err) {
+        showToast(err?.message || "Ошибка расшифровки голоса", "error");
+      } finally {
+        voiceTranscribing = false;
+        stopVoiceVisualizer();
+      }
+    };
+
+    voiceMediaRecorder.start(250);
+  }
+
+  function startSpeechDictation() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return false;
+
+    const isMobileUa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    voiceCancelRequested = false;
+    voiceStopRequested = false;
+    voiceBeforeText = els.promptInput.value;
+    const baseText = voiceBeforeText ? `${voiceBeforeText.trim()} ` : "";
+    let committedText = "";
+    let hadResultThisTurn = false;
+    let fallbackTriggered = false;
+
+    const rec = new SpeechRec();
+    recognition = rec;
+    rec.lang = "ru-RU";
+    rec.interimResults = true;
+    rec.continuous = !isMobileUa;
+    rec.maxAlternatives = 1;
+
+    voiceMode = "speech";
+    isRecording = true;
+    startVoiceVisualizer(null);
+
+    rec.onresult = (event) => {
+      hadResultThisTurn = true;
+      voiceSpeechEnergy = 1;
+      let interimChunk = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        const piece = res?.[0]?.transcript || "";
+        if (!piece) continue;
+        if (res.isFinal) {
+          const cleanPiece = piece.trim();
+          if (cleanPiece) {
+            committedText = committedText ? `${committedText} ${cleanPiece}` : cleanPiece;
+          }
+        } else {
+          interimChunk += piece;
+        }
+      }
+      const combined = [committedText, interimChunk.trim()].filter(Boolean).join(" ");
+      els.promptInput.value = baseText + combined;
       autoResizeTextarea();
       saveDraft();
     };
-    recognition.onerror = (e) => {
-      if (e.error !== "aborted" && e.error !== "no-speech") {
-        showToast("Ошибка микрофона", "error");
+
+    rec.onerror = (e) => {
+      const code = e?.error || "";
+      if (code === "aborted" || code === "no-speech") return;
+      if (code === "not-allowed" || code === "permission-denied") {
+        voiceStopRequested = true;
+        showToast("Разреши доступ к микрофону в браузере", "error");
+        return;
       }
+      if (
+        (code === "service-not-allowed" ||
+          code === "network" ||
+          code === "audio-capture" ||
+          code === "language-not-supported") &&
+        canUseServerTranscribe() &&
+        !committedText
+      ) {
+        fallbackTriggered = true;
+        voiceStopRequested = true;
+        return;
+      }
+      const msgMap = {
+        "service-not-allowed": "Сервис распознавания речи недоступен в этом браузере",
+        network: "Нет связи с сервисом распознавания речи",
+        "audio-capture": "Микрофон занят или недоступен",
+      };
+      showToast(msgMap[code] || `Ошибка микрофона (${code || "неизвестно"})`, "error");
     };
-    recognition.onend = () => {
-      isRecording = false;
-      els.micBtn.classList.remove("recording");
-      els.micBtn.setAttribute("aria-pressed", "false");
-      els.micBtn.title = "Голосовой ввод";
-      stopVoiceVisualizer();
+
+    rec.onend = () => {
+      if (fallbackTriggered) {
+        recognition = null;
+        isRecording = false;
+        voiceMode = null;
+        stopVoiceVisualizer();
+        startRecorderDictation();
+        return;
+      }
       if (voiceCancelRequested) {
+        recognition = null;
+        isRecording = false;
+        voiceMode = null;
+        stopVoiceVisualizer();
         els.promptInput.value = voiceBeforeText;
         autoResizeTextarea();
         saveDraft();
         voiceCancelRequested = false;
+        return;
       }
+      if (isMobileUa && isRecording && !voiceStopRequested && hadResultThisTurn) {
+        hadResultThisTurn = false;
+        try {
+          rec.start();
+          return;
+        } catch {
+          // Если браузер не дал перезапустить — завершаем корректно
+        }
+      }
+      recognition = null;
+      isRecording = false;
+      voiceMode = null;
+      stopVoiceVisualizer();
     };
-    recognition.start();
+
+    try {
+      rec.start();
+      return true;
+    } catch {
+      recognition = null;
+      isRecording = false;
+      voiceMode = null;
+      stopVoiceVisualizer();
+      if (canUseServerTranscribe()) {
+        startRecorderDictation();
+        return true;
+      }
+      showToast("Не удалось запустить голосовой ввод", "error");
+      return false;
+    }
+  }
+
+  function cancelDictation() {
+    if (!isRecording) return;
+    voiceCancelRequested = true;
+    voiceStopRequested = true;
+    if (voiceMode === "speech" && recognition) {
+      try {
+        recognition.abort();
+      } catch {
+        stopVoiceVisualizer();
+      }
+    } else if (voiceMode === "recorder" && voiceMediaRecorder) {
+      try {
+        voiceMediaRecorder.stop();
+      } catch {
+        stopVoiceVisualizer();
+      }
+    }
+  }
+
+  function toggleDictation() {
+    if (voiceTranscribing) return;
+    if (isRecording) {
+      voiceCancelRequested = false;
+      voiceStopRequested = true;
+      if (voiceMode === "speech" && recognition) {
+        try {
+          recognition.stop();
+        } catch {
+          stopVoiceVisualizer();
+        }
+      } else if (voiceMode === "recorder" && voiceMediaRecorder) {
+        try {
+          voiceMediaRecorder.stop();
+        } catch {
+          stopVoiceVisualizer();
+        }
+      }
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      startSpeechDictation();
+      return;
+    }
+    if (canUseServerTranscribe()) {
+      startRecorderDictation();
+      return;
+    }
+    showToast(
+      "Браузер не поддерживает диктовку. Привяжи Telegram в «Настройки → Тариф» для серверной расшифровки голоса",
+      "error"
+    );
   }
 
   function getRuntimeSettings() {
@@ -914,7 +1243,262 @@
       webApiUrl: settings.webApiUrl || normalizeBaseUrl(DEFAULT_CFG.webApiUrl || ""),
       webAccessToken: String(settings.webAccessToken || "").trim(),
       tavilySynced: Boolean(webStatus?.tavilyConfigured),
+      activeProjectId: isCloudAccountLinked() ? String(settings.activeProjectId || "").trim() : "",
     };
+  }
+
+  function getSyncedProjects() {
+    if (!isCloudAccountLinked()) return [];
+    return Array.isArray(webStatus?.projects) ? webStatus.projects : [];
+  }
+
+  function formatKb(chars) {
+    const n = Number(chars) || 0;
+    if (n < 1000) return `${n} симв.`;
+    return `${(n / 1000).toFixed(1)} КБ`;
+  }
+
+  function renderActiveProjectBar() {
+    if (!isCloudAccountLinked()) {
+      els.activeProjectBar.hidden = true;
+      return;
+    }
+    const projects = getSyncedProjects();
+    const activeId = String(settings.activeProjectId || "").trim();
+    const active = projects.find((p) => p.id === activeId);
+    if (!active) {
+      if (activeId && webStatus?.projects) {
+        settings.activeProjectId = "";
+        saveSettingsToStorage();
+      }
+      els.activeProjectBar.hidden = true;
+      return;
+    }
+    els.activeProjectBar.hidden = false;
+    els.activeProjectName.textContent = active.name;
+    const count = Number(active.source_count || 0);
+    els.activeProjectCount.textContent = `${count} ист.`;
+  }
+
+  function renderProjectsUI() {
+    if (!isCloudAccountLinked()) {
+      els.sidebarProjects.hidden = true;
+      els.activeProjectBar.hidden = true;
+      return;
+    }
+    els.sidebarProjects.hidden = false;
+    const projects = getSyncedProjects();
+    const maxProjects = webStatus?.projectQuota?.maxProjects || webStatus?.projectLimits?.maxProjects || 5;
+    els.sidebarProjectsQuota.textContent = `${projects.length}/${maxProjects}`;
+    els.sidebarProjectsList.innerHTML = "";
+
+    if (creatingProjectInline) {
+      const formRow = document.createElement("form");
+      formRow.className = "sidebar-project-item";
+      formRow.innerHTML = `
+        <input type="text" class="text-input" id="inlineProjectNameInput" maxlength="60" placeholder="Название блокнота…" autocomplete="off" style="height:30px;padding:0 10px;font-size:12.5px;">
+      `;
+      formRow.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const inp = formRow.querySelector("input");
+        const name = inp?.value.trim() || "";
+        if (!name) {
+          creatingProjectInline = false;
+          renderProjectsUI();
+          return;
+        }
+        if (inp) inp.disabled = true;
+        try {
+          const res = await createWebProject(getRuntimeSettings(), name);
+          if (webStatus) {
+            if (Array.isArray(res?.projects)) webStatus.projects = res.projects;
+            if (res?.projectQuota) webStatus.projectQuota = res.projectQuota;
+            saveCachedWebStatus(webStatus);
+          }
+          if (res?.project?.id) {
+            settings.activeProjectId = res.project.id;
+            saveSettingsToStorage();
+          }
+          creatingProjectInline = false;
+          renderProjectsUI();
+          if (res?.project?.id) openProjectModal(res.project.id);
+          showToast("Блокнот создан");
+        } catch (err) {
+          if (inp) inp.disabled = false;
+          showToast(err?.message || "Не удалось создать блокнот", "error");
+        }
+      });
+      els.sidebarProjectsList.appendChild(formRow);
+      const inp = formRow.querySelector("input");
+      if (inp) {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            creatingProjectInline = false;
+            renderProjectsUI();
+          }
+        });
+        setTimeout(() => inp.focus(), 10);
+      }
+    }
+
+    if (projects.length === 0 && !creatingProjectInline) {
+      const empty = document.createElement("div");
+      empty.className = "sidebar-projects-empty";
+      empty.textContent = "Нажми +, чтобы создать блокнот с источниками";
+      els.sidebarProjectsList.appendChild(empty);
+    }
+
+    const activeId = String(settings.activeProjectId || "").trim();
+    for (const proj of projects) {
+      const row = document.createElement("div");
+      row.className = `sidebar-project-item${proj.id === activeId ? " active" : ""}`;
+
+      const mainBtn = document.createElement("button");
+      mainBtn.type = "button";
+      mainBtn.className = "sidebar-project-main";
+      mainBtn.title = proj.id === activeId ? "Отключить блокнот в чате" : "Подключить блокнот к чату";
+      mainBtn.innerHTML = `
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>
+        </svg>
+        <span class="sidebar-project-name">${escapeHtml(proj.name)}</span>
+        <span class="sidebar-project-count">${Number(proj.source_count || 0)}</span>
+      `;
+      mainBtn.addEventListener("click", () => {
+        settings.activeProjectId = settings.activeProjectId === proj.id ? "" : proj.id;
+        saveSettingsToStorage();
+        renderProjectsUI();
+        if (window.innerWidth <= 900) closeMobileSidebar();
+      });
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "sidebar-project-open";
+      openBtn.title = "Открыть источники блокнота";
+      openBtn.setAttribute("aria-label", `Открыть блокнот ${proj.name}`);
+      openBtn.innerHTML = `
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+        </svg>
+      `;
+      openBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openProjectModal(proj.id);
+      });
+
+      row.appendChild(mainBtn);
+      row.appendChild(openBtn);
+      els.sidebarProjectsList.appendChild(row);
+    }
+
+    renderActiveProjectBar();
+  }
+
+  function switchProjectSourceTab(tab) {
+    activeProjectSourceTab = tab;
+    els.projectModal.querySelectorAll(".project-source-tab").forEach((btn) => {
+      const isMatch = btn.dataset.sourceTab === tab;
+      btn.classList.toggle("active", isMatch);
+      btn.setAttribute("aria-selected", String(isMatch));
+    });
+    els.projectSourcePaneText.hidden = tab !== "text";
+    els.projectSourcePaneUrl.hidden = tab !== "url";
+    els.projectSourcePaneFile.hidden = tab !== "file";
+  }
+
+  function renderProjectModalHeader(projectId) {
+    const proj = getSyncedProjects().find((p) => p.id === projectId);
+    if (!proj) return;
+    els.projectModalTitle.textContent = proj.name;
+    const sources = projectSourcesCache[projectId] || [];
+    const maxSources = webStatus?.projectLimits?.maxSourcesPerProject || 12;
+    const quota = webStatus?.projectQuota;
+    const totalChars = quota?.totalChars ?? Number(proj.total_chars || 0);
+    const maxTotalChars = quota?.maxTotalChars ?? (webStatus?.projectLimits?.maxTotalChars || 300_000);
+    els.projectQuotaMeta.textContent = `Источники: ${sources.length} / ${maxSources} · Объём: ${formatKb(totalChars)} / ${formatKb(maxTotalChars)}`;
+    const pct = maxTotalChars > 0 ? Math.min(100, Math.round((totalChars / maxTotalChars) * 100)) : 0;
+    els.projectQuotaFill.style.width = `${pct}%`;
+
+    const isActive = settings.activeProjectId === projectId;
+    els.projectToggleActiveBtn.textContent = isActive ? "Отключить от чата" : "Подключить к чату";
+    els.projectToggleActiveBtn.classList.toggle("is-active", isActive);
+  }
+
+  function renderProjectModalSources(projectId) {
+    const sources = projectSourcesCache[projectId] || [];
+    els.projectSourcesList.innerHTML = "";
+    renderProjectModalHeader(projectId);
+
+    if (sources.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "sidebar-projects-empty";
+      empty.textContent = "Источников пока нет — добавь заметку, ссылку или файл выше.";
+      els.projectSourcesList.appendChild(empty);
+      return;
+    }
+
+    const typeLabels = { text: "TXT", url: "URL", pdf: "PDF", file: "FILE" };
+    for (const src of sources) {
+      const row = document.createElement("div");
+      row.className = "project-source-row";
+      row.innerHTML = `
+        <span class="project-source-type">${typeLabels[src.source_type] || "SRC"}</span>
+        <div class="project-source-info">
+          <div class="project-source-title">${escapeHtml(src.title)}</div>
+          <div class="project-source-size">${formatKb(src.char_count)}</div>
+        </div>
+        <button type="button" class="project-source-del" title="Удалить источник" aria-label="Удалить источник">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      `;
+      row.querySelector(".project-source-del").addEventListener("click", async () => {
+        try {
+          const res = await deleteWebProjectSource(getRuntimeSettings(), projectId, src.id);
+          projectSourcesCache[projectId] = Array.isArray(res?.sources) ? res.sources : [];
+          if (webStatus) {
+            if (Array.isArray(res?.projects)) webStatus.projects = res.projects;
+            if (res?.projectQuota) webStatus.projectQuota = res.projectQuota;
+            saveCachedWebStatus(webStatus);
+          }
+          renderProjectModalSources(projectId);
+          renderProjectsUI();
+          showToast("Источник удалён");
+        } catch (err) {
+          showToast(err?.message || "Не удалось удалить источник", "error");
+        }
+      });
+      els.projectSourcesList.appendChild(row);
+    }
+  }
+
+  async function openProjectModal(projectId) {
+    if (!isCloudAccountLinked()) return;
+    viewingProjectId = projectId;
+    pendingProjectFile = null;
+    els.projectSourceTitleInput.value = "";
+    els.projectSourceTextInput.value = "";
+    els.projectSourceUrlInput.value = "";
+    els.projectSourceFileInput.value = "";
+    els.projectSourceFileLabel.textContent = "Выбрать PDF, TXT, MD, код, JSON или CSV (до 6 МБ)";
+    switchProjectSourceTab("text");
+    renderProjectModalHeader(projectId);
+    els.projectSourcesList.innerHTML = `<div class="sidebar-projects-empty">Загружаю источники…</div>`;
+    openModal(els.projectModal);
+
+    try {
+      const res = await fetchWebProjectSources(getRuntimeSettings(), projectId);
+      projectSourcesCache[projectId] = Array.isArray(res?.sources) ? res.sources : [];
+      if (viewingProjectId === projectId) {
+        renderProjectModalSources(projectId);
+      }
+    } catch (err) {
+      if (viewingProjectId === projectId) {
+        els.projectSourcesList.innerHTML = `<div class="sidebar-projects-empty">${escapeHtml(err?.message || "Ошибка загрузки")}</div>`;
+      }
+    }
   }
 
   function isConfigured() {
@@ -1100,8 +1684,9 @@
     const hasMessages = Boolean(chat && chat.messages.length > 0);
 
     const isPlus = Boolean(webStatus?.isPro);
+    const isLinked = Boolean(webStatus?.linked);
     const dayUsed = Number(webStatus?.quota?.dayUsed ?? 0);
-    const dayLimit = Number(webStatus?.quota?.dailyLimit ?? (isPlus ? 300 : 50));
+    const dayLimit = Number(webStatus?.quota?.dailyLimit ?? (isPlus ? 300 : isLinked ? 50 : 25));
     const syncedNick =
       webStatus?.linked
         ? webStatus.username || (webStatus.telegramId ? `ID ${webStatus.telegramId}` : "")
@@ -1181,9 +1766,9 @@
     const linked = Boolean(webStatus?.linked);
     const quota = webStatus?.quota || {
       rpmLimit: isPlus ? 20 : 5,
-      dailyLimit: isPlus ? 300 : 50,
+      dailyLimit: isPlus ? 300 : linked ? 50 : 25,
       dayUsed: 0,
-      imageDailyLimit: isPlus ? 20 : 5,
+      imageDailyLimit: isPlus ? 20 : linked ? 5 : 2,
       imageDayUsed: 0,
     };
 
@@ -1249,6 +1834,7 @@
       }
       renderTariffUI();
       updatePersonaUI();
+      renderProjectsUI();
       updateHeaderStatus();
       updateComposerState();
       return data;
@@ -2959,6 +3545,7 @@
       saveSettingsToStorage();
       renderTariffUI();
       updatePersonaUI();
+      renderProjectsUI();
       updateHeaderStatus();
       updateComposerState();
       showToast("Включена встроенная модель AezakamiAI");
@@ -3034,12 +3621,7 @@
     });
     els.themeToggleBtn.addEventListener("click", cycleTheme);
     els.micBtn.addEventListener("click", toggleDictation);
-    els.voiceCancelBtn.addEventListener("click", () => {
-      if (isRecording && recognition) {
-        voiceCancelRequested = true;
-        recognition.abort();
-      }
-    });
+    els.voiceCancelBtn.addEventListener("click", cancelDictation);
 
     const closeMobileToolsDrawer = () => {
       els.composerSecondaryTools.classList.remove("is-open");
@@ -3290,6 +3872,145 @@
     els.cancelPersonaBtn.addEventListener("click", () => closeModal(els.personaModal));
     els.personaModal.addEventListener("click", (e) => {
       if (e.target === els.personaModal) closeModal(els.personaModal);
+    });
+
+    // --- Projects / Notebook events ---
+    els.newProjectBtn.addEventListener("click", () => {
+      if (!isCloudAccountLinked()) return;
+      creatingProjectInline = !creatingProjectInline;
+      renderProjectsUI();
+    });
+    els.activeProjectOpenBtn.addEventListener("click", () => {
+      if (settings.activeProjectId) openProjectModal(settings.activeProjectId);
+    });
+    els.activeProjectClearBtn.addEventListener("click", () => {
+      settings.activeProjectId = "";
+      saveSettingsToStorage();
+      renderProjectsUI();
+    });
+    els.closeProjectModalBtn.addEventListener("click", () => {
+      viewingProjectId = null;
+      closeModal(els.projectModal);
+    });
+    els.projectModal.addEventListener("click", (e) => {
+      if (e.target === els.projectModal) {
+        viewingProjectId = null;
+        closeModal(els.projectModal);
+      }
+    });
+    els.projectModal.querySelectorAll(".project-source-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchProjectSourceTab(btn.dataset.sourceTab || "text"));
+    });
+    els.projectToggleActiveBtn.addEventListener("click", () => {
+      if (!viewingProjectId) return;
+      settings.activeProjectId = settings.activeProjectId === viewingProjectId ? "" : viewingProjectId;
+      saveSettingsToStorage();
+      renderProjectModalHeader(viewingProjectId);
+      renderProjectsUI();
+    });
+    els.deleteProjectBtn.addEventListener("click", async () => {
+      if (!viewingProjectId) return;
+      const ok = await askConfirm({
+        title: "Удалить блокнот?",
+        text: "Блокнот и все его источники будут удалены.",
+        okLabel: "Удалить",
+      });
+      if (!ok) return;
+      els.deleteProjectBtn.disabled = true;
+      try {
+        const res = await deleteWebProject(getRuntimeSettings(), viewingProjectId);
+        if (settings.activeProjectId === viewingProjectId) {
+          settings.activeProjectId = "";
+          saveSettingsToStorage();
+        }
+        delete projectSourcesCache[viewingProjectId];
+        if (webStatus) {
+          if (Array.isArray(res?.projects)) webStatus.projects = res.projects;
+          if (res?.projectQuota) webStatus.projectQuota = res.projectQuota;
+          saveCachedWebStatus(webStatus);
+        }
+        viewingProjectId = null;
+        closeModal(els.projectModal);
+        renderProjectsUI();
+        showToast("Блокнот удалён");
+      } catch (err) {
+        showToast(err?.message || "Не удалось удалить блокнот", "error");
+      } finally {
+        els.deleteProjectBtn.disabled = false;
+      }
+    });
+    els.projectSourceFileInput.addEventListener("change", () => {
+      const file = els.projectSourceFileInput.files?.[0] || null;
+      pendingProjectFile = file;
+      els.projectSourceFileLabel.textContent = file
+        ? `${file.name} (${(file.size / 1024).toFixed(1)} КБ)`
+        : "Выбрать PDF, TXT, MD, код, JSON или CSV (до 6 МБ)";
+    });
+    els.addProjectSourceBtn.addEventListener("click", async () => {
+      if (!viewingProjectId) return;
+      const payload = {};
+      if (activeProjectSourceTab === "text") {
+        const text = els.projectSourceTextInput.value.trim();
+        if (!text) {
+          showToast("Вставь текст заметки", "error");
+          return;
+        }
+        payload.title = els.projectSourceTitleInput.value.trim();
+        payload.text = text;
+      } else if (activeProjectSourceTab === "url") {
+        const url = els.projectSourceUrlInput.value.trim();
+        if (!/^https?:\/\//i.test(url)) {
+          showToast("Введи ссылку, начинающуюся с https://", "error");
+          return;
+        }
+        payload.url = url;
+      } else if (activeProjectSourceTab === "file") {
+        if (!pendingProjectFile) {
+          showToast("Выбери файл", "error");
+          return;
+        }
+        if (pendingProjectFile.size > 6 * 1024 * 1024) {
+          showToast("Файл больше 6 МБ", "error");
+          return;
+        }
+        try {
+          const base64 = await blobToBase64(pendingProjectFile);
+          payload.file = {
+            name: pendingProjectFile.name,
+            mimeType: pendingProjectFile.type || "application/octet-stream",
+            base64,
+          };
+        } catch {
+          showToast("Не удалось прочитать файл", "error");
+          return;
+        }
+      }
+
+      els.addProjectSourceBtn.disabled = true;
+      els.addProjectSourceBtn.textContent = "Добавляю…";
+      try {
+        const res = await addWebProjectSource(getRuntimeSettings(), viewingProjectId, payload);
+        projectSourcesCache[viewingProjectId] = Array.isArray(res?.sources) ? res.sources : [];
+        if (webStatus) {
+          if (Array.isArray(res?.projects)) webStatus.projects = res.projects;
+          if (res?.projectQuota) webStatus.projectQuota = res.projectQuota;
+          saveCachedWebStatus(webStatus);
+        }
+        els.projectSourceTitleInput.value = "";
+        els.projectSourceTextInput.value = "";
+        els.projectSourceUrlInput.value = "";
+        els.projectSourceFileInput.value = "";
+        pendingProjectFile = null;
+        els.projectSourceFileLabel.textContent = "Выбрать PDF, TXT, MD, код, JSON или CSV (до 6 МБ)";
+        renderProjectModalSources(viewingProjectId);
+        renderProjectsUI();
+        showToast(res?.truncated ? "Источник добавлен (обрезан по лимиту 60 КБ)" : "Источник добавлен");
+      } catch (err) {
+        showToast(err?.message || "Не удалось добавить источник", "error");
+      } finally {
+        els.addProjectSourceBtn.disabled = false;
+        els.addProjectSourceBtn.textContent = "Добавить";
+      }
     });
 
     els.savePersonaBtn.addEventListener("click", async () => {
@@ -3545,6 +4266,7 @@
     updateHeaderStatus();
     updateComposerState();
     renderTariffUI();
+    renderProjectsUI();
     renderChatList();
     renderMessages();
     bindEvents();

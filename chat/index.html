@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 
@@ -56,6 +56,22 @@
           <path d="m21 21-4.3-4.3"/>
         </svg>
         <input type="search" id="chatSearchInput" class="sidebar-search" placeholder="Поиск по чатам" autocomplete="off" aria-label="Поиск по чатам">
+      </div>
+
+      <div class="sidebar-projects" id="sidebarProjects" hidden>
+        <div class="sidebar-projects-head">
+          <div class="sidebar-projects-title-wrap">
+            <span class="sidebar-projects-title">Блокноты</span>
+            <span class="sidebar-projects-quota" id="sidebarProjectsQuota">0/5</span>
+          </div>
+          <button type="button" class="sidebar-projects-add" id="newProjectBtn" title="Новый блокнот" aria-label="Новый блокнот">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+        <div class="sidebar-projects-list" id="sidebarProjectsList"></div>
       </div>
 
       <ul class="chat-list" id="chatList"></ul>
@@ -165,6 +181,22 @@
               <button type="button" class="popover-footer-btn" id="modelPopoverRefreshBtn">Обновить список</button>
               <button type="button" class="popover-footer-btn" id="modelPopoverSettingsBtn">Настройки</button>
             </div>
+          </div>
+
+          <div class="active-project-bar" id="activeProjectBar" hidden>
+            <button type="button" class="active-project-pill" id="activeProjectOpenBtn" title="Открыть источники блокнота">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>
+              </svg>
+              <span class="active-project-name" id="activeProjectName"></span>
+              <span class="active-project-count" id="activeProjectCount"></span>
+            </button>
+            <button type="button" class="active-project-clear" id="activeProjectClearBtn" title="Отключить блокнот в этом чате" aria-label="Отключить блокнот">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
           </div>
 
           <div class="queue-tray" id="queueTray" hidden aria-live="polite"></div>
@@ -597,6 +629,71 @@
     <img id="lightboxImg" class="lightbox-img" alt="Просмотр изображения">
   </div>
 
+  <!-- Блокнот (Проект в стиле Gemini Notebook) -->
+  <div class="modal-overlay" id="projectModal" aria-hidden="true">
+    <div class="modal-card project-modal-card" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+      <div class="modal-inner">
+        <div class="modal-header">
+          <div class="project-modal-title-group">
+            <h2 class="modal-title" id="projectModalTitle">Блокнот</h2>
+            <span class="project-quota-meta" id="projectQuotaMeta">0 / 12 источников</span>
+          </div>
+          <button class="icon-btn close-modal-btn" id="closeProjectModalBtn" type="button" aria-label="Закрыть">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body project-modal-body">
+          <div class="project-top-actions">
+            <button type="button" class="save-btn project-activate-btn" id="projectToggleActiveBtn">Подключить к чату</button>
+            <button type="button" class="btn-secondary btn-danger" id="deleteProjectBtn">Удалить блокнот</button>
+          </div>
+
+          <div class="project-quota-track">
+            <div class="project-quota-fill" id="projectQuotaFill" style="width: 0%"></div>
+          </div>
+
+          <div class="project-add-card">
+            <div class="project-source-tabs" role="tablist" aria-label="Тип источника">
+              <button type="button" class="project-source-tab active" data-source-tab="text" role="tab" aria-selected="true">Заметка</button>
+              <button type="button" class="project-source-tab" data-source-tab="url" role="tab" aria-selected="false">Ссылка</button>
+              <button type="button" class="project-source-tab" data-source-tab="file" role="tab" aria-selected="false">Файл / PDF</button>
+            </div>
+
+            <div class="project-source-pane" id="projectSourcePaneText">
+              <input type="text" id="projectSourceTitleInput" class="text-input" maxlength="80" placeholder="Название (необязательно)" autocomplete="off">
+              <textarea id="projectSourceTextInput" class="text-input textarea-input" rows="3" placeholder="Вставь заметки, выдержку из документа или требования…"></textarea>
+            </div>
+
+            <div class="project-source-pane" id="projectSourcePaneUrl" hidden>
+              <input type="url" id="projectSourceUrlInput" class="text-input" placeholder="https://example.com/article" autocomplete="off">
+            </div>
+
+            <div class="project-source-pane" id="projectSourcePaneFile" hidden>
+              <label class="project-file-drop" for="projectSourceFileInput">
+                <input type="file" id="projectSourceFileInput" hidden accept=".pdf,.txt,.md,.markdown,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.json,.csv,.html,.htm,.css,.xml,.yaml,.yml,.toml,.ini,.sh,.sql,.log,.rs,.go,.java,.kt,.c,.cpp,.h">
+                <span id="projectSourceFileLabel">Выбрать PDF, TXT, MD, код, JSON или CSV (до 6 МБ)</span>
+              </label>
+            </div>
+
+            <div class="project-add-footer">
+              <span class="project-limit-hint">До 60 КБ на источник · хранится 14 дней</span>
+              <button type="button" class="save-btn" id="addProjectSourceBtn">Добавить</button>
+            </div>
+          </div>
+
+          <div class="project-sources-section">
+            <div class="project-sources-head">Источники блокнота</div>
+            <div class="project-sources-list" id="projectSourcesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Редактор персон -->
   <div class="modal-overlay" id="personaModal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="personaModalTitle">
@@ -658,7 +755,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="config.js"></script>
   <script src="markdown.js"></script>
-  <script src="providers.js?v=25"></script>
-  <script src="app.js?v=26"></script>
+  <script src="providers.js?v=27"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>

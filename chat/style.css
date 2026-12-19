@@ -4002,3 +4002,418 @@ button.badge {
   background: var(--md-surface-container-high);
   color: var(--md-on-surface-variant);
 }
+
+/* ============================================================
+   Блокноты / Проекты (Gemini Notebook) — только для Telegram
+   ============================================================ */
+.sidebar-projects {
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--md-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-projects-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.sidebar-projects-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-projects-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--md-on-surface-variant);
+}
+
+.sidebar-projects-quota {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: var(--shape-pill);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+.sidebar-projects-add {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--shape-pill);
+  border: none;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms var(--ease-standard), color 140ms var(--ease-standard);
+}
+
+.sidebar-projects-add:hover {
+  background: var(--md-surface-container-high);
+  color: var(--md-primary);
+}
+
+.sidebar-projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 164px;
+  overflow-y: auto;
+}
+
+.sidebar-projects-empty {
+  font-size: 12px;
+  color: var(--md-on-surface-variant);
+  padding: 4px 6px;
+}
+
+.sidebar-project-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--shape-md);
+  background: transparent;
+  color: var(--md-on-surface);
+  cursor: pointer;
+  transition: background 140ms var(--ease-standard);
+}
+
+.sidebar-project-item:hover {
+  background: var(--md-surface-container-high);
+}
+
+.sidebar-project-item.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.sidebar-project-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.sidebar-project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-project-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.sidebar-project-open {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--shape-pill);
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sidebar-project-open:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.active-project-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+.active-project-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 34px);
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--shape-pill);
+  border: 1px solid color-mix(in srgb, var(--md-primary) 34%, transparent);
+  background: color-mix(in srgb, var(--md-primary) 12%, var(--md-surface-container));
+  color: var(--md-on-surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.active-project-pill:hover {
+  background: color-mix(in srgb, var(--md-primary) 18%, var(--md-surface-container));
+}
+
+.active-project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-project-count {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.active-project-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--shape-pill);
+  border: none;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.active-project-clear:hover {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+.project-modal-card {
+  max-width: 560px;
+}
+
+.project-modal-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-quota-meta {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface-variant);
+}
+
+.project-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.project-activate-btn.is-active {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+.project-quota-track {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--shape-pill);
+  background: var(--md-surface-container-high);
+  overflow: hidden;
+}
+
+.project-quota-fill {
+  height: 100%;
+  border-radius: var(--shape-pill);
+  background: var(--md-primary);
+  transition: width 220ms var(--ease-standard);
+}
+
+.project-add-card {
+  padding: 12px;
+  border-radius: var(--shape-lg);
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-source-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--shape-pill);
+  background: var(--md-surface-container-high);
+  align-self: flex-start;
+}
+
+.project-source-tab {
+  border: none;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--shape-pill);
+  cursor: pointer;
+}
+
+.project-source-tab.active {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.project-source-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-file-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 68px;
+  padding: 12px;
+  border-radius: var(--shape-md);
+  border: 1.5px dashed var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.project-file-drop:hover {
+  border-color: var(--md-primary);
+  color: var(--md-on-surface);
+}
+
+.project-add-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-limit-hint {
+  font-size: 11.5px;
+  color: var(--md-on-surface-variant);
+}
+
+.project-sources-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-sources-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+}
+
+.project-sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.project-source-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--shape-md);
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.project-source-type {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--md-surface-container-high);
+  color: var(--md-primary);
+  flex-shrink: 0;
+}
+
+.project-source-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.project-source-title {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-source-size {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface-variant);
+}
+
+.project-source-del {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--shape-pill);
+  border: none;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.project-source-del:hover {
+  background: color-mix(in srgb, var(--md-error) 14%, transparent);
+  color: var(--md-error);
+}

@@ -443,6 +443,25 @@
     return Array.isArray(data?.results) ? data.results : [];
   }
 
+  async function transcribeWebAudio({ settings, audioBase64, mimeType, signal }) {
+    const webApiUrl = getWebApiUrl(settings);
+    if (!webApiUrl) throw new Error("Не задан адрес сервера");
+    let res;
+    try {
+      res = await fetch(`${webApiUrl}/transcribe`, {
+        method: "POST",
+        headers: buildWebHeaders(settings, true),
+        body: JSON.stringify({ audioBase64, mimeType: mimeType || "audio/webm" }),
+        signal,
+      });
+    } catch (err) {
+      throw wrapFetchError(err, webApiUrl);
+    }
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    const data = await res.json();
+    return String(data?.text || "").trim();
+  }
+
   async function fetchWebSyncedModels(settings, providerId) {
     const webApiUrl = getWebApiUrl(settings);
     if (!webApiUrl) return [];
@@ -496,6 +515,71 @@
       headers: buildWebHeaders(settings, true),
       body: "{}",
     });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function fetchWebProjects(settings) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(`${webApiUrl}/projects`, {
+      method: "GET",
+      headers: buildWebHeaders(settings, false),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function createWebProject(settings, name) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(`${webApiUrl}/projects`, {
+      method: "POST",
+      headers: buildWebHeaders(settings, true),
+      body: JSON.stringify({ name }),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function deleteWebProject(settings, projectId) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(`${webApiUrl}/projects/${encodeURIComponent(projectId)}`, {
+      method: "DELETE",
+      headers: buildWebHeaders(settings, false),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function fetchWebProjectSources(settings, projectId) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(`${webApiUrl}/projects/${encodeURIComponent(projectId)}/sources`, {
+      method: "GET",
+      headers: buildWebHeaders(settings, false),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function addWebProjectSource(settings, projectId, payload) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(`${webApiUrl}/projects/${encodeURIComponent(projectId)}/sources`, {
+      method: "POST",
+      headers: buildWebHeaders(settings, true),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(await extractErrorMessage(res));
+    return res.json();
+  }
+
+  async function deleteWebProjectSource(settings, projectId, sourceId) {
+    const webApiUrl = getWebApiUrl(settings);
+    const res = await fetch(
+      `${webApiUrl}/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}`,
+      {
+        method: "DELETE",
+        headers: buildWebHeaders(settings, false),
+      }
+    );
     if (!res.ok) throw new Error(await extractErrorMessage(res));
     return res.json();
   }
@@ -702,6 +786,7 @@
     };
     if (syncedProviderId) body.providerId = syncedProviderId;
     if (syncedModel) body.model = syncedModel;
+    if (settings.activeProjectId) body.projectId = settings.activeProjectId;
     if (temperature !== undefined) body.temperature = temperature;
     if (maxTokens !== undefined) body.max_tokens = maxTokens;
     const effort = String(settings.reasoningEffort || "auto");
@@ -970,11 +1055,18 @@
     requestWebPro,
     saveWebTavily,
     searchWebTavily,
+    transcribeWebAudio,
     fetchWebSyncedModels,
     createWebPersona,
     updateWebPersona,
     deleteWebPersona,
     resetWebPersonas,
+    fetchWebProjects,
+    createWebProject,
+    deleteWebProject,
+    fetchWebProjectSources,
+    addWebProjectSource,
+    deleteWebProjectSource,
     searchTavily,
     shouldRunWebSearch,
     sendChat,
