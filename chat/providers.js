@@ -500,6 +500,15 @@
     return res.json();
   }
 
+  const WEB_SEARCH_INTENT_RE =
+    /(?:https?:\/\/|погугл|поищи|найди\s+(?:в\s+(?:интернете|сети|гугле)|информац|новост|курс|цен|отзыв|когда|где|кто|что)|в\s+интернете|в\s+сети|свежие\s+новост|последние\s+новост|новости\s+за|актуальн(?:ый|ая|ое|ые|ую)|сегодня|вчера|сейчас|прямо\s+сейчас|на\s+данный\s+момент|курс\s+(?:доллара|евро|рубля|биткоин|btc|eth|usdt|валют)|погода\s+(?:в|на|сегодня|завтра)|сколько\s+стоит|цена\s+на|дата\s+выхода|вышел\s+ли|когда\s+выйдет|кто\s+выиграл|результат(?:ы)?\s+(?:матч|игр|выбор)|релиз\s+|версия\s+.*сейчас|\b(?:search\s+(?:the\s+)?web|google\s+it|latest\s+news|current\s+price|weather\s+in|exchange\s+rate|released\s+yet|release\s+date|who\s+won|today'?s\s+news|up[- ]to[- ]date)\b|\b202[5-9]\b)/i;
+
+  function shouldRunWebSearch(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return false;
+    return WEB_SEARCH_INTENT_RE.test(clean);
+  }
+
   async function sendChat({ settings, messages, signal, onDelta, webSearch = false }) {
     const preset = getPreset(settings.providerId);
     const stream = Boolean(settings.stream);
@@ -516,30 +525,33 @@
     if (webSearch) {
       const tavilyKey = String(settings.tavilyKey || "").trim();
       const lastUser = [...messages].reverse().find((m) => m.role === "user");
-      if (tavilyKey && lastUser?.content) {
-        sources = await searchTavily({
-          query: lastUser.content,
-          apiKey: tavilyKey,
-          maxResults: settings.searchMaxResults || 5,
-          signal,
-        });
-        const ctx = formatSearchContext(sources);
-        systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
-      } else if (settings.tavilySynced && (settings.webAccessToken || isTelegramMiniApp()) && lastUser?.content) {
-        sources = await searchWebTavily({
-          settings,
-          query: lastUser.content,
-          maxResults: settings.searchMaxResults || 5,
-          signal,
-        });
-        const ctx = formatSearchContext(sources);
-        systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
-      } else if (settings.providerId === "openrouter") {
-        useOpenRouterWebTool = true;
-      } else {
-        throw new Error(
-          "Для поиска в интернете добавь ключ Tavily в «Настройки → Поиск» (либо используй OpenRouter)."
-        );
+      const needsSearch = shouldRunWebSearch(lastUser?.content);
+      if (needsSearch) {
+        if (tavilyKey && lastUser?.content) {
+          sources = await searchTavily({
+            query: lastUser.content,
+            apiKey: tavilyKey,
+            maxResults: settings.searchMaxResults || 5,
+            signal,
+          });
+          const ctx = formatSearchContext(sources);
+          systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
+        } else if (settings.tavilySynced && (settings.webAccessToken || isTelegramMiniApp()) && lastUser?.content) {
+          sources = await searchWebTavily({
+            settings,
+            query: lastUser.content,
+            maxResults: settings.searchMaxResults || 5,
+            signal,
+          });
+          const ctx = formatSearchContext(sources);
+          systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
+        } else if (settings.providerId === "openrouter") {
+          useOpenRouterWebTool = true;
+        } else {
+          throw new Error(
+            "Для поиска в интернете добавь ключ Tavily в «Настройки → Поиск» (либо используй OpenRouter)."
+          );
+        }
       }
     }
 
@@ -964,6 +976,7 @@
     deleteWebPersona,
     resetWebPersonas,
     searchTavily,
+    shouldRunWebSearch,
     sendChat,
   };
 })();

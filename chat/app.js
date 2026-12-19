@@ -23,6 +23,7 @@
     updateWebPersona,
     deleteWebPersona,
     resetWebPersonas,
+    shouldRunWebSearch,
     sendChat,
   } = window.QChatProviders;
   const { renderMarkdown, escapeHtml } = window.QChatMarkdown;
@@ -2460,9 +2461,14 @@
     els.chatStage.classList.remove("is-empty");
     els.emptyState.hidden = true;
     const lastIdx = chat.messages.length - 1;
+    const lastUserForSearch = [...historyForApi].reverse().find((m) => m.role === "user");
+    const willRunSearch =
+      useSearch &&
+      Boolean(runtime.tavilyKey || runtime.tavilySynced) &&
+      shouldRunWebSearch(lastUserForSearch?.content);
     const streamEl = createMessageElement(assistantMsg, lastIdx, chat.messages.length, {
       streaming: true,
-      searching: useSearch && Boolean(runtime.tavilyKey || runtime.tavilySynced),
+      searching: willRunSearch,
     });
     els.messagesList.appendChild(streamEl);
     const bubbleEl = streamEl.querySelector(".msg-bubble");
