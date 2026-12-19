@@ -23,9 +23,9 @@ const BIO_DATA = {
     {
       "name": "aezakamiai",
       "desc": "бесплатный telegram-бот для работы со своими нейросетями по byok",
-      "url": "https://qualby.ru/chat",
+      "url": "https://chat.qualby.ru",
       "links": [
-        { "label": "сайт", "url": "https://qualby.ru/chat" },
+        { "label": "сайт", "url": "https://chat.qualby.ru" },
         { "label": "тг-бот", "url": "https://t.me/aezakamiaibot" }
       ]
     },
