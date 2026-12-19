@@ -1068,13 +1068,15 @@
   function formatModelName(rawId) {
     const base = String(rawId || "").split("/").pop().trim();
     if (!base) return "";
-    if (/^deepseek-v4[.-]1-flash/i.test(base)) {
-      return "DeepSeek v4.1 Flash 1214";
+    const dsMatch = base.match(/^deepseek-v4[.-]1-flash(?:[-_]?1214)?(?:[-_:]+(.+))?$/i);
+    if (dsMatch) {
+      const suffix = dsMatch[1] ? ` ${formatModelName(dsMatch[1])}` : "";
+      return `DeepSeek v4.1 Flash 1214${suffix}`;
     }
-    // Заменяем разделители - и _ на пробелы, а пары цифр вроде "4-7" на "4.7"
+    // Заменяем разделители -, _ и : на пробелы, а пары цифр вроде "4-7" на "4.7"
     const withVersions = base
       .replace(/(\d)-(\d)(?=-|$)/g, "$1.$2")
-      .replace(/[-_]+/g, " ")
+      .replace(/[-_:]+/g, " ")
       .replace(/\s+/g, " ")
       .trim();
 
