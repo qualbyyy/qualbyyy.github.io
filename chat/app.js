@@ -929,7 +929,7 @@
     const base = String(rawId || "").split("/").pop().trim();
     if (!base) return "";
     if (/^deepseek-v4[.-]1-flash/i.test(base)) {
-      return "Встроенная";
+      return "DeepSeek v4.1 Flash 1214";
     }
     // Заменяем разделители - и _ на пробелы, а пары цифр вроде "4-7" на "4.7"
     const withVersions = base
@@ -2293,7 +2293,7 @@
       role: "assistant",
       content: "",
       sources: [],
-      model: runtime.model,
+      model: isBuiltinMode() ? "Встроенная" : runtime.model,
       createdAt: Date.now(),
     };
 
