@@ -179,7 +179,10 @@
     sidebarCloseBtn: $("sidebarCloseBtn"),
     sidebarBackdrop: $("sidebarBackdrop"),
     newChatBtn: $("newChatBtn"),
+    newChatSectionBtn: $("newChatSectionBtn"),
     newChatHeaderBtn: $("newChatHeaderBtn"),
+    sidebarSearchToggleBtn: $("sidebarSearchToggleBtn"),
+    sidebarSearchWrap: $("sidebarSearchWrap"),
     chatSearchInput: $("chatSearchInput"),
     chatList: $("chatList"),
     sidebarTariffPill: $("sidebarTariffPill"),
@@ -220,7 +223,12 @@
     personaPopover: $("personaPopover"),
     reasoningBtn: $("reasoningBtn"),
     reasoningBtnLabel: $("reasoningBtnLabel"),
+    reasoningMetaBtn: $("reasoningMetaBtn"),
+    reasoningMetaLabel: $("reasoningMetaLabel"),
     reasoningPopover: $("reasoningPopover"),
+    searchStatusChip: $("searchStatusChip"),
+    personaStatusChip: $("personaStatusChip"),
+    personaStatusChipText: $("personaStatusChipText"),
     voiceWaveBar: $("voiceWaveBar"),
     voiceWaveBars: $("voiceWaveBars"),
     voiceWaveTimer: $("voiceWaveTimer"),
@@ -603,6 +611,11 @@
     els.reasoningBtnLabel.textContent = level.name;
     els.reasoningBtn.setAttribute("aria-pressed", String(level.id !== "auto"));
     els.reasoningBtn.title = `Размышления: ${level.name}`;
+    if (els.reasoningMetaLabel) els.reasoningMetaLabel.textContent = level.name;
+    if (els.reasoningMetaBtn) {
+      els.reasoningMetaBtn.classList.toggle("is-active", level.id !== "auto");
+      els.reasoningMetaBtn.title = `Размышления: ${level.name}`;
+    }
   }
 
   function renderReasoningPopover() {
@@ -631,6 +644,11 @@
     const persona = getPersona(settings.personaId);
     els.personaBtnLabel.textContent = persona.name;
     els.personaBtn.setAttribute("aria-pressed", String(persona.id !== "default"));
+    if (els.personaStatusChip && els.personaStatusChipText) {
+      const isCustom = persona.id !== "default";
+      els.personaStatusChip.hidden = !isCustom;
+      els.personaStatusChipText.textContent = persona.name;
+    }
   }
 
   function openPersonaModal(persona = null) {
@@ -1693,6 +1711,11 @@
         : "";
 
     els.sidebarTariffPill.classList.toggle("is-plus", isPlus);
+    const avatarEl = els.sidebarTariffPill.querySelector(".sidebar-account-avatar");
+    if (avatarEl) {
+      const ch = (syncedNick.replace(/^@/, "") || "A").charAt(0).toUpperCase();
+      avatarEl.textContent = ch || "A";
+    }
     if (syncedNick) {
       els.sidebarTariffLabel.textContent = syncedNick;
       els.sidebarTariffQuota.textContent = isPlus
@@ -1730,6 +1753,9 @@
     }
 
     els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
+    if (els.searchStatusChip) {
+      els.searchStatusChip.hidden = !webSearchActive;
+    }
   }
 
   function updateComposerState() {
@@ -2576,7 +2602,31 @@
     }
   }
 
-  function renderSourcesStrip(sources) {
+  function formatMsgTime(ts) {
+    if (!ts || !Number.isFinite(ts)) return "";
+    const diff = Date.now() - ts;
+    if (diff < 60_000) return "только что";
+    const d = new Date(ts);
+    const now = new Date();
+    const sameDay =
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate();
+    if (sameDay) {
+      return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+    return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  }
+
+  function formatSourcesCountLabel(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} источник`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} источника`;
+    return `${n} источников`;
+  }
+
+  function renderSourcesStrip(sources, searchQueryText = "") {
     if (!Array.isArray(sources) || sources.length === 0) return null;
     const valid = sources
       .filter((s) => s?.url && /^https?:\/\//i.test(s.url))
@@ -2621,16 +2671,25 @@
 
     const label = document.createElement("span");
     label.className = "sources-capsule-label";
-    label.textContent = "Источники";
+    label.textContent = `Поиск в сети · ${formatSourcesCountLabel(valid.length)}`;
 
-    const count = document.createElement("span");
-    count.className = "sources-capsule-count";
-    count.textContent = String(valid.length);
+    const chevron = document.createElement("span");
+    chevron.className = "sources-capsule-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.innerHTML =
+      `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
 
-    summary.append(stack, label, count);
+    summary.append(stack, label, chevron);
 
     const list = document.createElement("div");
     list.className = "sources-drawer";
+
+    if (searchQueryText) {
+      const qMeta = document.createElement("div");
+      qMeta.className = "sources-query-meta";
+      qMeta.textContent = `Запрос: ${searchQueryText}`;
+      list.appendChild(qMeta);
+    }
 
     for (const item of valid) {
       const a = document.createElement("a");
@@ -2676,20 +2735,14 @@
     wrap.dataset.msgId = msg.id;
 
     if (!isUser) {
-      const head = document.createElement("div");
-      head.className = "msg-head";
-      head.innerHTML =
-        `<span class="msg-avatar" aria-hidden="true">` +
-        `<svg class="icon-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2L12 2.5Z"/></svg>` +
-        `</span>` +
-        `<span class="msg-role">${escapeHtml(msg.model ? formatModelName(msg.model) : "AezakamiAI")}</span>`;
-      wrap.appendChild(head);
-
       if (searching) {
         const pill = document.createElement("div");
         pill.className = "msg-searching";
         pill.textContent = "Ищу в интернете…";
         wrap.appendChild(pill);
+      } else {
+        const topSources = renderSourcesStrip(msg.sources, msg.searchQuery);
+        if (topSources) wrap.appendChild(topSources);
       }
     }
 
@@ -2871,10 +2924,15 @@
         actions.appendChild(regenBtn);
       }
 
-      const sourcesCapsule = !isUser ? renderSourcesStrip(msg.sources) : null;
-      if (actions.children.length > 0 || sourcesCapsule) {
+      const timeText = isUser ? formatMsgTime(msg.createdAt) : "";
+      if (actions.children.length > 0 || timeText) {
+        if (timeText) {
+          const timeEl = document.createElement("span");
+          timeEl.className = "msg-time";
+          timeEl.textContent = timeText;
+          footer.appendChild(timeEl);
+        }
         if (actions.children.length > 0) footer.appendChild(actions);
-        if (sourcesCapsule) footer.appendChild(sourcesCapsule);
         wrap.appendChild(footer);
       }
     }
@@ -3053,7 +3111,7 @@
     const willRunSearch =
       useSearch &&
       Boolean(runtime.tavilyKey || runtime.tavilySynced) &&
-      shouldRunWebSearch(lastUserForSearch?.content);
+      shouldRunWebSearch(lastUserForSearch?.content, historyForApi);
     const streamEl = createMessageElement(assistantMsg, lastIdx, chat.messages.length, {
       streaming: true,
       searching: willRunSearch,
@@ -3099,6 +3157,7 @@
       });
       assistantMsg.content = closeUnclosedThink(result?.text || assistantMsg.content);
       assistantMsg.sources = Array.isArray(result?.sources) ? result.sources : [];
+      assistantMsg.searchQuery = result?.searchQuery || "";
       if (result?.quotaUpdate) {
         applyQuotaUpdate(result.quotaUpdate);
       }
@@ -3495,7 +3554,24 @@
       createNewChat({ activate: true });
     };
     els.newChatBtn.addEventListener("click", onNewChat);
+    if (els.newChatSectionBtn) els.newChatSectionBtn.addEventListener("click", onNewChat);
     els.newChatHeaderBtn.addEventListener("click", onNewChat);
+
+    if (els.sidebarSearchToggleBtn && els.sidebarSearchWrap) {
+      els.sidebarSearchToggleBtn.addEventListener("click", () => {
+        const willOpen = els.sidebarSearchWrap.hidden;
+        els.sidebarSearchWrap.hidden = !willOpen;
+        els.sidebarSearchToggleBtn.setAttribute("aria-expanded", String(willOpen));
+        els.sidebarSearchToggleBtn.classList.toggle("is-active", willOpen);
+        if (willOpen) {
+          els.chatSearchInput.focus();
+        } else {
+          els.chatSearchInput.value = "";
+          searchQuery = "";
+          renderChatList();
+        }
+      });
+    }
 
     els.chatSearchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value;
@@ -3652,6 +3728,34 @@
       if (willOpen) renderReasoningPopover();
     });
 
+    if (els.reasoningMetaBtn) {
+      els.reasoningMetaBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeModelPopover();
+        closeMobileToolsDrawer();
+        els.personaPopover.hidden = true;
+        els.personaBtn.setAttribute("aria-expanded", "false");
+        const willOpen = els.reasoningPopover.hidden;
+        els.reasoningPopover.hidden = !willOpen;
+        els.reasoningBtn.setAttribute("aria-expanded", String(willOpen));
+        if (willOpen) renderReasoningPopover();
+      });
+    }
+
+    if (els.personaStatusChip) {
+      els.personaStatusChip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeModelPopover();
+        closeMobileToolsDrawer();
+        els.reasoningPopover.hidden = true;
+        els.reasoningBtn.setAttribute("aria-expanded", "false");
+        const willOpen = els.personaPopover.hidden;
+        els.personaPopover.hidden = !willOpen;
+        els.personaBtn.setAttribute("aria-expanded", String(willOpen));
+        if (willOpen) renderPersonaPopover();
+      });
+    }
+
     els.closeArtifactBtn.addEventListener("click", closeArtifactPreview);
     els.artifactCopyBtn.addEventListener("click", () => copyText(activeArtifactCode, "Код скопирован"));
     els.artifactModal.addEventListener("click", (e) => {
@@ -3745,7 +3849,10 @@
     });
 
     // Вложения: кнопка, drag-and-drop, Ctrl+V картинки
-    els.attachBtn.addEventListener("click", () => els.fileInput.click());
+    els.attachBtn.addEventListener("click", () => {
+      closeMobileToolsDrawer();
+      els.fileInput.click();
+    });
     els.fileInput.addEventListener("change", () => {
       addFiles(els.fileInput.files);
       els.fileInput.value = "";
@@ -3788,9 +3895,13 @@
 
     const hasLocalTavily = Boolean(settings.tavilyKey);
     const hasSyncedTavily = Boolean(webStatus?.tavilyConfigured && settings.webAccessToken);
+    const syncSearchToggleUI = () => {
+      els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
+      if (els.searchStatusChip) els.searchStatusChip.hidden = !webSearchActive;
+    };
     els.webSearchToggleBtn.addEventListener("click", () => {
       webSearchActive = !webSearchActive;
-      els.webSearchToggleBtn.setAttribute("aria-pressed", String(webSearchActive));
+      syncSearchToggleUI();
       closeMobileToolsDrawer();
       const nowLocal = Boolean(settings.tavilyKey);
       const nowSynced = Boolean(webStatus?.tavilyConfigured && (settings.webAccessToken || isTelegramMiniApp()));
@@ -3799,6 +3910,13 @@
         openSettingsModal("search");
       }
     });
+    if (els.searchStatusChip) {
+      els.searchStatusChip.addEventListener("click", () => {
+        webSearchActive = false;
+        syncSearchToggleUI();
+        showToast("Поиск в сети выключен");
+      });
+    }
     void hasLocalTavily;
     void hasSyncedTavily;
 
@@ -4185,6 +4303,13 @@
           toggleSidebar();
         } else if (isMobile() && !els.appShell.classList.contains("sidebar-open")) {
           toggleSidebar();
+        }
+        if (els.sidebarSearchWrap) {
+          els.sidebarSearchWrap.hidden = false;
+          if (els.sidebarSearchToggleBtn) {
+            els.sidebarSearchToggleBtn.setAttribute("aria-expanded", "true");
+            els.sidebarSearchToggleBtn.classList.add("is-active");
+          }
         }
         els.chatSearchInput.focus();
       } else if (mod && e.shiftKey && e.key.toLowerCase() === "o") {

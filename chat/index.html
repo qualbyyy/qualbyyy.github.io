@@ -14,14 +14,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 
   <div class="app-shell" id="appShell">
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-    <!-- M3 Navigation Drawer -->
+    <!-- M3 Expressive Navigation Drawer (Reddit/Claude layout) -->
     <aside class="sidebar" id="sidebar" aria-label="История чатов">
       <div class="sidebar-brand-row">
         <div class="brand-lockup">
@@ -40,22 +40,47 @@
         </button>
       </div>
 
-      <div class="sidebar-cta-wrap">
-        <button class="m3-fab-extended new-chat-btn" id="newChatBtn" type="button">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <nav class="sidebar-nav" aria-label="Навигация">
+        <button class="sidebar-nav-item is-primary" id="newChatBtn" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
             <path d="M12 5v14"/>
             <path d="M5 12h14"/>
           </svg>
           <span>Новый чат</span>
         </button>
-      </div>
 
-      <div class="sidebar-search-wrap">
+        <button class="sidebar-nav-item" id="sidebarSearchToggleBtn" type="button" aria-expanded="false" aria-controls="sidebarSearchWrap">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Поиск</span>
+        </button>
+
+        <button class="sidebar-nav-item" id="exportBtn" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Экспорт чата</span>
+        </button>
+
+        <button class="sidebar-nav-item" id="settingsBtn" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>Настройки</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-search-wrap" id="sidebarSearchWrap" hidden>
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/>
           <path d="m21 21-4.3-4.3"/>
         </svg>
-        <input type="search" id="chatSearchInput" class="sidebar-search" placeholder="Поиск по чатам" autocomplete="off" aria-label="Поиск по чатам">
+        <input type="search" id="chatSearchInput" class="sidebar-search" placeholder="Поиск по чатам…" autocomplete="off" aria-label="Поиск по чатам">
       </div>
 
       <div class="sidebar-projects" id="sidebarProjects" hidden>
@@ -74,17 +99,43 @@
         <div class="sidebar-projects-list" id="sidebarProjectsList"></div>
       </div>
 
+      <div class="sidebar-section-head">
+        <span class="sidebar-section-title">Чаты</span>
+        <div class="sidebar-section-actions">
+          <button class="sidebar-section-icon-btn" id="clearAllChatsBtn" type="button" title="Очистить историю" aria-label="Очистить историю">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+          </button>
+          <button class="sidebar-section-icon-btn" id="newChatSectionBtn" type="button" title="Новый чат" aria-label="Новый чат">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <ul class="chat-list" id="chatList"></ul>
 
       <div class="sidebar-footer">
-        <button type="button" class="sidebar-tariff-pill" id="sidebarTariffPill" title="Тариф и лимиты">
+        <button type="button" class="sidebar-account-btn" id="sidebarTariffPill" title="Тариф и лимиты">
+          <span class="sidebar-account-avatar" aria-hidden="true">A</span>
+          <span class="sidebar-account-text">
+            <span class="sidebar-tariff-label" id="sidebarTariffLabel">Стандарт</span>
+            <span class="sidebar-tariff-quota" id="sidebarTariffQuota"></span>
+          </span>
           <span class="sidebar-tariff-dot" aria-hidden="true"></span>
-          <span class="sidebar-tariff-label" id="sidebarTariffLabel">Стандарт</span>
-          <span class="sidebar-tariff-quota" id="sidebarTariffQuota"></span>
         </button>
-        <div class="sidebar-footer-meta">
-          <button class="clear-btn" id="clearAllChatsBtn" type="button">Очистить историю</button>
-        </div>
+        <button class="icon-btn m3-icon-circle sidebar-theme-btn" id="themeToggleBtn" type="button" title="Тема: авто" aria-label="Переключить тему">
+          <svg class="icon-sm" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
       </div>
     </aside>
 
@@ -107,31 +158,11 @@
           </button>
         </div>
 
-        <div class="header-actions m3-connected-group" role="group" aria-label="Действия">
-          <button class="icon-btn m3-group-btn" id="themeToggleBtn" type="button" title="Тема: авто" aria-label="Переключить тему">
-            <svg class="icon" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
-              <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-            </svg>
-          </button>
-          <button class="icon-btn m3-group-btn" id="newChatHeaderBtn" type="button" title="Новый чат" aria-label="Новый чат">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <div class="header-actions">
+          <button class="icon-btn m3-icon-circle top-new-chat-btn" id="newChatHeaderBtn" type="button" title="Новый чат" aria-label="Новый чат">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round">
               <path d="M12 5v14"/>
               <path d="M5 12h14"/>
-            </svg>
-          </button>
-          <button class="icon-btn m3-group-btn" id="exportBtn" type="button" title="Экспорт чата" aria-label="Экспорт чата">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-          </button>
-          <button class="icon-btn m3-group-btn" id="settingsBtn" type="button" title="Настройки" aria-label="Настройки">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-              <circle cx="12" cy="12" r="3"/>
             </svg>
           </button>
         </div>
@@ -204,42 +235,34 @@
           <div class="composer-card" id="composerBox">
             <input type="file" id="fileInput" multiple hidden accept="image/*,.txt,.md,.markdown,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.json,.csv,.html,.htm,.css,.xml,.yaml,.yml,.toml,.ini,.env,.sh,.zsh,.sql,.log,.rs,.go,.java,.kt,.c,.cpp,.h,.php,.rb,.swift">
             <div class="attachment-tray" id="attachmentTray" hidden></div>
-            <textarea id="promptInput" class="prompt-input" rows="2" placeholder="Спроси что угодно…" aria-label="Сообщение"></textarea>
 
-            <div class="composer-bar">
-              <div class="voice-wave-bar" id="voiceWaveBar" hidden aria-live="polite">
-                <span class="voice-wave-dot" aria-hidden="true"></span>
-                <div class="voice-wave-bars" id="voiceWaveBars" aria-hidden="true"></div>
-                <span class="voice-wave-timer" id="voiceWaveTimer">0:00</span>
-              </div>
-
+            <div class="composer-pill-row">
               <div class="composer-tools" id="composerTools">
-                <button class="tool-chip tool-chip-icon" id="attachBtn" type="button" title="Прикрепить файл или картинку" aria-label="Прикрепить файл или картинку">
-                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                <button class="tool-chip tool-chip-icon composer-plus-btn" id="mobileToolsBtn" type="button" title="Прикрепить, поиск, персона, размышления" aria-label="Добавить или настроить" aria-expanded="false" aria-controls="composerSecondaryTools">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                    <path d="M12 5v14"/>
+                    <path d="M5 12h14"/>
                   </svg>
                 </button>
 
-                <button class="tool-chip tool-chip-icon mobile-tools-toggle" id="mobileToolsBtn" type="button" title="Поиск, персона, размышления" aria-label="Инструменты" aria-expanded="false">
-                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-                    <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-                    <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-                    <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
-                  </svg>
-                </button>
+                <div class="composer-secondary-tools" id="composerSecondaryTools" role="menu" aria-label="Инструменты сообщения">
+                  <button class="tool-chip composer-menu-item" id="attachBtn" type="button" title="Прикрепить файл или картинку" aria-label="Прикрепить файл или картинку">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                    </svg>
+                    <span class="tool-chip-label">Файл или фото</span>
+                  </button>
 
-                <div class="composer-secondary-tools" id="composerSecondaryTools">
-                  <button class="tool-chip" id="webSearchToggleBtn" type="button" aria-pressed="false" title="Поиск в интернете">
+                  <button class="tool-chip composer-menu-item" id="webSearchToggleBtn" type="button" aria-pressed="false" title="Поиск в интернете">
                     <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"/>
                       <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
                       <path d="M2 12h20"/>
                     </svg>
-                    <span class="tool-chip-label">Поиск</span>
+                    <span class="tool-chip-label">Поиск в сети</span>
                   </button>
 
-                  <button class="tool-chip" id="personaBtn" type="button" title="Персона ассистента" aria-haspopup="menu" aria-expanded="false">
+                  <button class="tool-chip composer-menu-item" id="personaBtn" type="button" title="Персона ассистента" aria-haspopup="menu" aria-expanded="false">
                     <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="8" r="4"/>
                       <path d="M5 20a7 7 0 0 1 14 0"/>
@@ -247,7 +270,7 @@
                     <span class="tool-chip-label" id="personaBtnLabel">Ассистент</span>
                   </button>
 
-                  <button class="tool-chip" id="reasoningBtn" type="button" title="Уровень размышлений" aria-haspopup="menu" aria-expanded="false">
+                  <button class="tool-chip composer-menu-item" id="reasoningBtn" type="button" title="Уровень размышлений" aria-haspopup="menu" aria-expanded="false">
                     <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
                       <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
@@ -255,14 +278,14 @@
                     <span class="tool-chip-label" id="reasoningBtnLabel">Авто</span>
                   </button>
                 </div>
+              </div>
 
-                <button class="model-chip" id="modelPillBtn" type="button" title="Выбрать модель">
-                  <span class="model-chip-dot" id="modelDot"></span>
-                  <span class="model-chip-text" id="modelPillText">Не настроено</span>
-                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m6 9 6 6 6-6"/>
-                  </svg>
-                </button>
+              <textarea id="promptInput" class="prompt-input" rows="1" placeholder="Спроси что угодно…" aria-label="Сообщение"></textarea>
+
+              <div class="voice-wave-bar" id="voiceWaveBar" hidden aria-live="polite">
+                <span class="voice-wave-dot" aria-hidden="true"></span>
+                <div class="voice-wave-bars" id="voiceWaveBars" aria-hidden="true"></div>
+                <span class="voice-wave-timer" id="voiceWaveTimer">0:00</span>
               </div>
 
               <div class="composer-actions">
@@ -293,6 +316,35 @@
                   </svg>
                 </button>
               </div>
+            </div>
+          </div>
+
+          <div class="composer-meta-row" id="composerMetaRow">
+            <div class="composer-active-chips" id="composerActiveChips">
+              <button type="button" class="composer-meta-chip" id="searchStatusChip" hidden title="Отключить поиск в интернете">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                  <path d="M2 12h20"/>
+                </svg>
+                <span>Поиск</span>
+              </button>
+              <button type="button" class="composer-meta-chip" id="personaStatusChip" hidden title="Сменить персону">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4"/>
+                  <path d="M5 20a7 7 0 0 1 14 0"/>
+                </svg>
+                <span id="personaStatusChipText"></span>
+              </button>
+            </div>
+            <div class="composer-meta-right">
+              <button class="model-chip composer-meta-model" id="modelPillBtn" type="button" title="Выбрать модель">
+                <span class="model-chip-dot" id="modelDot"></span>
+                <span class="model-chip-text" id="modelPillText">Не настроено</span>
+              </button>
+              <button class="composer-meta-mode" id="reasoningMetaBtn" type="button" title="Уровень размышлений">
+                <span id="reasoningMetaLabel">Авто</span>
+              </button>
             </div>
           </div>
         </div>
@@ -755,7 +807,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="config.js"></script>
   <script src="markdown.js"></script>
-  <script src="providers.js?v=27"></script>
-  <script src="app.js?v=27"></script>
+  <script src="providers.js?v=28"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>

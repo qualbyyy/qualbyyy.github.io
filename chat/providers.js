@@ -324,14 +324,15 @@
       }));
   }
 
-  function formatSearchContext(sources) {
+  function formatSearchContext(sources, searchQuery = "") {
     if (!sources?.length) return "";
     const today = new Date().toISOString().slice(0, 10);
     const lines = sources.map(
       (s, idx) => `[${idx + 1}] ${s.title}\nURL: ${s.url}\n${s.snippet}`
     );
+    const queryNote = searchQuery ? ` Запрос: «${searchQuery}».` : "";
     return (
-      `Результаты поиска в интернете (дата: ${today}). ` +
+      `Результаты поиска в интернете (дата: ${today}).${queryNote} ` +
       `Опирайся на них для актуальных фактов. НЕ вставляй в текст ответа номера в квадратных скобках вроде [1], [2], [4] и не пиши голые ссылки — источники показываются пользователю отдельной капсулой под сообщением:\n\n` +
       lines.join("\n\n")
     );
@@ -584,13 +585,127 @@
     return res.json();
   }
 
-  const WEB_SEARCH_INTENT_RE =
-    /(?:https?:\/\/|погугл|поищи|найди\s+(?:в\s+(?:интернете|сети|гугле)|информац|новост|курс|цен|отзыв|когда|где|кто|что)|в\s+интернете|в\s+сети|свежие\s+новост|последние\s+новост|новости\s+за|актуальн(?:ый|ая|ое|ые|ую)|сегодня|вчера|сейчас|прямо\s+сейчас|на\s+данный\s+момент|курс\s+(?:доллара|евро|рубля|биткоин|btc|eth|usdt|валют)|погода\s+(?:в|на|сегодня|завтра)|сколько\s+стоит|цена\s+на|дата\s+выхода|вышел\s+ли|когда\s+выйдет|кто\s+выиграл|результат(?:ы)?\s+(?:матч|игр|выбор)|релиз\s+|версия\s+.*сейчас|\b(?:search\s+(?:the\s+)?web|google\s+it|latest\s+news|current\s+price|weather\s+in|exchange\s+rate|released\s+yet|release\s+date|who\s+won|today'?s\s+news|up[- ]to[- ]date)\b|\b202[5-9]\b)/i;
+  const EXPLICIT_SEARCH_CMD_RE =
+    /(?:погугл|гугл(?:и|ни)|поищи|ищи\s+в|найди\s+(?:в\s+(?:интернете|сети|гугле)|информац|инфу|новост|курс|цен|отзыв|когда|где|кто|что|про\b|о\b|об\b)|посмотр(?:и|еть)\s+в\s+(?:интернете|сети|гугле)|проверь\s+(?:в\s+(?:интернете|сети|гугле)|инфу|информац)|в\s+интернете|в\s+сети|в\s+гугле|\b(?:search\s+(?:the\s+)?(?:web|online|net)|google\s+(?:it|that|this)|look\s+(?:it\s+)?up|find\s+(?:out|info))\b)/i;
 
-  function shouldRunWebSearch(text) {
+  const NON_SEARCH_CHITCHAT_RE =
+    /^(?:привет|здравствуй(?:те)?|хай|ку|даров|добрый\s+(?:день|вечер)|доброе\s+утро|как\s+дела|что\s+делаешь|спасибо|благодарю|пока|до\s+свидания|ок(?:ей)?|хорошо|ладно|понял(?:а)?|ясно|ага|угу|да|нет|класс|супер|отлично|круто|молодец|hi|hello|hey|how\s+are\s+you|thanks|thank\s+you|bye|ok(?:ay)?|got\s+it|nice|cool|great|yes|no)(?:[,\s]+(?:как\s+дела|как\s+ты|как\s+жизнь|how\s+are\s+you))?[!.?,\s]*$/i;
+
+  const NON_SEARCH_TRANSFORM_RE =
+    /^(?:переведи|translate|перепиши|rewrite|исправь\s+(?:ошибки|грамматику|текст|орфографию|пунктуацию)|сократи|сделай\s+короче|короче|подробнее|продолж(?:и|ай)|объясни\s+проще|ещё\s+раз|повтори|оформи\s+текст|напиши\s+(?:код|функцию|скрипт|класс|тест|сочинение|письмо|пост|реферат|стих|рассказ)|сгенерируй\s+(?:код|функцию|скрипт|текст|письмо|пост)|рефактор)/i;
+
+  const SEARCH_STOP_WORDS = new Set([
+    "в", "во", "на", "о", "об", "обо", "про", "от", "до", "из", "за", "к", "ко",
+    "по", "с", "со", "у", "для", "при", "над", "под", "без", "и", "а", "но", "или",
+    "да", "ли", "же", "бы", "то", "не", "ни", "ну", "вот", "это", "то", "та", "те",
+    "этот", "эту", "этого", "этой", "этих", "он", "она", "они", "оно", "его", "её",
+    "ее", "их", "него", "неё", "нее", "них", "нём", "нем", "ней", "мне", "меня",
+    "нам", "тебе", "тебя", "сам", "сама", "сами", "себя", "уже", "ещё", "еще",
+    "просто", "пожалуйста", "плз", "pls", "please", "сейчас", "теперь", "тогда",
+    "тут", "там", "здесь", "опять", "снова", "заново", "поищи", "ищи", "найди",
+    "погугли", "гугли", "погуглить", "найти", "поискать", "проверь", "проверить",
+    "посмотри", "посмотреть", "можешь", "можно", "сможешь", "нужно", "надо",
+    "давай", "попробуй", "сделай", "интернет", "интернете", "интернета", "сеть",
+    "сети", "гугл", "гугле", "онлайн", "информация", "информацию", "информации",
+    "инфу", "инфа", "инфы", "данные", "данных", "ответ", "ответы", "результат",
+    "результаты", "search", "web", "online", "google", "it", "this", "that", "him",
+    "her", "them", "info", "information", "find", "look", "up", "for", "about", "the",
+    "a", "an", "in", "on", "of", "me", "can", "you", "again",
+    "кто", "что", "как", "где", "когда", "почему", "зачем", "какой", "какая", "какое",
+    "какие", "такой", "такая", "такое", "такие", "этом", "этим", "расскажи", "подробнее",
+    "who", "what", "where", "when", "why", "how",
+  ]);
+
+  const FOLLOWUP_PRONOUN_RE =
+    /^(?:а\s+)?(?:его|её|ее|их|про\s+него|про\s+неё|про\s+нее|про\s+них|про\s+это|о\s+нём|о\s+нем|о\s+ней|о\s+них|об\s+этом|сколько\s+он|сколько\s+она|сколько\s+они|когда\s+он|когда\s+она|где\s+он|где\s+она)/i;
+
+  function normalizeSearchText(text) {
+    return String(text || "")
+      .replace(/https?:\/\/\S+/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function stripSearchWrappers(text) {
+    let q = normalizeSearchText(text);
+    if (!q) return "";
+    // Убираем вводные просьбы поискать/погуглить (могут идти цепочкой: "ну можешь пожалуйста поищи в интернете про ...")
+    let prev = "";
+    while (q !== prev) {
+      prev = q;
+      q = q
+        .replace(/^(?:ну|эй|слушай|а|и|но|тогда|теперь|ладно|хорошо|ок|окей|давай|можешь|сможешь|пожалуйста|плз|please)[,\s]+/i, "")
+        .replace(/^(?:погугл(?:и|ить)?|гугли|поищ(?:и|ать)|ищи|найди|найти|поискать|проверь|проверить|посмотр(?:и|еть)|search(?:\s+the\s+web|\s+online)?|google|look\s+up|find(?:\s+out)?)[,\s]+/i, "")
+        .replace(/^(?:мне|нам|сам|сама|плиз|пожалуйста)[,\s]+/i, "")
+        .replace(/^(?:в\s+(?:интернете|сети|гугле|вебе)|онлайн|on\s+the\s+web|online|on\s+google)[,\s]+/i, "")
+        .replace(/^(?:информацию|информации|информация|инфу|инфы|данные|подробности|ответ|сведения|info(?:rmation)?)[,\s]+/i, "")
+        .replace(/^(?:про|об|обо|о|насчёт|насчет|на\s+тему|for|about)[,\s]+/i, "");
+    }
+    q = q
+      .replace(/\s+(?:в\s+(?:интернете|сети|гугле|вебе)|онлайн|пожалуйста|плз|please|on\s+the\s+web|online|in\s+google)[.!?,\s]*$/i, "")
+      .replace(/^[\s,.:;!?–—-]+|[\s,.:;!?–—-]+$/g, "")
+      .trim();
+    return q;
+  }
+
+  function hasMeaningfulSearchTokens(text) {
+    const words = String(text || "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]+/gu, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 2 && !SEARCH_STOP_WORDS.has(w));
+    return words.length > 0;
+  }
+
+  function buildWebSearchQuery(messagesOrText) {
+    const userTexts = Array.isArray(messagesOrText)
+      ? messagesOrText
+          .filter((m) => m?.role === "user" && typeof m.content === "string" && m.content.trim())
+          .map((m) => m.content.trim())
+      : [String(messagesOrText || "").trim()].filter(Boolean);
+
+    if (userTexts.length === 0) return "";
+
+    const lastRaw = userTexts[userTexts.length - 1];
+    const lastClean = stripSearchWrappers(lastRaw);
+    const hasTopicInLast = hasMeaningfulSearchTokens(lastClean);
+
+    // Если последнее сообщение — команда вроде "поищи в интернете" / "найди инфу про него" — берём тему из предыдущих сообщений пользователя
+    if (!hasTopicInLast) {
+      for (let i = userTexts.length - 2; i >= 0; i--) {
+        const prevClean = stripSearchWrappers(userTexts[i]);
+        if (hasMeaningfulSearchTokens(prevClean)) {
+          return prevClean.slice(0, 260);
+        }
+      }
+      return lastClean.slice(0, 260);
+    }
+
+    // Если уточнение с местоимением ("сколько он стоит", "его рост") — подмешиваем предыдущую тему
+    if (FOLLOWUP_PRONOUN_RE.test(lastClean) && userTexts.length >= 2) {
+      for (let i = userTexts.length - 2; i >= 0; i--) {
+        const prevClean = stripSearchWrappers(userTexts[i]);
+        if (hasMeaningfulSearchTokens(prevClean)) {
+          return `${prevClean.slice(0, 120)} ${lastClean}`.slice(0, 260);
+        }
+      }
+    }
+
+    return lastClean.slice(0, 260);
+  }
+
+  function shouldRunWebSearch(text, messages) {
     const clean = String(text || "").trim();
     if (!clean) return false;
-    return WEB_SEARCH_INTENT_RE.test(clean);
+    // Явная просьба поискать — всегда ищем
+    if (EXPLICIT_SEARCH_CMD_RE.test(clean)) {
+      return Boolean(buildWebSearchQuery(messages || clean));
+    }
+    // Короткие приветствия/подтверждения и чистые трансформации текста/кода пропускаем
+    if (clean.length <= 40 && NON_SEARCH_CHITCHAT_RE.test(clean)) return false;
+    if (NON_SEARCH_TRANSFORM_RE.test(clean) && !/https?:\/\//i.test(clean)) return false;
+    // Во всём остальном при включённом тумблере «Поиск» — ищем!
+    return hasMeaningfulSearchTokens(stripSearchWrappers(clean));
   }
 
   async function sendChat({ settings, messages, signal, onDelta, webSearch = false }) {
@@ -603,38 +718,42 @@
     const maxTokens = Number(settings.maxTokens) > 0 ? Math.floor(Number(settings.maxTokens)) : undefined;
 
     let sources = [];
+    let searchQueryUsed = "";
     let systemPrompt = baseSystemPrompt;
     let useOpenRouterWebTool = false;
 
     if (webSearch) {
       const tavilyKey = String(settings.tavilyKey || "").trim();
       const lastUser = [...messages].reverse().find((m) => m.role === "user");
-      const needsSearch = shouldRunWebSearch(lastUser?.content);
+      const needsSearch = shouldRunWebSearch(lastUser?.content, messages);
       if (needsSearch) {
-        if (tavilyKey && lastUser?.content) {
-          sources = await searchTavily({
-            query: lastUser.content,
-            apiKey: tavilyKey,
-            maxResults: settings.searchMaxResults || 5,
-            signal,
-          });
-          const ctx = formatSearchContext(sources);
-          systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
-        } else if (settings.tavilySynced && (settings.webAccessToken || isTelegramMiniApp()) && lastUser?.content) {
-          sources = await searchWebTavily({
-            settings,
-            query: lastUser.content,
-            maxResults: settings.searchMaxResults || 5,
-            signal,
-          });
-          const ctx = formatSearchContext(sources);
-          systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
-        } else if (settings.providerId === "openrouter") {
-          useOpenRouterWebTool = true;
-        } else {
-          throw new Error(
-            "Для поиска в интернете добавь ключ Tavily в «Настройки → Поиск» (либо используй OpenRouter)."
-          );
+        searchQueryUsed = buildWebSearchQuery(messages);
+        if (searchQueryUsed) {
+          if (tavilyKey) {
+            sources = await searchTavily({
+              query: searchQueryUsed,
+              apiKey: tavilyKey,
+              maxResults: settings.searchMaxResults || 5,
+              signal,
+            });
+            const ctx = formatSearchContext(sources, searchQueryUsed);
+            systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
+          } else if (settings.tavilySynced && (settings.webAccessToken || isTelegramMiniApp())) {
+            sources = await searchWebTavily({
+              settings,
+              query: searchQueryUsed,
+              maxResults: settings.searchMaxResults || 5,
+              signal,
+            });
+            const ctx = formatSearchContext(sources, searchQueryUsed);
+            systemPrompt = [baseSystemPrompt, ctx].filter(Boolean).join("\n\n");
+          } else if (settings.providerId === "openrouter") {
+            useOpenRouterWebTool = true;
+          } else {
+            throw new Error(
+              "Для поиска в интернете добавь ключ Tavily в «Настройки → Поиск» (либо используй OpenRouter)."
+            );
+          }
         }
       }
     }
@@ -653,7 +772,7 @@
         syncedProviderId: isSyncedTgProvider ? String(settings.providerId).slice(3) : undefined,
         syncedModel: isSyncedTgProvider ? String(settings.model || "").trim() : undefined,
       });
-      return { text: result.text, sources, quotaUpdate: result.quotaUpdate };
+      return { text: result.text, sources, searchQuery: searchQueryUsed, quotaUpdate: result.quotaUpdate };
     }
 
     const baseUrl = normalizeBaseUrl(settings.baseUrl);
@@ -678,7 +797,7 @@
         signal,
         onDelta,
       });
-      return { text, sources };
+      return { text, sources, searchQuery: searchQueryUsed };
     }
 
     const text = await sendOpenAI({
@@ -694,7 +813,7 @@
       onDelta,
       useOpenRouterWebTool,
     });
-    return { text, sources };
+    return { text, sources, searchQuery: searchQueryUsed };
   }
 
   function buildOpenAIMessageContent(m) {
@@ -1069,6 +1188,7 @@
     deleteWebProjectSource,
     searchTavily,
     shouldRunWebSearch,
+    buildWebSearchQuery,
     sendChat,
   };
 })();
