@@ -3822,3 +3822,62 @@ button.badge {
   gap: 8px;
   margin-left: auto;
 }
+
+/* Мобильное сворачивание вторичных кнопок композера */
+.composer-secondary-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-tools-toggle {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mobile-tools-toggle {
+    display: inline-flex;
+  }
+
+  .composer-secondary-tools {
+    display: none;
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: calc(100% + 6px);
+    padding: 8px;
+    border-radius: var(--shape-lg);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elev-3);
+    z-index: 25;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .composer-secondary-tools.is-open {
+    display: flex;
+    animation: popoverIn 180ms var(--spring-spatial);
+  }
+
+  .composer-secondary-tools .tool-chip {
+    flex: 1;
+    width: auto;
+    height: 36px;
+    padding: 0 10px;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .composer-secondary-tools .tool-chip-label {
+    display: inline;
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .model-chip {
+    max-width: 195px;
+    flex: 0 1 auto;
+  }
+}

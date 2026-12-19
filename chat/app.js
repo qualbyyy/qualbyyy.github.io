@@ -205,6 +205,8 @@
     fileInput: $("fileInput"),
     attachmentTray: $("attachmentTray"),
     attachBtn: $("attachBtn"),
+    mobileToolsBtn: $("mobileToolsBtn"),
+    composerSecondaryTools: $("composerSecondaryTools"),
     promptInput: $("promptInput"),
     webSearchToggleBtn: $("webSearchToggleBtn"),
     personaBtn: $("personaBtn"),
@@ -1394,128 +1396,183 @@
     }
   }
 
+  function getUnifiedModelEntries() {
+    const entries = [];
+    const seen = new Set();
+    const pushEntry = (modelId, providerId, isBuiltin = false, customLabel = "") => {
+      const cleanId = String(modelId || "").trim();
+      if (!cleanId) return;
+      const key = `${providerId}::${cleanId}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      entries.push({
+        id: cleanId,
+        providerId,
+        isBuiltin,
+        label: customLabel || formatModelName(cleanId) || cleanId,
+      });
+    };
+
+    const builtinId = webStatus?.model?.id || String(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free");
+    const builtinLabel = webStatus?.model?.name || formatModelName(builtinId);
+    pushEntry(builtinId, "qualby_builtin", true, builtinLabel);
+
+    const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
+    for (const p of syncedProviders) {
+      const provKey = `tg:${p.id}`;
+      const cached = Array.isArray(modelsCache[provKey]) ? modelsCache[provKey] : [];
+      if (p.defaultModel) pushEntry(p.defaultModel, provKey, false);
+      for (const mId of cached) pushEntry(mId, provKey, false);
+    }
+
+    const localProv = isBuiltinMode() || isSyncedProviderMode() ? null : settings.providerId;
+    if (localProv) {
+      const localList = modelsCache[localProv] || getPreset(localProv).suggestedModels || [];
+      if (settings.model) pushEntry(settings.model, localProv, false);
+      for (const mId of localList) pushEntry(mId, localProv, false);
+    } else {
+      // Показываем также кэшированные модели локально настроенных провайдеров (у которых есть ключ)
+      for (const [pid, keyVal] of Object.entries(settings.keysByProvider || {})) {
+        if (!String(keyVal || "").trim()) continue;
+        const list = modelsCache[pid] || getPreset(pid).suggestedModels || [];
+        for (const mId of list) pushEntry(mId, pid, false);
+      }
+    }
+
+    return entries;
+  }
+
+  function applyModelSelection(entry) {
+    settings.providerId = entry.providerId;
+    settings.model = entry.id;
+    if (!entry.isBuiltin && !String(entry.providerId).startsWith("tg:") && !settings.baseUrl) {
+      settings.baseUrl = getPreset(entry.providerId).baseUrl;
+    }
+    saveSettingsToStorage();
+    updateHeaderStatus();
+    updateComposerState();
+    closeModelPopover();
+    showToast(`Модель: ${entry.label}`);
+  }
+
+  function applyTypedModel(rawModel) {
+    const clean = String(rawModel || "").trim();
+    if (!clean) return;
+    const all = getUnifiedModelEntries();
+    const exact = all.find(
+      (e) => e.id.toLowerCase() === clean.toLowerCase() || e.label.toLowerCase() === clean.toLowerCase()
+    );
+    if (exact) {
+      applyModelSelection(exact);
+      return;
+    }
+    // Если сейчас встроенная модель, а у пользователя есть синхронизированный или локальный провайдер — переключаем на него
+    let targetProviderId = settings.providerId;
+    if (isBuiltinMode()) {
+      const synced = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
+      const activeSynced = synced.find((p) => p.isActive) || synced[0];
+      if (activeSynced) {
+        targetProviderId = `tg:${activeSynced.id}`;
+      } else {
+        const localWithKey = Object.entries(settings.keysByProvider || {}).find(([, v]) => String(v || "").trim());
+        if (localWithKey) {
+          targetProviderId = localWithKey[0];
+        } else {
+          showToast("Для своей модели добавь API-ключ в Настройках", "error");
+          return;
+        }
+      }
+    }
+    applyModelSelection({
+      id: clean,
+      providerId: targetProviderId,
+      isBuiltin: false,
+      label: formatModelName(clean) || clean,
+    });
+  }
+
   function renderModelPopoverList() {
-    const q = els.modelPopoverSearch.value.trim().toLowerCase();
+    const rawQ = els.modelPopoverSearch.value.trim();
+    const q = rawQ.toLowerCase();
     els.modelPopoverList.innerHTML = "";
 
-    const builtinName =
-      webStatus?.model?.name || formatModelName(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free");
-    const builtinTier = webStatus?.isPro ? "Plus" : "Стандарт";
-    const matchesBuiltin =
-      !q ||
-      builtinName.toLowerCase().includes(q) ||
-      "встроенная".includes(q) ||
-      "aezakami".includes(q) ||
-      "deepseek".includes(q);
+    const all = getUnifiedModelEntries();
+    const filtered = all.filter((e) => {
+      if (!q) return true;
+      return e.id.toLowerCase().includes(q) || e.label.toLowerCase().includes(q);
+    });
 
-    if (matchesBuiltin) {
-      const sec = document.createElement("div");
-      sec.className = "model-popover-section";
-      sec.textContent = `Встроенная · ${builtinTier}`;
-      els.modelPopoverList.appendChild(sec);
-
+    for (const entry of filtered) {
+      const isActive =
+        (entry.isBuiltin && isBuiltinMode()) ||
+        (!entry.isBuiltin && settings.providerId === entry.providerId && settings.model === entry.id);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `model-popover-item${isBuiltinMode() ? " active" : ""}`;
-      btn.title = `${builtinName} (${builtinTier})`;
-      btn.innerHTML = `<span>${escapeHtml(builtinName)}</span>${isBuiltinMode() ? "<span>✓</span>" : ""}`;
-      btn.addEventListener("click", () => {
-        settings.providerId = "qualby_builtin";
-        settings.model = webStatus?.model?.id || String(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free");
-        saveSettingsToStorage();
-        updateHeaderStatus();
-        updateComposerState();
-        closeModelPopover();
-        showToast(`Встроенная: ${builtinName}`);
-      });
+      btn.className = `model-popover-item${isActive ? " active" : ""}`;
+      btn.title = entry.id;
+      btn.innerHTML = `<span>${escapeHtml(entry.label)}</span>${isActive ? "<span>✓</span>" : ""}`;
+      btn.addEventListener("click", () => applyModelSelection(entry));
       els.modelPopoverList.appendChild(btn);
     }
 
-    const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
-    const matchingSynced = syncedProviders.filter((p) => {
-      if (!q) return true;
-      return (
-        String(p.name || "").toLowerCase().includes(q) ||
-        String(p.defaultModel || "").toLowerCase().includes(q) ||
-        formatModelName(p.defaultModel || "").toLowerCase().includes(q)
-      );
-    });
-
-    if (matchingSynced.length > 0) {
-      const sec = document.createElement("div");
-      sec.className = "model-popover-section";
-      sec.textContent = "Мои ключи";
-      els.modelPopoverList.appendChild(sec);
-
-      for (const p of matchingSynced) {
-        const provKey = `tg:${p.id}`;
-        const pretty = formatModelName(p.defaultModel || p.name);
-        const isActive = settings.providerId === provKey;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `model-popover-item${isActive ? " active" : ""}`;
-        btn.title = `${p.name} · ${p.defaultModel}`;
-        btn.innerHTML = `<span>${escapeHtml(pretty)} · ${escapeHtml(p.name)}</span>${isActive ? "<span>✓</span>" : ""}`;
-        btn.addEventListener("click", () => {
-          settings.providerId = provKey;
-          settings.model = p.defaultModel || "";
-          saveSettingsToStorage();
-          updateHeaderStatus();
-          updateComposerState();
-          closeModelPopover();
-          showToast(`${p.name}: ${pretty}`);
-        });
-        els.modelPopoverList.appendChild(btn);
-      }
-    }
-
-    const byokProviderId = isBuiltinMode() || isSyncedProviderMode() ? "openrouter" : settings.providerId;
-    const list = modelsCache[byokProviderId] || getPreset(byokProviderId).suggestedModels || [];
-    const filtered = list.filter((id) => {
-      if (!q) return true;
-      return id.toLowerCase().includes(q) || formatModelName(id).toLowerCase().includes(q);
-    });
-
-    if (filtered.length > 0) {
-      const sec = document.createElement("div");
-      sec.className = "model-popover-section";
-      sec.textContent = `Свой ключ · ${getPreset(byokProviderId).label}`;
-      els.modelPopoverList.appendChild(sec);
-
-      for (const id of filtered) {
-        const pretty = formatModelName(id);
-        const isActive = !isBuiltinMode() && id === settings.model;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `model-popover-item${isActive ? " active" : ""}`;
-        btn.title = id;
-        btn.innerHTML = `<span>${escapeHtml(pretty)}</span>${isActive ? "<span>✓</span>" : ""}`;
-        btn.addEventListener("click", () => {
-          if (isBuiltinMode()) {
-            settings.providerId = byokProviderId;
-            if (!settings.baseUrl) settings.baseUrl = getPreset(byokProviderId).baseUrl;
-          }
-          settings.model = id;
-          saveSettingsToStorage();
-          updateHeaderStatus();
-          updateComposerState();
-          closeModelPopover();
-          showToast(`Модель: ${pretty}`);
-        });
-        els.modelPopoverList.appendChild(btn);
-      }
-    } else if (!matchesBuiltin) {
+    const hasExact = filtered.some(
+      (e) => e.id.toLowerCase() === q || e.label.toLowerCase() === q
+    );
+    if (rawQ && !hasExact) {
+      const customBtn = document.createElement("button");
+      customBtn.type = "button";
+      customBtn.className = "model-popover-item";
+      customBtn.innerHTML = `<span>Использовать «${escapeHtml(rawQ)}»</span><span>↵</span>`;
+      customBtn.addEventListener("click", () => applyTypedModel(rawQ));
+      els.modelPopoverList.appendChild(customBtn);
+    } else if (filtered.length === 0) {
       const empty = document.createElement("div");
       empty.className = "model-popover-empty";
-      empty.textContent = "Ничего не найдено";
+      empty.textContent = "Нажми «Обновить список» или введи название модели";
       els.modelPopoverList.appendChild(empty);
     }
+  }
+
+  async function refreshAllModelsLists() {
+    const runtime = getRuntimeSettings();
+    let totalLoaded = 0;
+
+    const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
+    if (syncedProviders.length > 0 && (settings.webAccessToken || isTelegramMiniApp())) {
+      await Promise.all(
+        syncedProviders.map(async (p) => {
+          try {
+            const list = await fetchWebSyncedModels(runtime, p.id);
+            if (list.length > 0) {
+              saveModelsCache(`tg:${p.id}`, list);
+              totalLoaded += list.length;
+            }
+          } catch {
+            // игнорируем ошибку одного провайдера
+          }
+        })
+      );
+    }
+
+    if (!isBuiltinMode() && !isSyncedProviderMode()) {
+      const models = await fetchModels(runtime);
+      saveModelsCache(settings.providerId, models);
+      totalLoaded += models.length;
+    }
+
+    renderModelPopoverList();
+    return totalLoaded;
   }
 
   function openModelPopover() {
     els.modelPopover.hidden = false;
     els.modelPopoverSearch.value = "";
     renderModelPopoverList();
+    const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
+    const needsFetch = syncedProviders.some((p) => !Array.isArray(modelsCache[`tg:${p.id}`]));
+    if (needsFetch) {
+      refreshAllModelsLists().catch(() => {});
+    }
     setTimeout(() => els.modelPopoverSearch.focus(), 0);
   }
 
@@ -2760,6 +2817,16 @@
     });
 
     els.modelPopoverSearch.addEventListener("input", renderModelPopoverList);
+    els.modelPopoverSearch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const raw = els.modelPopoverSearch.value.trim();
+        if (!raw) return;
+        const firstBtn = els.modelPopoverList.querySelector(".model-popover-item");
+        if (firstBtn) firstBtn.click();
+        else applyTypedModel(raw);
+      }
+    });
     els.modelPopoverSettingsBtn.addEventListener("click", () => {
       closeModelPopover();
       openSettingsModal("connection");
@@ -2768,16 +2835,23 @@
       els.modelPopoverRefreshBtn.disabled = true;
       els.modelPopoverRefreshBtn.textContent = "Загрузка…";
       try {
-        const models = await fetchModels(getRuntimeSettings());
-        saveModelsCache(settings.providerId, models);
-        renderModelPopoverList();
-        showToast(`Загружено моделей: ${models.length}`);
+        const count = await refreshAllModelsLists();
+        showToast(count > 0 ? `Загружено моделей: ${count}` : "Список моделей обновлён");
       } catch (err) {
         showToast(err?.message || "Не удалось загрузить модели", "error");
       } finally {
         els.modelPopoverRefreshBtn.disabled = false;
         els.modelPopoverRefreshBtn.textContent = "Обновить список";
       }
+    });
+
+    els.mobileToolsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeModelPopover();
+      els.personaPopover.hidden = true;
+      els.reasoningPopover.hidden = true;
+      const open = els.composerSecondaryTools.classList.toggle("is-open");
+      els.mobileToolsBtn.setAttribute("aria-expanded", String(open));
     });
 
     document.addEventListener("click", (e) => {
@@ -2803,6 +2877,14 @@
       ) {
         els.reasoningPopover.hidden = true;
         els.reasoningBtn.setAttribute("aria-expanded", "false");
+      }
+      if (
+        els.composerSecondaryTools.classList.contains("is-open") &&
+        !els.composerSecondaryTools.contains(e.target) &&
+        !els.mobileToolsBtn.contains(e.target)
+      ) {
+        els.composerSecondaryTools.classList.remove("is-open");
+        els.mobileToolsBtn.setAttribute("aria-expanded", "false");
       }
     });
 
