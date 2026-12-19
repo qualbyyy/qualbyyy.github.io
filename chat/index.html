@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -368,30 +368,39 @@
 
           <!-- Tab: Connection -->
           <div class="tab-panel" id="tabConnection" hidden>
-            <label class="field-label" for="apiKeyInput">API-ключ</label>
-            <div class="input-with-btn">
-              <input type="password" id="apiKeyInput" class="text-input" placeholder="Вставь свой API-ключ" autocomplete="off" spellcheck="false">
-              <button type="button" class="btn-secondary icon-only-secondary" id="toggleKeyVisibilityBtn" title="Показать или скрыть ключ" aria-label="Показать или скрыть ключ">
-                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
-              </button>
+            <label class="field-label" for="providerSelect">Провайдер</label>
+            <select id="providerSelect" class="text-input select-input"></select>
+
+            <p class="modal-hint builtin-api-note" id="builtinApiNote" hidden>
+              Встроенная модель <strong>DeepSeek v4.1 Flash 1214</strong> работает без ключа. Выбери другого провайдера выше, чтобы подключить свой API-ключ.
+            </p>
+
+            <div id="apiKeyFieldGroup">
+              <label class="field-label" for="apiKeyInput">API-ключ</label>
+              <div class="input-with-btn">
+                <input type="password" id="apiKeyInput" class="text-input" placeholder="Вставь свой API-ключ" autocomplete="off" spellcheck="false">
+                <button type="button" class="btn-secondary icon-only-secondary" id="toggleKeyVisibilityBtn" title="Показать или скрыть ключ" aria-label="Показать или скрыть ключ">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
             </div>
 
-            <label class="field-label" for="modelInput">Модель</label>
-            <div class="setup-row">
-              <input type="text" id="modelInput" class="text-input" list="modelsDatalist" placeholder="Например, gpt-4o-mini или выбери из списка" autocomplete="off" spellcheck="false">
-              <datalist id="modelsDatalist"></datalist>
-              <button type="button" class="btn-secondary" id="fetchModelsBtn">Список</button>
+            <div id="modelFieldGroup">
+              <label class="field-label" for="modelInput">Модель</label>
+              <div class="setup-row">
+                <input type="text" id="modelInput" class="text-input" list="modelsDatalist" placeholder="Введи ID модели или выбери ниже" autocomplete="off" spellcheck="false">
+                <datalist id="modelsDatalist"></datalist>
+                <button type="button" class="btn-secondary" id="fetchModelsBtn">Список</button>
+              </div>
+              <div class="settings-models-list" id="settingsModelsList" hidden></div>
             </div>
 
-            <details class="m3-advanced">
+            <details class="m3-advanced" id="advancedConnectionBox">
               <summary>Расширенные настройки</summary>
               <div class="m3-advanced-body">
-                <label class="field-label" for="providerSelect">Провайдер</label>
-                <select id="providerSelect" class="text-input select-input"></select>
-
                 <label class="field-label" for="baseUrlInput">Base URL</label>
                 <input type="url" id="baseUrlInput" class="text-input" placeholder="https://..." autocomplete="off" spellcheck="false">
 
@@ -400,7 +409,7 @@
               </div>
             </details>
 
-            <label class="switch-card" for="persistKeyCheckbox">
+            <label class="switch-card" id="persistKeyRow" for="persistKeyCheckbox">
               <span class="switch-meta">
                 <span class="switch-label">Запоминать ключ</span>
                 <span class="switch-sub">Выключи, чтобы хранить только до закрытия вкладки</span>

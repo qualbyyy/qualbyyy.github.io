@@ -249,6 +249,12 @@
     requestPlusBtn: $("requestPlusBtn"),
     settingsModalActions: $("settingsModalActions"),
     providerSelect: $("providerSelect"),
+    builtinApiNote: $("builtinApiNote"),
+    apiKeyFieldGroup: $("apiKeyFieldGroup"),
+    modelFieldGroup: $("modelFieldGroup"),
+    settingsModelsList: $("settingsModelsList"),
+    advancedConnectionBox: $("advancedConnectionBox"),
+    persistKeyRow: $("persistKeyRow"),
     baseUrlInput: $("baseUrlInput"),
     customProxyInput: $("customProxyInput"),
     apiKeyInput: $("apiKeyInput"),
@@ -2405,11 +2411,51 @@
 
   function populateProviderSelect() {
     els.providerSelect.innerHTML = "";
+    const builtinPreset = PRESETS.find((p) => p.type === "builtin");
+    if (builtinPreset) {
+      const opt = document.createElement("option");
+      opt.value = builtinPreset.id;
+      opt.textContent = builtinPreset.label;
+      els.providerSelect.appendChild(opt);
+    }
+
+    const syncedProviders = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
+    for (const p of syncedProviders) {
+      const opt = document.createElement("option");
+      opt.value = `tg:${p.id}`;
+      opt.textContent = `${p.name} (${p.maskedKey || "ключ сохранён"})`;
+      els.providerSelect.appendChild(opt);
+    }
+
     for (const preset of PRESETS) {
+      if (preset.type === "builtin") continue;
       const opt = document.createElement("option");
       opt.value = preset.id;
       opt.textContent = preset.label;
       els.providerSelect.appendChild(opt);
+    }
+  }
+
+  function renderSettingsModelsList(models) {
+    els.settingsModelsList.innerHTML = "";
+    const list = Array.isArray(models) ? models : [];
+    if (list.length === 0) {
+      els.settingsModelsList.hidden = true;
+      return;
+    }
+    const currentVal = els.modelInput.value.trim();
+    els.settingsModelsList.hidden = false;
+    for (const id of list.slice(0, 60)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `settings-model-chip${id === currentVal ? " active" : ""}`;
+      btn.textContent = formatModelName(id) || id;
+      btn.title = id;
+      btn.addEventListener("click", () => {
+        els.modelInput.value = id;
+        renderSettingsModelsList(list);
+      });
+      els.settingsModelsList.appendChild(btn);
     }
   }
 
@@ -2420,25 +2466,48 @@
       opt.value = id;
       els.modelsDatalist.appendChild(opt);
     }
+    renderSettingsModelsList(models);
   }
 
   function loadProviderIntoForm(providerId) {
+    const isBuiltin = getPreset(providerId).type === "builtin";
+    const isSynced = String(providerId || "").startsWith("tg:");
+    const syncedList = Array.isArray(webStatus?.syncedProviders) ? webStatus.syncedProviders : [];
+    const syncedObj = isSynced ? syncedList.find((p) => `tg:${p.id}` === providerId) : null;
     const preset = getPreset(providerId);
     const savedKey = draftKeys[providerId] ?? settings.keysByProvider?.[providerId] ?? "";
     const isCurrent = providerId === settings.providerId;
 
-    els.baseUrlInput.value =
-      draftBaseUrls[providerId] ?? (isCurrent ? settings.baseUrl : preset.baseUrl);
-    els.modelInput.value =
-      draftModels[providerId] ?? (isCurrent ? settings.model : preset.defaultModel);
-    els.apiKeyInput.value = savedKey;
-    els.apiKeyInput.placeholder = preset.keyPlaceholder;
+    els.builtinApiNote.hidden = !isBuiltin;
+    els.apiKeyFieldGroup.hidden = isBuiltin || isSynced;
+    els.modelFieldGroup.hidden = isBuiltin;
+    els.advancedConnectionBox.hidden = isBuiltin || isSynced;
+    els.persistKeyRow.hidden = isBuiltin || isSynced;
+
+    if (isSynced) {
+      els.baseUrlInput.value = "";
+      els.modelInput.value =
+        draftModels[providerId] ?? (isCurrent ? settings.model : syncedObj?.defaultModel || "");
+      els.apiKeyInput.value = "";
+    } else {
+      els.baseUrlInput.value =
+        draftBaseUrls[providerId] ?? (isCurrent ? settings.baseUrl : preset.baseUrl);
+      els.modelInput.value =
+        draftModels[providerId] ?? (isCurrent ? settings.model : preset.defaultModel);
+      els.apiKeyInput.value = savedKey;
+      els.apiKeyInput.placeholder = preset.keyPlaceholder;
+    }
+
     els.healthStatus.textContent = "";
     els.healthStatus.className = "health-status";
 
-    if (Array.isArray(modelsCache[providerId]) && modelsCache[providerId].length > 0) {
+    if (isBuiltin) {
+      updateDatalist([]);
+    } else if (Array.isArray(modelsCache[providerId]) && modelsCache[providerId].length > 0) {
       updateDatalist(modelsCache[providerId]);
-    } else if (Array.isArray(preset.suggestedModels)) {
+    } else if (isSynced && syncedObj?.defaultModel) {
+      updateDatalist([syncedObj.defaultModel]);
+    } else if (!isSynced && Array.isArray(preset.suggestedModels)) {
       updateDatalist(preset.suggestedModels);
     } else {
       updateDatalist([]);
@@ -2446,13 +2515,17 @@
   }
 
   function openSettingsModal(tab = "tariff") {
+    populateProviderSelect();
     draftKeys = { ...settings.keysByProvider };
     draftBaseUrls = { [settings.providerId]: settings.baseUrl };
     draftModels = { [settings.providerId]: settings.model };
 
     els.providerSelect.value = settings.providerId;
-    els.providerSelect.dataset.prev = settings.providerId;
-    loadProviderIntoForm(settings.providerId);
+    if (!els.providerSelect.value) {
+      els.providerSelect.value = "qualby_builtin";
+    }
+    els.providerSelect.dataset.prev = els.providerSelect.value;
+    loadProviderIntoForm(els.providerSelect.value);
 
     els.webTokenInput.value = settings.webAccessToken || "";
     els.webTokenInput.type = "password";
@@ -2506,18 +2579,21 @@
   function handleSaveSettings() {
     const form = collectFormSettings();
     const isBuiltin = getPreset(form.providerId).type === "builtin";
-    if (!isBuiltin && !form.baseUrl) {
+    const isSynced = String(form.providerId || "").startsWith("tg:");
+    if (!isBuiltin && !isSynced && !form.baseUrl) {
       switchSettingsTab("connection");
       els.healthStatus.textContent = "Укажи Base URL в расширенных настройках.";
       els.healthStatus.className = "health-status error";
       return;
     }
 
-    draftKeys[form.providerId] = form.apiKey;
+    if (!isBuiltin && !isSynced) {
+      draftKeys[form.providerId] = form.apiKey;
+    }
     settings = {
       ...settings,
       providerId: form.providerId,
-      baseUrl: isBuiltin ? "" : form.baseUrl,
+      baseUrl: isBuiltin || isSynced ? "" : form.baseUrl,
       model: isBuiltin
         ? webStatus?.model?.id || String(DEFAULT_CFG.defaultModel || "deepseek-v4.1-flash-free")
         : form.model,
@@ -2558,16 +2634,27 @@
 
   async function handleFetchModels() {
     const form = collectFormSettings();
+    const isBuiltin = getPreset(form.providerId).type === "builtin";
+    const isSynced = String(form.providerId || "").startsWith("tg:");
+    if (isBuiltin) {
+      els.healthStatus.textContent = "Для встроенного тарифа используется DeepSeek v4.1 Flash 1214.";
+      els.healthStatus.className = "health-status success";
+      return;
+    }
+
     els.fetchModelsBtn.disabled = true;
     els.healthStatus.textContent = "Загружаю список моделей…";
     els.healthStatus.className = "health-status";
 
     try {
-      const models = await fetchModels(form);
+      const models = isSynced
+        ? await fetchWebSyncedModels(getRuntimeSettings(), form.providerId.slice(3))
+        : await fetchModels(form);
       saveModelsCache(form.providerId, models);
       updateDatalist(models);
       if (!form.model && models.length > 0) {
         els.modelInput.value = models[0];
+        renderSettingsModelsList(models);
       }
       els.healthStatus.textContent = `Загружено моделей: ${models.length}`;
       els.healthStatus.className = "health-status success";
@@ -2581,22 +2668,38 @@
 
   async function handleTestConnection() {
     const form = collectFormSettings();
+    const isBuiltin = getPreset(form.providerId).type === "builtin";
+    const isSynced = String(form.providerId || "").startsWith("tg:");
     switchSettingsTab("connection");
     els.testConnectionBtn.disabled = true;
     els.healthStatus.textContent = "Проверяю подключение…";
     els.healthStatus.className = "health-status";
 
     try {
-      const result = await testConnection(form);
-      if (result.models?.length) {
-        saveModelsCache(form.providerId, result.models);
-        updateDatalist(result.models);
+      if (isBuiltin) {
+        const st = await fetchWebStatus(getRuntimeSettings());
+        els.healthStatus.textContent = st?.available
+          ? `Связь есть. Модель: ${st.model?.name || "DeepSeek v4.1 Flash 1214"}.`
+          : "Встроенная модель сейчас недоступна.";
+        els.healthStatus.className = st?.available ? "health-status success" : "health-status error";
+      } else if (isSynced) {
+        const models = await fetchWebSyncedModels(getRuntimeSettings(), form.providerId.slice(3));
+        saveModelsCache(form.providerId, models);
+        updateDatalist(models);
+        els.healthStatus.textContent = `Связь есть. Доступно моделей: ${models.length}.`;
+        els.healthStatus.className = "health-status success";
+      } else {
+        const result = await testConnection(form);
+        if (result.models?.length) {
+          saveModelsCache(form.providerId, result.models);
+          updateDatalist(result.models);
+        }
+        els.healthStatus.textContent =
+          result.count > 0
+            ? `Связь есть. Доступно моделей: ${result.count}.`
+            : "Связь есть, ответ получен.";
+        els.healthStatus.className = "health-status success";
       }
-      els.healthStatus.textContent =
-        result.count > 0
-          ? `Связь есть. Доступно моделей: ${result.count}.`
-          : "Связь есть, ответ получен.";
-      els.healthStatus.className = "health-status success";
     } catch (err) {
       els.healthStatus.textContent = err?.message || "Ошибка подключения";
       els.healthStatus.className = "health-status error";
