@@ -15,20 +15,21 @@ const BIO_DATA = {
       "icon": "locus"
     },
     {
-      "name": "qplate",
-      "desc": "конструктор сайтов в моём собственном дизайн-коде",
-      "url": "https://qualby.ru/qplate",
-      "mirror": "https://qplate.pages.dev"
-    },
-    {
       "name": "aezakamiai",
       "desc": "бесплатный telegram-бот для работы со своими нейросетями по byok",
       "url": "https://chat.qualby.ru",
+      "icon": "aezakami",
       "links": [
         { "label": "сайт", "url": "https://chat.qualby.ru" },
         { "label": "приложение", "url": "https://github.com/qualbyyy/aezakami/releases" },
         { "label": "тг-бот", "url": "https://t.me/aezakamiaibot" }
       ]
+    },
+    {
+      "name": "qplate",
+      "desc": "конструктор сайтов в моём собственном дизайн-коде",
+      "url": "https://qualby.ru/qplate",
+      "mirror": "https://qplate.pages.dev"
     },
     {
       "name": "native home",
