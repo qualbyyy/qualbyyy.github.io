@@ -26,6 +26,7 @@ const BIO_DATA = {
       "url": "https://chat.qualby.ru",
       "links": [
         { "label": "сайт", "url": "https://chat.qualby.ru" },
+        { "label": "приложение", "url": "https://github.com/qualbyyy/aezakami/releases" },
         { "label": "тг-бот", "url": "https://t.me/aezakamiaibot" }
       ]
     },
