@@ -16,7 +16,7 @@ const BIO_DATA = {
     },
     {
       "name": "aezakamiai",
-      "desc": "бесплатный telegram-бот для работы со своими нейросетями по byok",
+      "desc": "веб-чат, десктопный агент и telegram-бот для общения со своими нейросетями по byok",
       "url": "https://chat.qualby.ru",
       "icon": "aezakami",
       "links": [
