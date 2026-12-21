@@ -4220,9 +4220,11 @@
             const rect = canvas.getBoundingClientRect();
             w = Math.max(120, Math.floor(rect.width));
             h = Math.max(120, Math.floor(rect.height));
-            // DPR=1 для плавности без фризов на слабом ПК
-            canvas.width = w;
-            canvas.height = h;
+            // Чёткие круги на телефонах, DPR=1 на слабом ПК
+            const dpr = isTouchMode() ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             radiusBase = Math.max(30, Math.min(46, Math.min(w, h) * 0.095));
             numFont = `500 ${Math.round(radiusBase * 0.54)}px Unbounded, sans-serif`;
           };
