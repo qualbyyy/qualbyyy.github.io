@@ -590,6 +590,22 @@
       flex-wrap: wrap;
       align-items: baseline;
       gap: 0.25rem 0.65rem;
+      opacity: 0;
+      max-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translateX(-6px);
+      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease), max-width 0.3s var(--ease);
+    }
+
+    .project-item:hover .project-head-actions,
+    .project-item:focus-within .project-head-actions,
+    .project-item.is-active .project-head-actions {
+      opacity: 1;
+      max-width: 24rem;
+      pointer-events: auto;
+      transform: translateX(0);
     }
 
     .project-head-link {
@@ -2455,9 +2471,7 @@
               ${items.map((p, idx) => {
                 const iconHtml = p.icon && PROJECT_ICONS[p.icon] ? PROJECT_ICONS[p.icon] : '';
                 const actionLinks = getProjectActionLinks(p);
-                const headLinks = actionLinks.length > 1 || (actionLinks.length === 1 && p.mirror)
-                  ? actionLinks.filter((l) => l.url !== p.url || (Array.isArray(p.links) && p.links.length > 1))
-                  : [];
+                const headLinks = actionLinks.filter((l) => l.url !== p.url);
                 return `
                 <div class="project-item stagger" style="--i:${idx + 1}">
                   <div class="project-head">
