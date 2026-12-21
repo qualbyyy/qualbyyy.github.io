@@ -585,10 +585,32 @@
       color: var(--dark-muted);
     }
 
+    .project-head-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.65rem;
+    }
+
+    .project-head-link {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.15rem;
+      font-size: 0.75rem;
+      color: var(--dark-accent);
+      transition: opacity 0.15s ease;
+    }
+
+    @media (hover: hover) {
+      .project-head-link:hover {
+        opacity: 0.72;
+      }
+    }
+
     .project-panel {
       margin: 1.625rem 0 0;
       max-width: 42.5rem;
-      height: 5.2em;
+      height: 3.6em;
       font-size: 0.84375rem;
       line-height: 1.5;
       color: var(--dark-muted);
@@ -601,31 +623,6 @@
     .project-panel.is-shown {
       opacity: 1;
       transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .project-panel-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0 1rem;
-      margin-top: 0.45rem;
-    }
-
-    .project-panel-link {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 0.25rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--dark-accent);
-      transition: opacity 0.16s ease;
-    }
-
-    @media (hover: hover) {
-      .project-panel-link:hover {
-        opacity: 0.72;
-      }
     }
 
     .project-panel-name {
@@ -1398,10 +1395,7 @@
         gap: 18px 24px;
       }
 
-      .project-panel {
-        height: 6em;
-      }
-
+      .project-panel,
       .flow-explain {
         height: 4.8em;
       }
@@ -1419,7 +1413,8 @@
 
       .project-panel,
       .game-panel,
-      .flow-explain {
+      .flow-explain,
+      .project-head-actions {
         display: none;
       }
 
@@ -2460,12 +2455,19 @@
               ${items.map((p, idx) => {
                 const iconHtml = p.icon && PROJECT_ICONS[p.icon] ? PROJECT_ICONS[p.icon] : '';
                 const actionLinks = getProjectActionLinks(p);
+                const headLinks = actionLinks.length > 1 || (actionLinks.length === 1 && p.mirror)
+                  ? actionLinks.filter((l) => l.url !== p.url || (Array.isArray(p.links) && p.links.length > 1))
+                  : [];
                 return `
                 <div class="project-item stagger" style="--i:${idx + 1}">
                   <div class="project-head">
                     ${p.url
                       ? `<a class="project-name" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-proj-idx="${idx}" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`
                       : `<span class="project-name" data-proj-idx="${idx}" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}</span>`
+                    }
+                    ${headLinks.length
+                      ? `<span class="project-head-actions">${headLinks.map((l) => `<a class="project-head-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</span>`
+                      : ''
                     }
                     ${p.note
                       ? `<span class="project-note">${esc(p.note)}</span>`
@@ -3171,10 +3173,7 @@
         }
         const name = el.dataset.projName || '';
         const desc = el.dataset.projDesc || '';
-        const idx = Number(el.dataset.projIdx);
-        const proj = Number.isInteger(idx) ? getProjectsList()[idx] : null;
-        const actionLinks = getProjectActionLinks(proj);
-        panel.innerHTML = `<p><span class="project-panel-name">${esc(name)}</span>${desc ? ` — ${esc(desc)}` : ''}</p>${actionLinks.length ? `<div class="project-panel-actions">${actionLinks.map((l) => `<a class="project-panel-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}`;
+        panel.innerHTML = `<span class="project-panel-name">${esc(name)}</span>${desc ? ` — ${esc(desc)}` : ''}`;
         panel.classList.add('is-shown');
       }
 
