@@ -455,10 +455,12 @@
     }
 
     .project-head {
-      display: flex;
-      flex-wrap: wrap;
+      position: relative;
+      display: inline-flex;
+      flex-wrap: nowrap;
       align-items: baseline;
       gap: 0.375rem 0.625rem;
+      max-width: 100%;
     }
 
     .project-name {
@@ -586,26 +588,27 @@
     }
 
     .project-head-actions {
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      padding-left: 0.7rem;
       display: inline-flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: baseline;
-      gap: 0.25rem 0.65rem;
-      opacity: 0;
-      max-width: 0;
-      overflow: hidden;
+      gap: 0.65rem;
       white-space: nowrap;
+      opacity: 0;
       pointer-events: none;
-      transform: translateX(-6px);
-      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease), max-width 0.3s var(--ease);
+      transform: translate(-8px, -50%);
+      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+      z-index: 2;
     }
 
-    .project-item:hover .project-head-actions,
-    .project-item:focus-within .project-head-actions,
-    .project-item.is-active .project-head-actions {
+    .project-head:hover .project-head-actions,
+    .project-head:focus-within .project-head-actions {
       opacity: 1;
-      max-width: 24rem;
       pointer-events: auto;
-      transform: translateX(0);
+      transform: translate(0, -50%);
     }
 
     .project-head-link {
@@ -1929,9 +1932,31 @@
     }
 
     .pg-track-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
       font-size: 0.78rem;
       color: var(--dark-muted);
       flex: 0 0 auto;
+    }
+
+    .pg-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      line-height: 0;
+    }
+
+    .pg-star {
+      width: 11px;
+      height: 11px;
+      fill: var(--dark-muted);
+      opacity: 0.26;
+    }
+
+    .pg-star.is-on {
+      fill: var(--dark-accent);
+      opacity: 0.92;
     }
 
     .pg-rhythm-play {
@@ -3979,6 +4004,25 @@
         return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       }
 
+      const PG_STAR_PATH = 'M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.2z';
+      function pgStarsCount(step) {
+        const nps = 1 / Math.max(0.25, step || 0.7);
+        if (nps >= 1.82) return 5;
+        if (nps >= 1.52) return 4;
+        if (nps >= 1.25) return 3;
+        if (nps >= 1.0) return 2;
+        return 1;
+      }
+
+      function pgRenderStars(step) {
+        const count = pgStarsCount(step);
+        let html = `<span class="pg-stars" aria-label="сложность ${count} из 5">`;
+        for (let i = 1; i <= 5; i += 1) {
+          html += `<svg class="pg-star${i <= count ? ' is-on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PG_STAR_PATH}"/></svg>`;
+        }
+        return `${html}</span>`;
+      }
+
       function pgBuildBeatGrid(dur, step, off) {
         const beats = [];
         const end = Math.max(off + 1, dur - 1.5);
@@ -4178,7 +4222,7 @@
               ${PG_TRACKS.map((t, i) => `
                 <button class="pg-track-btn" type="button" data-track-idx="${i}">
                   <span>${esc(t.title)}</span>
-                  <span class="pg-track-meta">${pgFmtDur(t[mode].dur)}</span>
+                  <span class="pg-track-meta">${pgRenderStars(t[mode].step)}<span>${pgFmtDur(t[mode].dur)}</span></span>
                 </button>
               `).join('')}
             </div>
