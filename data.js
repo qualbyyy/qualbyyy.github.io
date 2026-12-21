@@ -15,7 +15,7 @@ const BIO_DATA = {
       "icon": "locus"
     },
     {
-      "name": "aezakamiai",
+      "name": "aezakami",
       "desc": "веб-чат, десктопный агент и telegram-бот для общения со своими нейросетями по byok",
       "url": "https://chat.qualby.ru",
       "icon": "aezakami",
