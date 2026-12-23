@@ -1,0 +1,5047 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <base href="../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#362d23">
+  <title>квалби</title>
+  <meta name="description" content="Личный сайт-биография Саши (qualbyy): обо мне, проекты, стек, ссылки, игры, черты и табу.">
+  <link rel="canonical" href="https://qualby.ru/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="квалби">
+  <meta property="og:title" content="квалби — qualbyy">
+  <meta property="og:description" content="Личный сайт-биография Саши (qualbyy): обо мне, проекты, стек, ссылки, игры, черты и табу.">
+  <meta property="og:url" content="https://qualby.ru/">
+  <meta property="og:image" content="https://qualby.ru/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="квалби — qualbyy">
+  <meta name="twitter:description" content="Личный сайт-биография Саши (qualbyy): обо мне, проекты, стек, ссылки, игры, черты и табу.">
+  <meta name="twitter:image" content="https://qualby.ru/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Саша",
+      "alternateName": "qualbyy",
+      "url": "https://qualby.ru/",
+      "image": "https://qualby.ru/og-card.png",
+      "sameAs": [
+        "https://github.com/qualbyyy",
+        "https://steamcommunity.com/id/qualbyyy",
+        "https://x.com/qualbyy",
+        "https://t.me/qualbyyy"
+      ]
+    }
+  </script>
+  <script>
+    (() => {
+      try {
+        const p = new URLSearchParams(location.search).get('preview');
+        const saved = sessionStorage.getItem('qualby-theme');
+        const h = new Date().getHours();
+        const inverted = p === 'night' ? true : p === 'day' ? false : saved === 'night' ? true : saved === 'day' ? false : (h >= 21 || h < 7);
+        if (inverted) {
+          document.documentElement.classList.add('is-inverted');
+          const m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#eee4d4');
+        }
+      } catch {}
+    })();
+  </script>
+
+  <!-- Локальные шрифты Lytkin + Unbounded + логотип -->
+  <link rel="preload" href="fonts/lytkin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lytkin-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lytkin-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lytkin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="logo-glyph.svg" as="image" type="image/svg+xml">
+
+  <style>
+    @font-face {
+      font-family: "Unbounded";
+      font-style: normal;
+      font-weight: 500 600;
+      font-display: swap;
+      src: url("fonts/unbounded-cyrillic.woff2") format("woff2");
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "Unbounded";
+      font-style: normal;
+      font-weight: 500 600;
+      font-display: swap;
+      src: url("fonts/unbounded-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Lytkin";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("fonts/lytkin-400.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Lytkin";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("fonts/lytkin-500.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Lytkin";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("fonts/lytkin-600.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Lytkin";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("fonts/lytkin-700.woff2") format("woff2");
+    }
+
+    :root {
+      --dark-bg: #362d23;
+      --dark-text: #f5ede0;
+      --dark-muted: #a8967f;
+      --dark-accent: #e5c38e;
+
+      --light-bg: #eee4d4;
+      --light-text: #292118;
+      --light-muted: #7a6a58;
+      --light-accent: #966c3c;
+
+      --scroll-thumb: rgba(217, 196, 165, 0.22);
+      --touch-underline: rgba(229, 195, 142, 0.24);
+
+      --sans: "Lytkin", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Unbounded", "Lytkin", system-ui, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+      --pad-x: max(3.25rem, calc((100vw - 112rem) / 2));
+    }
+
+    :root.is-inverted {
+      --dark-bg: #eee4d4;
+      --dark-text: #292118;
+      --dark-muted: #7a6a58;
+      --dark-accent: #966c3c;
+
+      --light-bg: #362d23;
+      --light-text: #f5ede0;
+      --light-muted: #a8967f;
+      --light-accent: #e5c38e;
+
+      --scroll-thumb: rgba(41, 33, 24, 0.22);
+      --touch-underline: rgba(150, 108, 60, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-width: 320px;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--dark-bg);
+      color: var(--dark-text);
+      font-family: var(--sans);
+      transition: background-color 0.42s var(--ease);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+      background-color: var(--dark-accent);
+      color: var(--light-text);
+    }
+
+    button, a {
+      font: inherit;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    :focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    :focus-visible {
+      outline: 1px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       Динамический сплит-лейаут (100dvh, без прокрутки страницы)
+       ========================================================================== */
+    .layout {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .upper {
+      flex: 0 0 34%;
+      min-height: 0;
+      background-color: var(--dark-bg);
+      color: var(--dark-text);
+      display: flex;
+      flex-direction: column;
+      padding: 2.25rem var(--pad-x) 1.5rem;
+      transition: flex-basis 0.46s var(--ease), padding 0.46s var(--ease), background-color 0.42s var(--ease), color 0.36s var(--ease);
+    }
+
+    .layout.is-open .upper {
+      flex-basis: 54%;
+    }
+
+    .layout.is-open.is-tall .upper {
+      flex-basis: 62%;
+    }
+
+    .lower {
+      flex: 1 1 66%;
+      min-height: 0;
+      background-color: var(--light-bg);
+      color: var(--light-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.25rem var(--pad-x) 2rem;
+      transition: padding 0.46s var(--ease), background-color 0.42s var(--ease), color 0.36s var(--ease);
+    }
+
+    .layout.is-open .lower {
+      padding: 1.625rem var(--pad-x) 1.625rem;
+      cursor: pointer;
+    }
+
+    .layout.is-open.is-tall .lower {
+      padding: 1.375rem var(--pad-x) 1.5rem;
+    }
+
+    .layout.is-open .lower a,
+    .layout.is-open .lower button,
+    .layout.is-open .lower .quote-box {
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       Навигация со скользящим индикатором
+       ========================================================================== */
+    .top-nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-shrink: 0;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .nav-btn {
+      position: relative;
+      font-size: 0.90625rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--dark-muted);
+      padding: 0.25rem 0 0.375rem;
+      transition: color 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    @media (hover: hover) {
+      .nav-btn:hover {
+        color: var(--dark-text);
+      }
+    }
+
+    .nav-btn:active {
+      transform: translateY(1px);
+    }
+
+    .nav-btn.is-active {
+      color: var(--dark-accent);
+      font-weight: 500;
+    }
+
+    .nav-indicator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: max(1.5px, 0.095rem);
+      background-color: var(--dark-accent);
+      opacity: 0;
+      pointer-events: none;
+      transform-origin: left center;
+      transition:
+        transform 0.36s var(--ease-snappy),
+        width 0.36s var(--ease-snappy),
+        opacity 0.22s ease;
+    }
+
+    .nav-indicator.is-visible {
+      opacity: 1;
+    }
+
+    /* Область контента: оптически по центру, со скроллом при переполнении */
+    .content-scroll {
+      margin-top: 2px;
+      margin-left: -6px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px 12px 22px 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 20px), transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 20px), transparent 100%);
+    }
+
+    .content-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .content-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .content-scroll::-webkit-scrollbar-thumb {
+      background-color: var(--scroll-thumb);
+    }
+
+    /* Направленные переходы контента между вкладками */
+    .content-stage {
+      margin: auto 0;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.24s var(--ease), transform 0.34s var(--ease-snappy);
+      will-change: opacity, transform;
+    }
+
+    .content-stage.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .content-stage.enter-from-right {
+      opacity: 0;
+      transform: translate3d(20px, 0, 0);
+      transition: none;
+    }
+
+    .content-stage.enter-from-left {
+      opacity: 0;
+      transform: translate3d(-20px, 0, 0);
+      transition: none;
+    }
+
+    .content-stage.enter-from-bottom {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+      transition: none;
+    }
+
+    .content-stage.exit-to-left {
+      opacity: 0;
+      transform: translate3d(-16px, 0, 0);
+      transition: opacity 0.14s ease, transform 0.16s ease;
+    }
+
+    .content-stage.exit-to-right {
+      opacity: 0;
+      transform: translate3d(16px, 0, 0);
+      transition: opacity 0.14s ease, transform 0.16s ease;
+    }
+
+    .content-stage.exit-to-bottom {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.18s ease, transform 0.2s ease;
+    }
+
+    /* Каскадное появление элементов внутри вкладки */
+    .stagger {
+      opacity: 0;
+      transform: translate3d(0, 7px, 0);
+      transition:
+        opacity 0.28s var(--ease),
+        transform 0.36s var(--ease-snappy);
+      transition-delay: calc(var(--i, 0) * 26ms);
+    }
+
+    .content-stage.is-visible .stagger {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ==========================================================================
+       Типографические раскладки разделов
+       ========================================================================== */
+
+    /* Единая песочная строка-шапка для всех разделов */
+    .section-kicker {
+      margin: 0 0 1rem;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--dark-accent);
+    }
+
+    /* 1. Обо мне */
+    .about-text {
+      margin: 0;
+      max-width: 42.5rem;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--dark-text);
+    }
+
+    /* 2. Проекты (как игры: чистая сетка + панель описания снизу) */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 1.25rem 2.25rem;
+      width: 100%;
+    }
+
+    .project-item {
+      min-width: 0;
+    }
+
+    .project-head {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: baseline;
+      gap: 0.375rem 0.625rem;
+      max-width: 100%;
+    }
+
+    .project-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3125rem;
+      font-size: 0.90625rem;
+      font-weight: 500;
+      color: var(--dark-text);
+      transition: color 0.18s ease, transform 0.2s var(--ease);
+    }
+
+    .project-icon {
+      width: 0.95em;
+      height: 0.95em;
+      flex: 0 0 auto;
+      display: inline-block;
+      color: currentColor;
+      opacity: 0.88;
+      transition: opacity 0.22s ease, transform 0.36s var(--ease);
+    }
+
+    .project-icon--locus .locus-leaf-l,
+    .project-icon--locus .locus-leaf-b {
+      transition: transform 0.38s var(--ease), opacity 0.24s ease;
+    }
+
+    .project-icon--locus .locus-handle {
+      transform-origin: 291px 231px;
+      transition: transform 0.42s var(--ease);
+    }
+
+    .project-icon--aezakami .aez-badge {
+      transform-origin: 256px 256px;
+      transition: transform 0.56s var(--ease);
+    }
+
+    a.project-name.is-active .project-icon--locus,
+    .project-item.is-expanded .project-icon--locus,
+    a.project-name.is-active .project-icon--aezakami,
+    .project-item.is-expanded .project-icon--aezakami {
+      opacity: 1;
+    }
+
+    a.project-name.is-active .project-icon--aezakami .aez-badge,
+    .project-item.is-expanded .project-icon--aezakami .aez-badge {
+      transform: rotate(45deg);
+    }
+
+    a.project-name.is-active .project-icon--locus .locus-handle,
+    .project-item.is-expanded .project-icon--locus .locus-handle {
+      transform: rotate(-13deg) scale(1.06);
+    }
+
+    a.project-name.is-active .project-icon--locus .locus-leaf-l,
+    .project-item.is-expanded .project-icon--locus .locus-leaf-l {
+      transform: translate(-6px, -6px);
+      opacity: 0.82;
+    }
+
+    a.project-name.is-active .project-icon--locus .locus-leaf-b,
+    .project-item.is-expanded .project-icon--locus .locus-leaf-b {
+      transform: translate(6px, 6px);
+    }
+
+    a.project-name.is-active {
+      color: var(--dark-accent);
+      transform: translateY(-1px);
+    }
+
+    .ext-arrow {
+      display: inline-block;
+      font-size: 0.6875rem;
+      color: var(--dark-muted);
+      transition: transform 0.22s var(--ease), color 0.18s ease;
+    }
+
+    .project-mirror {
+      font-size: 0.75rem;
+      color: var(--dark-accent);
+      transition: opacity 0.15s ease;
+    }
+
+    @media (hover: hover) {
+      a.project-name:hover {
+        color: var(--dark-accent);
+        transform: translateY(-1px);
+      }
+
+      a.project-name:hover .project-icon--locus,
+      a.project-name:hover .project-icon--aezakami {
+        opacity: 1;
+      }
+
+      a.project-name:hover .project-icon--aezakami .aez-badge {
+        transform: rotate(45deg);
+      }
+
+      a.project-name:hover .project-icon--locus .locus-handle {
+        transform: rotate(-13deg) scale(1.06);
+      }
+
+      a.project-name:hover .project-icon--locus .locus-leaf-l {
+        transform: translate(-6px, -6px);
+        opacity: 0.82;
+      }
+
+      a.project-name:hover .project-icon--locus .locus-leaf-b {
+        transform: translate(6px, 6px);
+      }
+
+      a:hover > .ext-arrow {
+        color: var(--dark-accent);
+        transform: translate(2px, -2px);
+      }
+
+      .project-mirror:hover {
+        opacity: 0.72;
+      }
+    }
+
+    .project-note {
+      font-size: 0.75rem;
+      color: var(--dark-muted);
+    }
+
+    .project-head-actions {
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      padding-left: 0.7rem;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: baseline;
+      gap: 0.65rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-8px, -50%);
+      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+      z-index: 2;
+    }
+
+    .project-head:hover .project-head-actions,
+    .project-head:focus-within .project-head-actions {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(0, -50%);
+    }
+
+    .project-head-link {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.15rem;
+      font-size: 0.75rem;
+      color: var(--dark-accent);
+      transition: opacity 0.15s ease;
+    }
+
+    @media (hover: hover) {
+      .project-head-link:hover {
+        opacity: 0.72;
+      }
+    }
+
+    .project-panel {
+      margin: 1.625rem 0 0;
+      max-width: 42.5rem;
+      height: 3.6em;
+      font-size: 0.84375rem;
+      line-height: 1.5;
+      color: var(--dark-muted);
+      opacity: 0;
+      transform: translateY(5px);
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+    }
+
+    .project-panel.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .project-panel-name {
+      color: var(--dark-accent);
+      font-weight: 500;
+    }
+
+    .inline-detail {
+      display: none;
+    }
+
+    /* 3. Стек и 4. Ссылки */
+    .two-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem 3.5rem;
+      width: 100%;
+    }
+
+    .kv-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6875rem;
+    }
+
+    .kv-item {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .kv-key {
+      font-size: 0.75rem;
+      color: var(--dark-muted);
+    }
+
+    .kv-val {
+      font-size: 0.875rem;
+      line-height: 1.42;
+      color: var(--dark-text);
+    }
+
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6875rem;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .link-platform {
+      font-size: 0.75rem;
+      color: var(--dark-accent);
+      min-width: 3.75rem;
+      flex-shrink: 0;
+    }
+
+    .link-value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--dark-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      a.link-value:hover {
+        color: var(--dark-accent);
+      }
+    }
+
+    .link-desc {
+      font-size: 0.75rem;
+      color: var(--dark-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-nick {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--dark-text);
+      text-align: left;
+      transition: color 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .copy-nick:hover {
+        color: var(--dark-accent);
+      }
+    }
+
+    .copy-nick-text {
+      display: inline-block;
+      filter: blur(0);
+      will-change: opacity, transform, filter;
+      transition: opacity 0.22s var(--ease), transform 0.28s var(--ease), filter 0.24s var(--ease), color 0.18s ease;
+    }
+
+    .copy-nick.is-copied .copy-nick-text {
+      color: var(--dark-accent);
+    }
+
+    .copy-nick-text.is-out {
+      opacity: 0;
+      transform: translateY(-4px);
+      filter: blur(4px);
+    }
+
+    .copy-nick-text.is-in {
+      opacity: 0;
+      transform: translateY(4px);
+      filter: blur(4px);
+      transition: none;
+    }
+
+    /* 5. Игры */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 1.25rem 2.25rem;
+      width: 100%;
+    }
+
+    .game-item {
+      min-width: 0;
+    }
+
+    .game-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--dark-text);
+      text-align: left;
+      transition: color 0.18s ease, transform 0.2s var(--ease);
+    }
+
+    button.game-title.is-active {
+      color: var(--dark-accent);
+      transform: translateY(-1px);
+    }
+
+    .game-dot {
+      width: 0.25rem;
+      height: 0.25rem;
+      background-color: var(--dark-accent);
+      opacity: 0.65;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--ease), opacity 0.18s ease;
+    }
+
+    button.game-title.is-active .game-dot {
+      opacity: 1;
+      transform: scale(1.35);
+    }
+
+    @media (hover: hover) {
+      button.game-title:hover {
+        color: var(--dark-accent);
+        transform: translateY(-1px);
+      }
+
+      button.game-title:hover .game-dot {
+        opacity: 1;
+        transform: scale(1.35);
+      }
+    }
+
+    .game-panel {
+      margin: 1.625rem 0 0;
+      max-width: 42.5rem;
+      height: 5.2em;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+    }
+
+    .game-panel.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .game-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.625rem;
+      margin-bottom: 0.375rem;
+    }
+
+    .game-panel-title {
+      font-size: 0.84375rem;
+      font-weight: 500;
+      color: var(--dark-text);
+    }
+
+    .game-ign {
+      font-size: 0.78125rem;
+      color: var(--dark-accent);
+    }
+
+    .game-details {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.125rem;
+    }
+
+    .game-detail {
+      font-size: 0.78125rem;
+      line-height: 1.45;
+      color: var(--dark-muted);
+    }
+
+    /* 6. Черты и 7. DNI */
+    .type-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.625rem 0.625rem;
+      width: 100%;
+      font-size: 0.96875rem;
+      line-height: 1.5;
+      color: var(--dark-text);
+    }
+
+    .flow-chunk {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.625rem;
+    }
+
+    .flow-dot {
+      color: var(--dark-muted);
+      user-select: none;
+    }
+
+    .trait-item,
+    .dni-item {
+      display: inline-block;
+      text-align: left;
+      transition: color 0.18s ease, transform 0.2s var(--ease), opacity 0.18s ease;
+    }
+
+    .trait-item.is-active {
+      color: var(--dark-accent);
+      transform: translateY(-1px);
+    }
+
+    .dni-item.is-active {
+      color: var(--dark-muted);
+      text-decoration: line-through;
+    }
+
+    @media (hover: hover) {
+      .trait-item:hover {
+        color: var(--dark-accent);
+        transform: translateY(-1px);
+      }
+
+      .dni-item:hover {
+        color: var(--dark-muted);
+        text-decoration: line-through;
+      }
+    }
+
+    .flow-explain {
+      margin: 1.375rem 0 0;
+      max-width: 35rem;
+      height: 3.4em;
+      font-size: 0.84375rem;
+      line-height: 1.5;
+      color: var(--dark-muted);
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+    }
+
+    .flow-explain.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .flow-explain-key {
+      color: var(--dark-accent);
+    }
+
+    /* ==========================================================================
+       Нижняя тёплая кремовая зона
+       ========================================================================== */
+    .lower-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.75rem, 4.4vw, 4.5rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      color: var(--light-text);
+      transition: font-size 0.42s var(--ease);
+    }
+
+    .layout.is-open .hero-title {
+      font-size: clamp(1.375rem, 3.1vw, 3.1rem);
+    }
+
+    .quote-box {
+      margin: 0.375rem 0 0;
+      max-width: 20rem;
+      font-size: 0.84375rem;
+      line-height: 1.48;
+      color: var(--light-muted);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      filter: blur(0);
+      will-change: opacity, transform, filter;
+      transition: opacity 0.26s var(--ease), transform 0.32s var(--ease), filter 0.28s var(--ease), color 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .quote-box:hover {
+        color: var(--light-text);
+      }
+    }
+
+    .quote-box.is-out {
+      opacity: 0;
+      transform: translateY(-5px);
+      filter: blur(5px);
+    }
+
+    .quote-box.is-in {
+      opacity: 0;
+      transform: translateY(5px);
+      filter: blur(5px);
+      transition: none;
+    }
+
+    .lower-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    .footer-meta {
+      min-width: 0;
+      max-width: 100%;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--light-muted);
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+      transition: color 0.18s ease, opacity 0.22s ease;
+    }
+
+    @media (hover: hover) {
+      .footer-meta:hover {
+        color: var(--light-text);
+      }
+    }
+
+    .footer-meta-text {
+      display: block;
+      min-width: 0;
+      padding: 3px 0;
+      margin: -3px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      filter: blur(0);
+      will-change: opacity, transform, filter;
+      transition: opacity 0.22s var(--ease), transform 0.28s var(--ease), filter 0.24s var(--ease);
+    }
+
+    .footer-meta-text.is-out {
+      opacity: 0;
+      transform: translateY(-4px);
+      filter: blur(4px);
+    }
+
+    .footer-meta-text.is-in {
+      opacity: 0;
+      transform: translateY(4px);
+      filter: blur(4px);
+      transition: none;
+    }
+
+    .clock-colon {
+      display: inline-block;
+      animation: colon-blink 2s steps(1, end) infinite;
+    }
+
+    @keyframes colon-blink {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.28; }
+    }
+
+    .logo-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--light-text);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: color 0.18s ease, transform 0.28s var(--ease);
+    }
+
+    @media (hover: hover) {
+      .logo-btn:hover {
+        color: var(--light-accent);
+        transform: scale(1.06);
+      }
+    }
+
+    .logo-btn:active {
+      transform: scale(0.95);
+    }
+
+    .logo-btn.is-gd-jump .logo-glyph {
+      animation: gd-jump 0.56s var(--ease);
+    }
+
+    .logo-btn.is-pulse .logo-glyph {
+      animation: logo-pulse 0.48s var(--ease);
+    }
+
+    :root.is-birthday .logo-btn {
+      color: var(--light-accent);
+    }
+
+    @keyframes gd-jump {
+      0% { transform: translateY(0) rotate(var(--gd-from, 0deg)); }
+      45% { transform: translateY(-20px) rotate(var(--gd-mid, 45deg)); }
+      100% { transform: translateY(0) rotate(var(--gd-to, 90deg)); }
+    }
+
+    @keyframes logo-pulse {
+      0%, 100% { transform: rotate(var(--gd-to, 0deg)) scale(1); }
+      45% { transform: rotate(var(--gd-to, 0deg)) scale(1.22); }
+    }
+
+    .logo-glyph {
+      display: block;
+      width: 2.375rem;
+      height: 2.1875rem;
+      padding: 2px;
+      margin: -2px;
+      background-color: currentColor;
+      background-clip: content-box;
+      -webkit-mask: url("logo-glyph.svg") no-repeat center / 92% 92%;
+      mask: url("logo-glyph.svg") no-repeat center / 92% 92%;
+      -webkit-mask-origin: content-box;
+      mask-origin: content-box;
+      -webkit-mask-clip: content-box;
+      mask-clip: content-box;
+      backface-visibility: hidden;
+    }
+
+    .bday-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Пасхалки: швейцарская сетка, 25-й кадр, Ace Attorney OBJECTION!, Persona 5 Joker Cut-In */
+    .swiss-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.28s var(--ease);
+      background-image:
+        linear-gradient(to right, var(--dark-accent) 0 1px, transparent 1px),
+        linear-gradient(to left, var(--dark-accent) 0 1px, transparent 1px),
+        linear-gradient(to right, transparent calc(50% - 0.5px), var(--dark-accent) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(to right, transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3), var(--dark-accent) calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3) calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3 + 1px), transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) / 3 + 1px)),
+        linear-gradient(to right, transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3), var(--dark-accent) calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3) calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3 + 1px), transparent calc(var(--pad-x) + (100% - var(--pad-x) * 2) * 2 / 3 + 1px));
+      background-position: var(--pad-x) 0, calc(100% - var(--pad-x)) 0, 0 0, 0 0, 0 0;
+      background-size: 1px 100%, 1px 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    :root.has-swiss-grid .swiss-grid {
+      opacity: 0.16;
+    }
+
+    .quote-box.is-frame25 {
+      background-color: var(--light-text);
+      color: var(--light-bg);
+    }
+
+    .quote-box.is-konami {
+      white-space: pre-line;
+      max-width: 26.25rem;
+      font-size: 0.75rem;
+      line-height: 1.55;
+    }
+
+    .layout.is-aa-shake {
+      animation: aa-shake 0.28s linear;
+    }
+
+    @keyframes aa-shake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-7px, 4px, 0); }
+      30% { transform: translate3d(7px, -5px, 0); }
+      48% { transform: translate3d(-5px, -3px, 0); }
+      66% { transform: translate3d(5px, 4px, 0); }
+      84% { transform: translate3d(-3px, 2px, 0); }
+    }
+
+    .aa-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .aa-flash {
+      position: absolute;
+      inset: 0;
+      background-color: #ffffff;
+      animation: aa-flash 0.2s ease-out forwards;
+    }
+
+    @keyframes aa-flash {
+      0% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+
+    .aa-img {
+      position: relative;
+      width: min(84vw, 540px);
+      height: auto;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.36));
+      animation: aa-slam 1.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes aa-slam {
+      0% { opacity: 0; transform: scale(1.48) rotate(-3deg); }
+      8% { opacity: 1; transform: scale(0.95) rotate(0.5deg); }
+      14% { opacity: 1; transform: scale(1.02) rotate(0deg); }
+      20%, 84% { opacity: 1; transform: scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.06) rotate(0deg); }
+    }
+
+    .p5-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .p5-flash {
+      position: absolute;
+      inset: 0;
+      background-color: #ffffff;
+      animation: p5-flash 0.22s ease-out forwards;
+    }
+
+    @keyframes p5-flash {
+      0% { opacity: 0.85; background-color: #ffffff; }
+      28% { opacity: 0.32; background-color: #e60012; }
+      100% { opacity: 0; background-color: #e60012; }
+    }
+
+    .p5-svg {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: visible;
+      transform-origin: center center;
+      animation: p5-cutin-master 1.72s linear forwards;
+      will-change: clip-path, transform, opacity;
+    }
+
+    @media (max-aspect-ratio: 4/3) {
+      .p5-svg {
+        position: relative;
+        inset: auto;
+        width: 106vw;
+        height: auto;
+      }
+    }
+
+    /* 1) Резкий диагональный прорез слева направо, 2) ударный холд, 3) схлопывание в линию */
+    @keyframes p5-cutin-master {
+      0% {
+        opacity: 1;
+        clip-path: inset(0 100% 0 0);
+        transform: scale(1.04) translate3d(0, 0, 0);
+      }
+      7% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scale(1) translate3d(-4px, 3px, 0);
+      }
+      10% {
+        transform: scale(1) translate3d(4px, -3px, 0);
+      }
+      13% {
+        transform: scale(1) translate3d(-2px, 2px, 0);
+      }
+      16%, 84% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+      94% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scaleY(0.04) scaleX(1.06) translate3d(40px, 0, 0);
+      }
+      100% {
+        opacity: 0;
+        clip-path: inset(0 0 0 100%);
+        transform: scaleY(0) scaleX(1.1) translate3d(120px, 0, 0);
+      }
+    }
+
+    .p5-edge-top {
+      animation: p5-edge-top 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-edge-top {
+      0% { transform: translateY(48px); }
+      9% { transform: translateY(-6px); }
+      15%, 84% { transform: translateY(0); }
+      96%, 100% { transform: translateY(56px); }
+    }
+
+    .p5-edge-bot {
+      animation: p5-edge-bot 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-edge-bot {
+      0% { transform: translateY(-48px); }
+      9% { transform: translateY(6px); }
+      15%, 84% { transform: translateY(0); }
+      96%, 100% { transform: translateY(-56px); }
+    }
+
+    .p5-splatters {
+      animation: p5-splatters 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-splatters {
+      0%, 5% { opacity: 0; transform: scale(0.86) translate3d(-30px, 12px, 0); }
+      12% { opacity: 1; transform: scale(1.03) translate3d(4px, -2px, 0); }
+      18%, 84% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: scale(0.92) translate3d(40px, -16px, 0); }
+    }
+
+    .p5-joker-wrap {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: p5-joker-slide 1.72s cubic-bezier(0.1, 0.94, 0.2, 1) forwards;
+    }
+
+    @keyframes p5-joker-slide {
+      0% { transform: translate3d(160px, 18px, 0) scale(1.18); }
+      10% { transform: translate3d(0, 0, 0) scale(1.02); }
+      84% { transform: translate3d(-22px, -4px, 0) scale(1.07); }
+      100% { transform: translate3d(-140px, -18px, 0) scale(1.1); }
+    }
+
+    .p5-streaks {
+      animation: p5-streaks-move 0.42s linear infinite;
+    }
+
+    @keyframes p5-streaks-move {
+      0% { transform: translate3d(240px, -48px, 0); }
+      100% { transform: translate3d(-240px, 48px, 0); }
+    }
+
+    .p5-buchi {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: p5-buchi-pop 1.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes p5-buchi-pop {
+      0%, 7% { opacity: 0; transform: scale(1.75) rotate(8deg) translate3d(50px, -30px, 0); }
+      13% { opacity: 1; transform: scale(0.93) rotate(-1.5deg) translate3d(-4px, 3px, 0); }
+      17% { opacity: 1; transform: scale(1.03) rotate(0.5deg) translate3d(2px, -2px, 0); }
+      21%, 84% { opacity: 1; transform: scale(1) rotate(0deg) translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: scale(1.15) translate3d(40px, -20px, 0); }
+    }
+
+    /* ==========================================================================
+       Адаптивность
+       ========================================================================== */
+    /* Большие дисплеи и ultrawide: плавный масштаб от меньшей стороны окна */
+    @media (min-width: 1500px) and (min-height: 820px) {
+      html {
+        font-size: clamp(16px, min(1.04vw, 2.02vh), 22px);
+      }
+    }
+
+    @media (max-width: 960px) {
+      :root {
+        --pad-x: 32px;
+      }
+
+      .upper {
+        padding-top: 28px;
+        padding-bottom: 20px;
+      }
+
+      .lower {
+        padding-top: 28px;
+        padding-bottom: 26px;
+      }
+
+      .layout.is-open .lower,
+      .layout.is-open.is-tall .lower {
+        padding-top: 18px;
+        padding-bottom: 20px;
+      }
+
+      .projects-grid,
+      .games-grid {
+        gap: 18px 24px;
+      }
+
+      .project-panel,
+      .flow-explain {
+        height: 4.8em;
+      }
+
+      .game-panel {
+        height: 6.4em;
+      }
+    }
+
+    /* Тач-устройства любого размера (телефоны, Galaxy Fold, планшеты) */
+    @media (hover: none), (pointer: coarse), (max-width: 640px) {
+      .content-stage {
+        margin: 0;
+      }
+
+      .project-panel,
+      .game-panel,
+      .flow-explain,
+      .project-head-actions {
+        display: none;
+      }
+
+      .type-flow {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 14px 24px;
+      }
+
+      .flow-chunk {
+        display: block;
+      }
+
+      .flow-dot {
+        display: none;
+      }
+
+      .inline-explain-text {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--dark-muted);
+      }
+
+      .inline-detail {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows 0.26s var(--ease), opacity 0.2s ease;
+      }
+
+      .inline-detail-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      .is-inline-open > .inline-detail {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .is-inline-swapping > .inline-detail {
+        transition: grid-template-rows 0.24s var(--ease) 0.18s, opacity 0.12s ease;
+      }
+
+      .inline-project-desc {
+        margin: 6px 0 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--dark-muted);
+      }
+
+      .inline-project-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 16px;
+      }
+
+      .inline-project-open {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        margin-top: 8px;
+        padding: 4px 0;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--dark-accent);
+      }
+
+      .inline-game-box > :first-child {
+        margin-top: 6px;
+      }
+
+      .inline-game-box .game-ign {
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      .inline-game-box .game-details {
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .flow-explain {
+        margin-top: 16px;
+        height: auto;
+        min-height: 3em;
+      }
+
+      /* Увеличенные зоны тапа (меню остаётся сверху) */
+      .nav-btn {
+        padding: 10px 4px 12px;
+      }
+
+      .game-title,
+      .project-name,
+      .link-value,
+      .copy-nick,
+      .trait-item,
+      .dni-item {
+        padding: 5px 0;
+      }
+
+      .link-value {
+        border-bottom: 1px solid transparent;
+      }
+
+      .copy-nick,
+      button.trait-item,
+      button.dni-item {
+        border-bottom: 1px solid var(--touch-underline);
+      }
+
+      .nav-btn:active,
+      button.game-title:active,
+      .project-name:active,
+      .inline-project-open:active,
+      .copy-nick:active,
+      .trait-item:active,
+      .dni-item:active,
+      .quote-box:active {
+        opacity: 0.62;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --pad-x: 22px;
+      }
+
+      .upper {
+        flex-basis: 36%;
+        padding-top: 24px;
+        padding-bottom: 16px;
+      }
+
+      .layout.is-open .upper {
+        flex-basis: 64%;
+      }
+
+      .layout.is-open.is-tall .upper {
+        flex-basis: 70%;
+      }
+
+      .top-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 6px 16px;
+      }
+
+      .nav-btn {
+        font-size: 14px;
+      }
+
+      .content-scroll {
+        margin-top: 0;
+      }
+
+      .section-kicker {
+        margin-bottom: 10px;
+      }
+
+      .projects-grid,
+      .games-grid,
+      .type-flow {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .two-cols {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .link-row {
+        flex-wrap: wrap;
+        gap: 2px 10px;
+      }
+
+      .link-desc {
+        white-space: normal;
+      }
+
+      .kv-item {
+        grid-template-columns: 78px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .flow-explain {
+        margin-top: 14px;
+      }
+
+      .lower {
+        flex: 1 1 auto;
+        padding-top: 24px;
+        padding-bottom: 22px;
+      }
+
+      .layout.is-open .lower,
+      .layout.is-open.is-tall .lower {
+        padding-top: 16px;
+        padding-bottom: 18px;
+      }
+
+      .lower-main {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .hero-title {
+        font-size: clamp(24px, 7.2vw, 36px);
+      }
+
+      .layout.is-open .hero-title {
+        font-size: clamp(19px, 5.4vw, 26px);
+      }
+
+      .quote-box {
+        margin-top: 0;
+        max-width: 100%;
+        font-size: 13px;
+      }
+
+      .layout.is-open .quote-box {
+        display: none;
+      }
+
+      .lower-footer {
+        gap: 16px;
+      }
+
+      .footer-meta {
+        font-size: 12.5px;
+      }
+
+      .logo-glyph {
+        width: 32px;
+        height: 30px;
+      }
+    }
+
+    @media (max-height: 480px) {
+      .upper {
+        padding: 16px var(--pad-x) 12px;
+      }
+
+      .layout.is-open .upper {
+        flex-basis: 70%;
+      }
+
+      .lower {
+        padding: 14px var(--pad-x) 14px;
+      }
+
+      .layout.is-open .lower {
+        flex-basis: 30%;
+        padding: 10px var(--pad-x) 10px;
+      }
+
+      .layout.is-open .quote-box {
+        display: none;
+      }
+
+      .hero-title {
+        font-size: clamp(20px, 4vw, 30px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* ========== PLAYGROUND (скрытая комната, 3 клика по часам) ========== */
+    .pg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      background: var(--dark-bg);
+      color: var(--dark-text);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.28s var(--ease), transform 0.34s var(--ease);
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .pg-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .pg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 28px var(--pad-x) 14px;
+      flex: 0 0 auto;
+    }
+
+    .pg-nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 4px;
+    }
+
+    .pg-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pg-tab {
+      position: relative;
+      flex: 0 0 auto;
+      background: none;
+      border: 0;
+      padding: 4px 0 6px;
+      font: 400 0.875rem/1.2 'Lytkin', sans-serif;
+      color: var(--dark-muted);
+      cursor: pointer;
+      transition: color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .pg-tab.is-active,
+    .pg-tab:hover {
+      color: var(--dark-accent);
+    }
+
+    .pg-tab-ind {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--dark-accent);
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.3s var(--ease), width 0.3s var(--ease);
+      pointer-events: none;
+    }
+
+    .pg-close {
+      flex: 0 0 auto;
+      background: none;
+      border: 0;
+      padding: 6px 0;
+      font: 400 0.84rem/1 'Lytkin', sans-serif;
+      color: var(--dark-muted);
+      cursor: pointer;
+      transition: color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .pg-close:hover {
+      color: var(--dark-accent);
+    }
+
+    .pg-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .pg-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 12px var(--pad-x) 24px;
+      flex: 0 0 auto;
+      background: var(--dark-bg);
+    }
+
+    .pg-stat {
+      font: 400 0.8125rem/1.2 'Lytkin', sans-serif;
+      color: var(--dark-muted);
+      min-height: 1.2em;
+    }
+
+    .pg-logo-exit {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      color: var(--dark-accent);
+      opacity: 0.82;
+      transition: opacity 0.18s ease, transform 0.25s var(--ease);
+    }
+
+    .pg-logo-exit:hover {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    .pg-action-btn {
+      background: none;
+      border: 0;
+      padding: 6px 0;
+      font: 400 0.84rem/1.2 'Lytkin', sans-serif;
+      color: var(--dark-accent);
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+
+    .pg-action-btn:hover {
+      opacity: 0.72;
+    }
+
+    .pg-action-btn.is-muted {
+      color: var(--dark-muted);
+    }
+
+    /* 1. Ритм (минимальный osu) */
+    .pg-rhythm {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 0 var(--pad-x);
+    }
+
+    .pg-rhythm-pick {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 44rem;
+      width: 100%;
+      gap: 0.45rem;
+    }
+
+    .pg-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .pg-mode-btn {
+      background: none;
+      border: 0;
+      padding: 0 0 3px;
+      font: 400 0.84rem/1.2 'Lytkin', sans-serif;
+      color: var(--dark-muted);
+      cursor: pointer;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .pg-mode-btn:hover {
+      color: var(--dark-text);
+    }
+
+    .pg-mode-btn.is-active {
+      color: var(--dark-accent);
+      border-bottom-color: var(--dark-accent);
+    }
+
+    .pg-track-btn {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.25rem;
+      width: 100%;
+      background: none;
+      border: 0;
+      padding: 0.55rem 0;
+      text-align: left;
+      font: 400 clamp(0.95rem, 1.8vw, 1.18rem)/1.3 'Lytkin', sans-serif;
+      color: var(--dark-text);
+      cursor: pointer;
+      transition: color 0.16s ease, transform 0.2s var(--ease);
+    }
+
+    .pg-track-btn:hover {
+      color: var(--dark-accent);
+      transform: translateX(6px);
+    }
+
+    .pg-track-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--dark-muted);
+      flex: 0 0 auto;
+    }
+
+    .pg-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      line-height: 0;
+    }
+
+    .pg-star {
+      width: 11px;
+      height: 11px;
+      fill: var(--dark-muted);
+      opacity: 0.26;
+    }
+
+    .pg-star.is-on {
+      fill: var(--dark-accent);
+      opacity: 0.92;
+    }
+
+    .pg-rhythm-play {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .pg-rhythm-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      z-index: 4;
+      pointer-events: auto;
+    }
+
+    .pg-rhythm-title {
+      font-size: 0.82rem;
+      color: var(--dark-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pg-rhythm-controls {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      flex: 0 0 auto;
+    }
+
+    .pg-rhythm-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 2.15rem;
+      height: 2px;
+      background: rgba(229, 195, 142, 0.16);
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .pg-rhythm-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--dark-accent);
+    }
+
+    .pg-rhythm-canvas {
+      position: absolute;
+      inset: 2.4rem 0 0;
+      width: 100%;
+      height: calc(100% - 2.4rem);
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .pg-rhythm-done {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.75rem;
+      z-index: 5;
+    }
+
+    .pg-rhythm-score {
+      font: 500 clamp(2.1rem, 6vw, 4rem)/1.05 'Unbounded', sans-serif;
+      color: var(--dark-accent);
+      letter-spacing: -0.02em;
+    }
+
+    .pg-rhythm-sub {
+      font-size: 0.92rem;
+      color: var(--dark-text);
+    }
+
+    /* 2. Гравитация */
+    .pg-gravity-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .pg-gravity-canvas:active {
+      cursor: grabbing;
+    }
+
+    .pg-corner-actions {
+      position: absolute;
+      top: 0;
+      right: var(--pad-x);
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      z-index: 5;
+    }
+
+    /* 3. Плакат */
+    .pg-poster-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 4. Граница и палитры */
+    .pg-split-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pg-split-top {
+      flex: 0 0 46%;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 var(--pad-x) 24px;
+      background: var(--dark-bg);
+      color: var(--dark-text);
+    }
+
+    .pg-split-svg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 26%;
+      width: 100%;
+      height: 40%;
+      z-index: 4;
+      touch-action: none;
+      cursor: ns-resize;
+      overflow: visible;
+    }
+
+    .pg-split-bot {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 36px var(--pad-x) 24px;
+      background: var(--light-bg);
+      color: var(--light-text);
+      gap: 1.1rem;
+    }
+
+    .pg-split-note {
+      font: 500 clamp(1.25rem, 3.2vw, 2.2rem)/1.12 'Unbounded', sans-serif;
+      color: var(--dark-accent);
+      letter-spacing: -0.02em;
+    }
+
+    .pg-palettes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem 1.75rem;
+      align-items: center;
+    }
+
+    .pg-pal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      font: 400 0.875rem/1.2 'Lytkin', sans-serif;
+      color: var(--light-text);
+      cursor: pointer;
+      transition: opacity 0.16s ease, transform 0.2s var(--ease);
+    }
+
+    .pg-pal-btn:hover {
+      opacity: 0.72;
+      transform: translateY(-1px);
+    }
+
+    .pg-pal-swatch {
+      display: inline-flex;
+      width: 24px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .pg-pal-swatch > span {
+      flex: 1 1 50%;
+      height: 100%;
+    }
+
+    .pg-pal-btn.is-active {
+      color: var(--light-accent);
+      font-weight: 500;
+    }
+
+    /* 5. Точки (пупырка) */
+    .pg-dots-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px var(--pad-x);
+      gap: 1.25rem;
+    }
+
+    .pg-dots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+
+    .pg-dot {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 0;
+      padding: 0;
+      background: var(--dark-accent);
+      opacity: 0.9;
+      cursor: pointer;
+      transform: scale(1);
+      transition: transform 0.18s var(--ease), opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .pg-dot:hover {
+      transform: scale(1.08);
+    }
+
+    .pg-dot.is-popped {
+      background: var(--dark-muted);
+      opacity: 0.26;
+      transform: scale(0.62);
+    }
+
+    /* 6. Мысль */
+    .pg-thought-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 var(--pad-x);
+      cursor: pointer;
+      gap: 1.25rem;
+    }
+
+    .pg-thought-text {
+      max-width: 34ch;
+      font: 500 clamp(1.35rem, 3.6vw, 2.5rem)/1.22 'Unbounded', sans-serif;
+      color: var(--dark-text);
+      letter-spacing: -0.02em;
+      transition: opacity 0.22s ease, transform 0.28s var(--ease);
+    }
+
+    .pg-thought-text.is-swap {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* 7. Знак */
+    .pg-sign-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 0 var(--pad-x);
+      text-align: center;
+    }
+
+    .pg-sign-btn {
+      background: none;
+      border: 0;
+      padding: 16px;
+      cursor: pointer;
+      color: var(--dark-accent);
+      display: inline-flex;
+      transform-origin: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pg-sign-glyph {
+      display: block;
+      width: clamp(92px, 18vw, 154px);
+      height: clamp(86px, 17vw, 144px);
+      background: currentColor;
+      -webkit-mask: url("logo-glyph.svg") no-repeat center / contain;
+      mask: url("logo-glyph.svg") no-repeat center / contain;
+    }
+
+    .pg-sign-count {
+      font: 500 clamp(1.4rem, 3.5vw, 2.2rem)/1 'Unbounded', sans-serif;
+      color: var(--dark-text);
+    }
+
+    .pg-sign-note {
+      font-size: 0.92rem;
+      color: var(--dark-muted);
+      min-height: 1.4em;
+    }
+
+    @media (max-width: 640px) {
+      .pg-top {
+        padding: 18px var(--pad-x) 10px;
+      }
+
+      .pg-foot {
+        padding: 10px var(--pad-x) 18px;
+      }
+
+      .pg-dots-grid {
+        grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+        gap: 10px;
+      }
+
+      .pg-track-btn {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout" id="layout">
+    <section class="upper" aria-label="навигация и разделы">
+      <nav class="top-nav" id="top-nav" aria-label="разделы сайта">
+        <button class="nav-btn" type="button" data-section="about" aria-expanded="false">обо мне</button>
+        <button class="nav-btn" type="button" data-section="projects" aria-expanded="false">проекты</button>
+        <button class="nav-btn" type="button" data-section="stack" aria-expanded="false">стек</button>
+        <button class="nav-btn" type="button" data-section="links" aria-expanded="false">ссылки</button>
+        <button class="nav-btn" type="button" data-section="games" aria-expanded="false">игры</button>
+        <button class="nav-btn" type="button" data-section="traits" aria-expanded="false">черты</button>
+        <button class="nav-btn" type="button" data-section="dni" aria-expanded="false">табу</button>
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+      </nav>
+
+      <div class="content-scroll" id="content-scroll">
+        <div class="content-stage" id="content-stage" role="region" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="lower" id="lower" aria-label="приветствие и цитата">
+      <div class="lower-main">
+        <h1 class="hero-title">привет, я квалби</h1>
+        <p
+          class="quote-box"
+          id="quote-box"
+          role="button"
+          tabindex="0"
+          title="нажмите, чтобы сменить фразу"
+          aria-label="статус и цитаты, нажмите чтобы сменить"
+        ></p>
+      </div>
+
+      <footer class="lower-footer">
+        <button class="footer-meta" id="footer-meta" type="button" aria-label="московское время"><span class="footer-meta-text" id="footer-meta-text"></span></button>
+        <button
+          class="logo-btn"
+          id="logo-reset"
+          type="button"
+          title="свернуть открытый раздел"
+          aria-label="квалби — вернуться на пустой экран"
+        >
+          <span class="logo-glyph" aria-hidden="true"></span>
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <span class="sr-only" id="live-status" aria-live="polite"></span>
+  <div class="swiss-grid" aria-hidden="true"></div>
+  <canvas class="bday-canvas" id="bday-canvas" aria-hidden="true"></canvas>
+  <div id="easter-stage" aria-hidden="true"></div>
+
+  <div class="pg-overlay" id="pg-overlay" role="dialog" aria-modal="true" aria-label="песочница" hidden>
+    <div class="pg-top">
+      <div class="pg-nav" id="pg-nav" role="tablist" aria-label="разделы песочницы">
+        <button class="pg-tab is-active" type="button" role="tab" data-pg="rhythm">ритм</button>
+        <button class="pg-tab" type="button" role="tab" data-pg="gravity">гравитация</button>
+        <button class="pg-tab" type="button" role="tab" data-pg="poster">плакат</button>
+        <button class="pg-tab" type="button" role="tab" data-pg="split">граница</button>
+        <button class="pg-tab" type="button" role="tab" data-pg="dots">точки</button>
+        <button class="pg-tab" type="button" role="tab" data-pg="thought">мысль</button>
+        <button class="pg-tab" type="button" role="tab" data-pg="sign">знак</button>
+        <span class="pg-tab-ind" id="pg-tab-ind" aria-hidden="true"></span>
+      </div>
+      <button class="pg-close" id="pg-close" type="button">назад</button>
+    </div>
+    <div class="pg-stage" id="pg-stage"></div>
+    <div class="pg-foot">
+      <span class="pg-stat" id="pg-stat"></span>
+      <button class="pg-logo-exit" id="pg-logo-exit" type="button" aria-label="выйти из песочницы">
+        <span class="logo-glyph" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <script src="classic/old-data.js"></script><script>
+    (() => {
+      const DATA = typeof BIO_DATA !== 'undefined' ? BIO_DATA : {};
+
+      const QUOTES = [
+        ['Детали — не просто детали. Они и есть дизайн', 'Чарльз Имз'],
+        ['Простота — это высшая степень изощрённости', 'Леонардо да Винчи'],
+        ['Совершенство достигается не тогда, когда нечего добавить, а тогда, когда нечего убрать', 'Антуан де Сент-Экзюпери'],
+        ['Стиль — это способ сказать, кто ты есть, без слов', 'Рэйчел Зоуи'],
+        ['Творчество — это просто создание связей между вещами', 'Стив Джобс'],
+        ['Будь собой; все остальные роли уже заняты', 'Оскар Уайльд'],
+        ['Великие дела совершаются не силой, а упорством и любопытством', 'Сэмюэл Джонсон'],
+        ['Начни с того, что необходимо, затем делай то, что возможно — и внезапно ты сделаешь невозможное', 'Франциск Ассизский'],
+        ['Хороший дизайн виден сразу. Отличный дизайн незаметен', 'Джо Спарано'],
+        ['Любопытство — фитиль в свече обучения', 'Уильям Артур Уорд'],
+        ['Маленькие детали создают совершенство, но совершенство — не маленькая деталь', 'Микеланджело'],
+        ['Чтобы быть незаменимым, нужно всё время меняться', 'Коко Шанель'],
+        ['Логика приведёт вас из пункта А в пункт Б. Воображение приведёт вас куда угодно', 'Альберт Эйнштейн'],
+        ['Хаос в комнате — порядок в голове', 'Альберт Эйнштейн'],
+        ['Лучший способ предсказать будущее — создать его', 'Питер Друкер'],
+        ['Дизайн — это не то, как предмет выглядит и воспринимается. Дизайн — это то, как он работает', 'Стив Джобс'],
+        ['Вдохновение существует, но оно должно застать вас за работой', 'Пабло Пикассо'],
+        ['Твори так, чтобы твоя работа говорила за тебя громче слов', 'Бэнкси'],
+        ['Не бойтесь совершенства — вам его никогда не достичь', 'Сальвадор Дали'],
+        ['Порядок нужен глупцам, гений властвует над хаосом', 'Альберт Эйнштейн'],
+        ['Всё, что вы можете вообразить — реально', 'Пабло Пикассо'],
+        ['Каждая великая мечта начинается с мечтателя', 'Гарриет Табмен'],
+        ['Сделай шаг, и дорога появится сама собой', 'Стив Джобс'],
+        ['Главное — не смотреть на мир глазами других людей', 'Йоджи Ямамото'],
+        ['Время никогда не ждёт — оно ведёт всех к одному финалу, поэтому цени каждый день', 'Игорь'],
+        ['Худшие времена — это именно те моменты, когда адвокат должен улыбаться', 'Мия Фей'],
+        ['Ты можешь это сделать. Просто дыши', 'Мэделин'],
+        ['В тёмные времена разве звёзды должны гаснуть?', 'Синди Череп'],
+        ['Вселенная есть, и мы есть', 'Солонум']
+      ];
+
+      const VALID_SECTIONS = ['about', 'projects', 'stack', 'links', 'games', 'traits', 'dni'];
+      const TALL_SECTIONS = new Set(['links', 'games']);
+
+      const TRAIT_NOTES = DATA.traitNotes || {};
+      const DNI_NOTES = DATA.dniNotes || {};
+
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      }[c]));
+
+      const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function getProjectsList() {
+        const list = Array.isArray(DATA.projects) ? DATA.projects.slice() : [];
+        (DATA.posts || []).forEach((p) => {
+          list.push({ name: p.title || 'пост', desc: p.excerpt || p.date || '', url: p.url || '' });
+        });
+        return list;
+      }
+
+      function parseBirthday() {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(DATA.birthday || ''));
+        if (!m) return { year: null, month: 1, day: 11 };
+        return { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
+      }
+
+      function formatAgeYears(n) {
+        const mod100 = n % 100;
+        const mod10 = n % 10;
+        if (mod100 >= 11 && mod100 <= 14) return `${n} лет`;
+        if (mod10 === 1) return `${n} год`;
+        if (mod10 >= 2 && mod10 <= 4) return `${n} года`;
+        return `${n} лет`;
+      }
+
+      function getAgeLabel(now = new Date()) {
+        const b = parseBirthday();
+        if (b.year) {
+          const p = getMskParts(now);
+          const y = Number(p.year);
+          const m = Number(p.month);
+          const d = Number(p.day);
+          let age = y - b.year;
+          if (m < b.month || (m === b.month && d < b.day)) age -= 1;
+          if (age > 0) return formatAgeYears(age);
+        }
+        const fallback = String(DATA.years || '').split(' ')[0];
+        return fallback ? formatAgeYears(Number(fallback)) : String(DATA.years || '');
+      }
+
+      const PROJECT_ICONS = {
+        locus: '<svg class="project-icon project-icon--locus" viewBox="72 72 384 360" aria-hidden="true"><path class="locus-leaf-l" fill="currentColor" d="M 199.36 87.36 C 185.87 92.39, 174.50 102.15, 162.24 109.76 C 138.38 126.96, 106.86 138.41, 95.36 168.00 C 93.86 172.64, 92.86 177.40, 91.52 182.08 C 90.03 251.22, 91.27 321.00, 92.16 390.08 C 93.84 398.20, 98.00 406.86, 106.56 409.92 C 110.09 410.89, 113.94 410.48, 117.44 409.60 C 121.39 407.71, 124.25 404.69, 128.00 402.56 C 163.33 372.80, 202.65 341.09, 216.32 295.36 C 217.29 289.60, 218.59 283.92, 219.20 278.08 C 218.75 218.93, 220.08 159.81, 219.20 100.80 C 218.84 99.72, 217.82 98.79, 217.92 97.60 C 214.97 90.07, 207.08 86.46, 199.36 87.36 Z"/><path class="locus-leaf-b" fill="currentColor" d="M 119.36 413.76 C 128.03 415.42, 137.12 413.63, 145.92 414.40 C 181.14 413.63, 217.07 414.32, 252.16 414.08 C 256.85 414.08, 261.55 414.08, 266.24 414.08 C 303.31 416.21, 339.36 401.49, 362.56 372.16 C 368.30 365.36, 373.17 357.95, 377.28 350.08 C 383.23 340.19, 388.92 330.11, 394.56 320.00 C 403.31 304.65, 411.86 290.11, 420.48 274.56 C 420.36 273.71, 420.78 272.73, 420.16 272.00 C 399.13 270.51, 377.44 271.78, 356.16 271.36 C 334.78 271.61, 313.10 270.55, 292.16 272.64 C 280.34 275.22, 268.48 278.72, 257.60 284.48 C 250.56 288.63, 243.82 293.27, 237.44 298.56 C 233.99 301.82, 230.51 305.03, 227.20 308.48 C 194.65 346.91, 161.92 386.34, 119.36 413.76 Z"/><g class="locus-handle" fill="currentColor" stroke="currentColor"><line x1="289.26" y1="228.17" x2="416.93" y2="147.25" stroke-width="14" stroke-linecap="round"/><circle cx="291.05" cy="231.00" r="28" stroke="none"/><rect x="394.56" y="125.76" width="48.32" height="48.64" rx="14.40" ry="14.40" stroke="none"/></g></svg>',
+        aezakami: '<svg class="project-icon project-icon--aezakami" viewBox="48 48 416 416" aria-hidden="true"><defs><mask id="aez-a-mask" maskUnits="userSpaceOnUse" x="48" y="48" width="416" height="416"><rect x="48" y="48" width="416" height="416" fill="#fff"/><ellipse cx="255.5" cy="255.5" rx="75" ry="76.5" fill="#000"/><ellipse cx="255.5" cy="255.5" rx="41.5" ry="45.5" fill="#fff"/><rect x="297" y="182" width="34" height="147.5" fill="#000"/></mask></defs><g mask="url(#aez-a-mask)"><path class="aez-badge" fill="currentColor" d="M452.3 256.0C452.3 268.8 444.2 281.3 434.6 291.5C425.0 301.8 415.4 310.1 411.2 320.3C407.0 330.4 407.9 343.2 407.4 357.2C407.0 371.2 403.9 385.7 394.8 394.8C385.7 403.9 371.2 407.0 357.2 407.4C343.2 407.9 330.4 407.0 320.3 411.2C310.1 415.4 301.8 425.0 291.5 434.6C281.3 444.2 268.8 452.3 256.0 452.3C243.2 452.3 230.7 444.2 220.5 434.6C210.2 425.0 201.9 415.4 191.7 411.2C181.6 407.0 168.8 407.9 154.8 407.4C140.8 407.0 126.3 403.9 117.2 394.8C108.1 385.7 105.0 371.2 104.6 357.2C104.1 343.2 105.0 330.4 100.8 320.3C96.6 310.1 87.0 301.8 77.4 291.5C67.8 281.3 59.7 268.8 59.7 256.0C59.7 243.2 67.8 230.7 77.4 220.5C87.0 210.2 96.6 201.9 100.8 191.7C105.0 181.6 104.1 168.8 104.6 154.8C105.0 140.8 108.1 126.3 117.2 117.2C126.3 108.1 140.8 105.0 154.8 104.6C168.8 104.1 181.6 105.0 191.7 100.8C201.9 96.6 210.2 87.0 220.5 77.4C230.7 67.8 243.2 59.7 256.0 59.7C268.8 59.7 281.3 67.8 291.5 77.4C301.8 87.0 310.1 96.6 320.3 100.8C330.4 105.0 343.2 104.1 357.2 104.6C371.2 105.0 385.7 108.1 394.8 117.2C403.9 126.3 407.0 140.8 407.4 154.8C407.9 168.8 407.0 181.6 411.2 191.7C415.4 201.9 425.0 210.2 434.6 220.5C444.2 230.7 452.3 243.2 452.3 256.0Z"/></g></svg>'
+      };
+
+      function getProjectActionLinks(p) {
+        if (!p) return [];
+        const links = [];
+        const customLinks = Array.isArray(p.links) ? p.links.filter((l) => l && l.url && l.label) : [];
+        if (customLinks.length) {
+          customLinks.forEach((l) => links.push({ label: l.label, url: l.url }));
+        } else if (p.url) {
+          links.push({ label: p.openLabel || 'открыть', url: p.url });
+        }
+        if (p.mirror) links.push({ label: 'зеркало', url: p.mirror });
+        if (p.download) links.push({ label: 'скачать', url: p.download });
+        return links;
+      }
+
+      const renderers = {
+        about: () => {
+          const text = String(DATA.about || '');
+          const ageLabel = getAgeLabel();
+          return `
+            <div class="section-kicker stagger" style="--i:0">${esc(DATA.name)} · ${esc(ageLabel)} · ${esc(DATA.location)}</div>
+            <p class="about-text stagger" style="--i:1">${esc(text)}</p>
+          `;
+        },
+
+        projects: () => {
+          const items = getProjectsList();
+          return `
+            <div class="section-kicker stagger" style="--i:0">любимые проекты</div>
+            <div class="projects-grid">
+              ${items.map((p, idx) => {
+                const iconHtml = p.icon && PROJECT_ICONS[p.icon] ? PROJECT_ICONS[p.icon] : '';
+                const actionLinks = getProjectActionLinks(p);
+                const headLinks = actionLinks.filter((l) => l.url !== p.url);
+                return `
+                <div class="project-item stagger" style="--i:${idx + 1}">
+                  <div class="project-head">
+                    ${p.url
+                      ? `<a class="project-name" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-proj-idx="${idx}" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`
+                      : `<span class="project-name" data-proj-idx="${idx}" data-proj-name="${esc(p.name)}" data-proj-desc="${esc(p.desc || '')}">${iconHtml}${esc(p.name)}</span>`
+                    }
+                    ${headLinks.length
+                      ? `<span class="project-head-actions">${headLinks.map((l) => `<a class="project-head-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</span>`
+                      : ''
+                    }
+                    ${p.note
+                      ? `<span class="project-note">${esc(p.note)}</span>`
+                      : ''
+                    }
+                  </div>
+                  ${(p.desc || actionLinks.length) ? `
+                    <div class="inline-detail">
+                      <div class="inline-detail-inner">
+                        ${p.desc ? `<p class="inline-project-desc">${esc(p.desc)}</p>` : ''}
+                        ${actionLinks.length ? `
+                          <div class="inline-project-actions">
+                            ${actionLinks.map((l) => `<a class="inline-project-open" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`).join('')}
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+              }).join('')}
+            </div>
+            <div class="project-panel" id="project-panel" aria-live="polite"></div>
+          `;
+        },
+
+        stack: () => {
+          const items = (DATA.stack || []).filter((i) => i.cat !== 'недавнее');
+          return `
+            <div class="two-cols">
+              <div>
+                <h2 class="section-kicker stagger" style="--i:0">чем делаю</h2>
+                <ul class="kv-list">
+                  ${items.map((i, idx) => `
+                    <li class="kv-item stagger" style="--i:${idx + 1}">
+                      <span class="kv-key">${esc(i.cat)}</span>
+                      <span class="kv-val">${esc(i.list)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+              <div>
+                <h2 class="section-kicker stagger" style="--i:0">на чём сижу</h2>
+                <ul class="kv-list">
+                  ${(DATA.setup || []).map((i, idx) => `
+                    <li class="kv-item stagger" style="--i:${idx + 1}">
+                      <span class="kv-key">${esc(i.key)}</span>
+                      <span class="kv-val">${esc(i.val)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </div>
+          `;
+        },
+
+        links: () => `
+          <div class="two-cols">
+            <div>
+              <h2 class="section-kicker stagger" style="--i:0">телеграм</h2>
+              <div class="links-list">
+                ${(DATA.telegram || []).map((i, idx) => `
+                  <div class="link-row stagger" style="--i:${idx + 1}">
+                    <a class="link-value" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.tag)}<span class="ext-arrow" aria-hidden="true">↗</span></a>
+                    ${i.desc ? `<span class="link-desc">${esc(i.desc)}</span>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <h2 class="section-kicker stagger" style="--i:0">аккаунты</h2>
+              <div class="links-list">
+                ${(DATA.accounts || []).map((i, idx) => `
+                  <div class="link-row stagger" style="--i:${idx + 1}">
+                    <span class="link-platform">${esc(i.platform)}</span>
+                    ${i.url
+                      ? `<a class="link-value" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.value)}<span class="ext-arrow" aria-hidden="true">↗</span></a>`
+                      : `<button class="copy-nick" type="button" data-copy="${esc(i.value)}" data-label="${esc(i.value)}" title="нажмите, чтобы скопировать"><span class="copy-nick-text">${esc(i.value)}</span></button>`
+                    }
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `,
+
+        games: () => {
+          const list = DATA.games || [];
+          return `
+            <div class="section-kicker stagger" style="--i:0">любимые тайтлы</div>
+            <div class="games-grid">
+              ${list.map((g, idx) => {
+                const title = typeof g === 'string' ? g : g.title;
+                const ign = typeof g === 'string' ? '' : (g.ign || '');
+                const details = typeof g === 'string' ? [] : (Array.isArray(g.details) ? g.details : []);
+                const hasInfo = Boolean(ign || details.length);
+                return `
+                  <div class="game-item stagger" style="--i:${Math.min(idx + 1, 9)}">
+                    ${hasInfo
+                      ? `<button class="game-title" type="button" data-game-idx="${idx}" aria-expanded="false">${esc(title)}<span class="game-dot" aria-hidden="true"></span></button>`
+                      : `<span class="game-title">${esc(title)}</span>`
+                    }
+                    ${hasInfo ? `
+                      <div class="inline-detail">
+                        <div class="inline-detail-inner inline-game-box">
+                          ${ign ? `<span class="game-ign">${esc(ign)}</span>` : ''}
+                          ${details.length ? `
+                            <ul class="game-details">
+                              ${details.map((d) => `<li class="game-detail">${esc(d.label)}: ${esc(d.val)}</li>`).join('')}
+                            </ul>
+                          ` : ''}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="game-panel" id="game-panel" aria-live="polite"></div>
+          `;
+        },
+
+        traits: () => {
+          const list = DATA.traits || [];
+          return `
+            <div class="section-kicker stagger" style="--i:0">про меня как личность</div>
+            <div class="type-flow">
+              ${list.map((t, idx) => {
+                const note = TRAIT_NOTES[String(t).toLowerCase()] || '';
+                const el = note
+                  ? `<button class="trait-item" type="button" data-explain-key="${esc(t)}" data-explain="${esc(note)}" aria-expanded="false">${esc(t)}</button>`
+                  : `<span class="trait-item">${esc(t)}</span>`;
+                const dot = idx < list.length - 1 ? '<span class="flow-dot" aria-hidden="true">·</span>' : '';
+                const inline = note
+                  ? `<div class="inline-detail"><div class="inline-detail-inner"><p class="inline-explain-text">${esc(note)}</p></div></div>`
+                  : '';
+                return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}${inline}</span>`;
+              }).join('')}
+            </div>
+            <p class="flow-explain" id="flow-explain" aria-live="polite"></p>
+          `;
+        },
+
+        dni: () => {
+          const list = DATA.dni || [];
+          return `
+            <div class="section-kicker stagger" style="--i:0">не по пути</div>
+            <div class="type-flow">
+              ${list.map((d, idx) => {
+                const note = DNI_NOTES[String(d).toLowerCase()] || '';
+                const el = note
+                  ? `<button class="dni-item" type="button" data-explain-key="${esc(d)}" data-explain="${esc(note)}" aria-expanded="false">${esc(d)}</button>`
+                  : `<span class="dni-item">${esc(d)}</span>`;
+                const dot = idx < list.length - 1 ? '<span class="flow-dot" aria-hidden="true">·</span>' : '';
+                const inline = note
+                  ? `<div class="inline-detail"><div class="inline-detail-inner"><p class="inline-explain-text">${esc(note)}</p></div></div>`
+                  : '';
+                return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}${inline}</span>`;
+              }).join('')}
+            </div>
+            <p class="flow-explain" id="flow-explain" aria-live="polite"></p>
+          `;
+        }
+      };
+
+      const layoutEl = document.getElementById('layout');
+      const lowerEl = document.getElementById('lower');
+      const contentStage = document.getElementById('content-stage');
+      const contentScroll = document.getElementById('content-scroll');
+      const navButtons = [...document.querySelectorAll('.nav-btn')];
+      const navIndicator = document.getElementById('nav-indicator');
+      const logoReset = document.getElementById('logo-reset');
+      const logoGlyph = logoReset.querySelector('.logo-glyph');
+      const liveStatus = document.getElementById('live-status');
+      const footerMeta = document.getElementById('footer-meta');
+      const footerMetaText = document.getElementById('footer-meta-text');
+      const heroTitle = document.querySelector('.hero-title');
+      const bdayCanvas = document.getElementById('bday-canvas');
+      const easterStage = document.getElementById('easter-stage');
+
+      let currentSection = null;
+      let swapTimer = null;
+      let transitionToken = 0;
+      let pinnedProjEl = null;
+      let pinnedExplainBtn = null;
+      let pinnedGameBtn = null;
+
+      /* Живое московское время в футере + тугл (дата и разница поясов) */
+      const mskPartsFmt = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        day: 'numeric',
+        month: 'numeric'
+      });
+      const mskDateFmt = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        day: 'numeric',
+        month: 'short'
+      });
+
+      let clockAltMode = false;
+      let forcedBirthday = null;
+      let lastFooterHtml = '';
+      let footerFlashTimer = null;
+
+      function getMskParts(now = new Date()) {
+        return Object.fromEntries(mskPartsFmt.formatToParts(now).map((p) => [p.type, p.value]));
+      }
+
+      function isBirthdayNow(now = new Date()) {
+        if (forcedBirthday !== null) return forcedBirthday;
+        const b = parseBirthday();
+        const p = getMskParts(now);
+        return Number(p.month) === b.month && Number(p.day) === b.day;
+      }
+
+      function formatTzDiff(diffMin) {
+        if (diffMin === 0) return 'одно время';
+        const sign = diffMin > 0 ? '+' : '−';
+        const abs = Math.abs(diffMin);
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        if (m === 0) return `${sign}${h} ч`;
+        if (m === 30) return `${sign}${h}.5 ч`;
+        return `${sign}${h}ч ${m}м`;
+      }
+
+      function buildFooterMetaHtml() {
+        const now = new Date();
+        const parts = getMskParts(now);
+        const hh = parts.hour || '00';
+        const mm = parts.minute || '00';
+        const bday = isBirthdayNow(now);
+
+        if (clockAltMode) {
+          if (bday) return '11 янв · день рождения';
+          const shortDate = mskDateFmt.format(now).replace(/\.$/, '');
+          return `${shortDate} · ${formatTzDiff(180 + now.getTimezoneOffset())}`;
+        }
+        return `мск ${hh}<span class="clock-colon">:</span>${mm}${bday ? ' · др' : ''}`;
+      }
+
+      function renderFooterMeta(animate = false, customHtml = null) {
+        if (customHtml === null && footerFlashTimer) return;
+        const html = customHtml !== null ? customHtml : buildFooterMetaHtml();
+        if (!animate && html === lastFooterHtml) return;
+        lastFooterHtml = html;
+        if (!animate || mqReduce.matches) {
+          footerMetaText.innerHTML = html;
+          return;
+        }
+        clearTimeout(footerMeta._swapT);
+        footerMetaText.classList.remove('is-in');
+        footerMetaText.classList.add('is-out');
+
+        footerMeta._swapT = setTimeout(() => {
+          footerMetaText.innerHTML = html;
+          footerMetaText.classList.remove('is-out');
+          footerMetaText.classList.add('is-in');
+          void footerMetaText.offsetWidth;
+          footerMetaText.classList.remove('is-in');
+        }, 170);
+      }
+
+      function flashFooterMeta(text, duration = 2200) {
+        clearTimeout(footerFlashTimer);
+        renderFooterMeta(true, esc(text));
+        footerFlashTimer = setTimeout(() => {
+          footerFlashTimer = null;
+          renderFooterMeta(true);
+        }, duration);
+      }
+
+      let clockTapCount = 0;
+      let clockTapTimer = null;
+
+      footerMeta.addEventListener('click', () => {
+        clearTimeout(footerFlashTimer);
+        footerFlashTimer = null;
+        clockTapCount += 1;
+        clearTimeout(clockTapTimer);
+        if (clockTapCount >= 3) {
+          clockTapCount = 0;
+          openPlayground();
+          return;
+        }
+        clockTapTimer = setTimeout(() => { clockTapCount = 0; }, 650);
+        clockAltMode = !clockAltMode;
+        renderFooterMeta(true);
+      });
+
+      renderFooterMeta(false);
+      setInterval(() => renderFooterMeta(false), 15000);
+
+      /* Скользящий индикатор под активной кнопкой меню */
+      function moveIndicator(section, instant = false) {
+        const activeBtn = navButtons.find((b) => b.dataset.section === section);
+        if (!activeBtn) {
+          navIndicator.classList.remove('is-visible');
+          return;
+        }
+        const x = activeBtn.offsetLeft;
+        const y = activeBtn.offsetTop + activeBtn.offsetHeight - 1.5;
+        const w = activeBtn.offsetWidth;
+
+        if (instant) {
+          const prevTransition = navIndicator.style.transition;
+          navIndicator.style.transition = 'none';
+          navIndicator.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          navIndicator.style.width = `${w}px`;
+          void navIndicator.offsetWidth;
+          navIndicator.style.transition = prevTransition;
+        } else {
+          navIndicator.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          navIndicator.style.width = `${w}px`;
+        }
+        navIndicator.classList.add('is-visible');
+      }
+
+      window.addEventListener('resize', () => {
+        if (currentSection) moveIndicator(currentSection, true);
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (currentSection) moveIndicator(currentSection, true);
+        });
+      }
+
+      function syncHash(section, push = true) {
+        try {
+          const url = section ? `#${section}` : `${location.pathname}${location.search}`;
+          if (push) history.pushState({ bioSection: section }, '', url);
+          else history.replaceState({ bioSection: section }, '', url);
+        } catch (_) {}
+      }
+
+      function clearStageClasses() {
+        contentStage.classList.remove(
+          'is-visible',
+          'enter-from-left',
+          'enter-from-right',
+          'enter-from-bottom',
+          'exit-to-left',
+          'exit-to-right',
+          'exit-to-bottom'
+        );
+      }
+
+      function setSection(section, { updateUrl = true, instant = false, scrub = false } = {}) {
+        const prevSection = currentSection;
+        if (section === prevSection && !instant) return;
+
+        clearTimeout(swapTimer);
+        const token = ++transitionToken;
+        currentSection = section;
+        pinnedProjEl = null;
+        pinnedExplainBtn = null;
+        pinnedGameBtn = null;
+        const isOpen = Boolean(section);
+
+        layoutEl.classList.toggle('is-open', isOpen);
+        layoutEl.classList.toggle('is-tall', TALL_SECTIONS.has(section));
+
+        navButtons.forEach((btn) => {
+          const active = btn.dataset.section === section;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-expanded', String(active));
+        });
+
+        moveIndicator(section, instant || !prevSection);
+
+        const prevIdx = prevSection ? VALID_SECTIONS.indexOf(prevSection) : -1;
+        const nextIdx = section ? VALID_SECTIONS.indexOf(section) : -1;
+        const reduce = mqReduce.matches || instant || scrub;
+
+        const mountNext = (enterClass) => {
+          if (token !== transitionToken) return;
+          clearStageClasses();
+          contentStage.innerHTML = renderers[section]();
+          contentScroll.scrollTop = 0;
+
+          if (reduce) {
+            contentStage.classList.add('is-visible');
+            return;
+          }
+
+          contentStage.classList.add(enterClass);
+          void contentStage.offsetWidth;
+          requestAnimationFrame(() => {
+            if (token !== transitionToken) return;
+            contentStage.classList.remove(enterClass);
+            contentStage.classList.add('is-visible');
+          });
+        };
+
+        if (isOpen) {
+          if (prevSection && !reduce) {
+            const goingRight = nextIdx > prevIdx;
+            clearStageClasses();
+            contentStage.classList.add(goingRight ? 'exit-to-left' : 'exit-to-right');
+            swapTimer = setTimeout(() => {
+              mountNext(goingRight ? 'enter-from-right' : 'enter-from-left');
+            }, 140);
+          } else {
+            mountNext('enter-from-bottom');
+          }
+        } else {
+          clearStageClasses();
+          if (reduce) {
+            contentStage.innerHTML = '';
+          } else {
+            contentStage.classList.add('exit-to-bottom');
+            swapTimer = setTimeout(() => {
+              if (token === transitionToken && currentSection === null) {
+                clearStageClasses();
+                contentStage.innerHTML = '';
+              }
+            }, 200);
+          }
+        }
+
+        if (updateUrl) syncHash(section, !scrub);
+      }
+
+      /* Свайп по меню «как пианино» + обычное нажатие */
+      const topNav = document.getElementById('top-nav');
+      let navPointerId = null;
+      let navStartX = 0;
+      let navStartY = 0;
+      let isScrubbingNav = false;
+      let suppressNextNavClick = false;
+
+      function pickNavSectionAt(x, y) {
+        const hit = document.elementFromPoint(x, y);
+        const btn = hit && hit.closest ? hit.closest('.nav-btn') : null;
+        if (btn) return btn.dataset.section;
+
+        let best = null;
+        let bestDist = Infinity;
+        for (const b of navButtons) {
+          const r = b.getBoundingClientRect();
+          const dx = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+          const dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
+          if (dy > 32) continue;
+          if (dx < bestDist) {
+            bestDist = dx;
+            best = b.dataset.section;
+          }
+        }
+        return best;
+      }
+
+      topNav.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        navPointerId = e.pointerId;
+        navStartX = e.clientX;
+        navStartY = e.clientY;
+        isScrubbingNav = false;
+      });
+
+      topNav.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== navPointerId) return;
+        const dx = Math.abs(e.clientX - navStartX);
+        const dy = Math.abs(e.clientY - navStartY);
+
+        if (!isScrubbingNav && (dx > 8 || dy > 8)) {
+          isScrubbingNav = true;
+          try { topNav.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!isScrubbingNav) return;
+
+        const sec = pickNavSectionAt(e.clientX, e.clientY);
+        if (sec && sec !== currentSection) {
+          setSection(sec, { updateUrl: true, scrub: true });
+          if (e.pointerType === 'touch' && navigator.vibrate) {
+            try { navigator.vibrate(6); } catch (_) {}
+          }
+        }
+      });
+
+      const endNavScrub = (e) => {
+        if (e.pointerId !== navPointerId) return;
+        if (isScrubbingNav) {
+          suppressNextNavClick = true;
+          setTimeout(() => { suppressNextNavClick = false; }, 120);
+        }
+        navPointerId = null;
+        isScrubbingNav = false;
+      };
+
+      topNav.addEventListener('pointerup', endNavScrub);
+      topNav.addEventListener('pointercancel', endNavScrub);
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (suppressNextNavClick) return;
+          const sec = btn.dataset.section;
+          setSection(currentSection === sec ? null : sec);
+        });
+      });
+
+      /* День / ночь и инверсия сплита (авто по локальному времени + вручную логотипом или flip) */
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+      function announce(msg) {
+        liveStatus.textContent = msg;
+        clearTimeout(liveStatus._t);
+        liveStatus._t = setTimeout(() => { liveStatus.textContent = ''; }, 1400);
+      }
+
+      function isLocalNight() {
+        const h = new Date().getHours();
+        return h >= 21 || h < 7;
+      }
+
+      const THEME_STORAGE_KEY = 'qualby-theme';
+
+      function getSavedTheme() {
+        try {
+          return sessionStorage.getItem(THEME_STORAGE_KEY);
+        } catch {
+          return null;
+        }
+      }
+
+      function saveTheme(mode) {
+        try {
+          if (mode === null) sessionStorage.removeItem(THEME_STORAGE_KEY);
+          else sessionStorage.setItem(THEME_STORAGE_KEY, mode);
+        } catch {}
+      }
+
+      function applyTheme(inverted, silent = false, persist = false) {
+        document.documentElement.classList.toggle('is-inverted', inverted);
+        if (themeColorMeta) themeColorMeta.setAttribute('content', inverted ? '#eee4d4' : '#362d23');
+        if (persist) saveTheme(inverted ? 'night' : 'day');
+        if (!silent) announce(inverted ? 'ночная палитра' : 'дневная палитра');
+      }
+
+      function toggleInvert() {
+        applyTheme(!document.documentElement.classList.contains('is-inverted'), false, true);
+      }
+
+      function triggerLogoAnim(cls) {
+        logoReset.classList.remove('is-gd-jump', 'is-pulse');
+        void logoReset.offsetWidth;
+        logoReset.classList.add(cls);
+      }
+
+      logoReset.addEventListener('animationend', () => {
+        logoReset.classList.remove('is-gd-jump', 'is-pulse');
+      });
+
+      let logoHoldTimer = null;
+      let logoPointerId = null;
+      let logoHoldStartX = 0;
+      let logoHoldStartY = 0;
+      let logoSwipedUp = false;
+      let suppressLogoClick = false;
+
+      logoReset.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        logoPointerId = e.pointerId;
+        logoHoldStartX = e.clientX;
+        logoHoldStartY = e.clientY;
+        logoSwipedUp = false;
+        clearTimeout(logoHoldTimer);
+        logoHoldTimer = setTimeout(() => {
+          suppressLogoClick = true;
+          toggleInvert();
+          if (e.pointerType === 'touch' && navigator.vibrate) {
+            try { navigator.vibrate(10); } catch (_) {}
+          }
+        }, 480);
+      });
+
+      logoReset.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== logoPointerId || logoSwipedUp) return;
+        const dx = Math.abs(e.clientX - logoHoldStartX);
+        const dyUp = logoHoldStartY - e.clientY;
+        if (dyUp >= 24 && dx < 44) {
+          clearTimeout(logoHoldTimer);
+          logoHoldTimer = null;
+          logoSwipedUp = true;
+          suppressLogoClick = true;
+          triggerGdJump();
+          if (e.pointerType === 'touch' && navigator.vibrate) {
+            try { navigator.vibrate(8); } catch (_) {}
+          }
+          return;
+        }
+        if (logoHoldTimer && (dx > 8 || Math.abs(dyUp) > 8)) {
+          clearTimeout(logoHoldTimer);
+          logoHoldTimer = null;
+        }
+      });
+
+      const cancelLogoHold = (e) => {
+        if (e && e.pointerId !== undefined && e.pointerId !== logoPointerId) return;
+        clearTimeout(logoHoldTimer);
+        logoHoldTimer = null;
+        logoPointerId = null;
+      };
+
+      logoReset.addEventListener('pointerup', cancelLogoHold);
+      logoReset.addEventListener('pointercancel', cancelLogoHold);
+      logoReset.addEventListener('pointerleave', cancelLogoHold);
+
+      logoReset.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        toggleInvert();
+      });
+
+      logoReset.addEventListener('click', () => {
+        if (suppressLogoClick) {
+          suppressLogoClick = false;
+          return;
+        }
+        if (isBirthdayNow()) {
+          triggerLogoAnim('is-pulse');
+          launchBirthdayConfetti();
+        }
+        if (currentSection !== null || location.hash) setSection(null);
+      });
+
+      lowerEl.addEventListener('click', (e) => {
+        if (currentSection === null) return;
+        if (e.target.closest('a, button, .quote-box')) return;
+        setSection(null);
+      });
+
+      /* Клавиатура: Esc, ← / → и цифры 1–7 */
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (e.key === 'Escape') {
+          if (pgOpen) {
+            closePlayground();
+            return;
+          }
+          if (currentSection !== null) {
+            setSection(null);
+            return;
+          }
+        }
+
+        handleKonamiKey(e.key);
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          if (currentSection === null) {
+            setSection(dir > 0 ? VALID_SECTIONS[0] : VALID_SECTIONS[VALID_SECTIONS.length - 1]);
+          } else {
+            const idx = VALID_SECTIONS.indexOf(currentSection);
+            const next = (idx + dir + VALID_SECTIONS.length) % VALID_SECTIONS.length;
+            setSection(VALID_SECTIONS[next]);
+          }
+          return;
+        }
+
+        if (/^[1-7]$/.test(e.key)) {
+          const sec = VALID_SECTIONS[Number(e.key) - 1];
+          setSection(currentSection === sec ? null : sec);
+          return;
+        }
+
+        if (e.key.length === 1) handleSecretKey(e.key);
+      });
+
+      function syncFromHash() {
+        const hash = location.hash.slice(1);
+        if (hash && VALID_SECTIONS.includes(hash)) {
+          if (currentSection !== hash) setSection(hash, { updateUrl: false });
+        } else if (currentSection !== null) {
+          setSection(null, { updateUrl: false });
+        }
+      }
+
+      window.addEventListener('popstate', syncFromHash);
+      window.addEventListener('hashchange', syncFromHash);
+
+      const initialHash = location.hash.slice(1);
+      if (VALID_SECTIONS.includes(initialHash)) {
+        setSection(initialHash, { updateUrl: false, instant: true });
+      }
+
+      /* Описание проекта при наведении (десктоп) и по первому тапу (телефон) */
+      let projHideTimer = null;
+
+      function showProjectPanel(el) {
+        const panel = document.getElementById('project-panel');
+        if (!panel) return;
+        clearTimeout(projHideTimer);
+        if (!el) {
+          panel.classList.remove('is-shown');
+          return;
+        }
+        const name = el.dataset.projName || '';
+        const desc = el.dataset.projDesc || '';
+        panel.innerHTML = `<span class="project-panel-name">${esc(name)}</span>${desc ? ` — ${esc(desc)}` : ''}`;
+        panel.classList.add('is-shown');
+      }
+
+      contentStage.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (e.target.closest('#project-panel')) {
+          clearTimeout(projHideTimer);
+          return;
+        }
+        const el = e.target.closest('[data-proj-desc]');
+        if (!el) return;
+        showProjectPanel(el);
+      });
+
+      contentStage.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const el = e.target.closest('[data-proj-desc]');
+        const inPanel = e.target.closest('#project-panel');
+        if (!el && !inPanel) return;
+        const next = e.relatedTarget && e.relatedTarget.closest
+          ? e.relatedTarget.closest('[data-proj-desc], #project-panel')
+          : null;
+        if (next) return;
+        clearTimeout(projHideTimer);
+        projHideTimer = setTimeout(() => {
+          showProjectPanel(pinnedProjEl && contentStage.contains(pinnedProjEl) ? pinnedProjEl : null);
+        }, 160);
+      });
+
+      const mqMobile = window.matchMedia('(max-width: 640px)');
+      const mqTouch = window.matchMedia('(hover: none), (pointer: coarse)');
+      let lastPointerType = 'mouse';
+      const isTouchMode = () => lastPointerType === 'touch' || mqTouch.matches || mqMobile.matches;
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType) lastPointerType = e.pointerType;
+      }, { passive: true });
+
+      function switchInlineItem(prevItem, nextItem) {
+        const sameRow = Boolean(
+          prevItem && nextItem && prevItem !== nextItem &&
+          Math.abs(prevItem.getBoundingClientRect().top - nextItem.getBoundingClientRect().top) < 4
+        );
+
+        if (nextItem) {
+          clearTimeout(nextItem._swapT);
+          nextItem.classList.remove('is-inline-swapping');
+          nextItem.classList.add('is-inline-open');
+        }
+
+        if (prevItem && prevItem !== nextItem) {
+          clearTimeout(prevItem._swapT);
+          if (sameRow && !mqReduce.matches) {
+            prevItem.classList.add('is-inline-swapping');
+            prevItem.classList.remove('is-inline-open');
+            prevItem._swapT = setTimeout(() => {
+              prevItem.classList.remove('is-inline-swapping');
+            }, 460);
+          } else {
+            prevItem.classList.remove('is-inline-swapping', 'is-inline-open');
+          }
+        }
+      }
+
+      contentStage.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-proj-desc]');
+        if (!el || !isTouchMode()) return;
+
+        const item = el.closest('.project-item');
+        if (pinnedProjEl !== el) {
+          e.preventDefault();
+          const prevItem = pinnedProjEl ? pinnedProjEl.closest('.project-item') : null;
+          if (pinnedProjEl) pinnedProjEl.classList.remove('is-active');
+          pinnedProjEl = el;
+          el.classList.add('is-active');
+          switchInlineItem(prevItem, item);
+          showProjectPanel(el);
+        }
+      });
+
+      /* Пояснения для черт и DNI (hover на десктопе, клик/тап везде) */
+      function showExplain(btn) {
+        const box = document.getElementById('flow-explain');
+        if (!box) return;
+        if (!btn) {
+          box.classList.remove('is-shown');
+          return;
+        }
+        const key = btn.dataset.explainKey || '';
+        const text = btn.dataset.explain || '';
+        box.innerHTML = `<span class="flow-explain-key">${esc(key)}</span> — ${esc(text)}`;
+        box.classList.add('is-shown');
+      }
+
+      contentStage.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const btn = e.target.closest('[data-explain]');
+        if (!btn) return;
+        showExplain(btn);
+      });
+
+      contentStage.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const btn = e.target.closest('[data-explain]');
+        if (!btn) return;
+        const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-explain]') : null;
+        if (next) return;
+        showExplain(pinnedExplainBtn && contentStage.contains(pinnedExplainBtn) ? pinnedExplainBtn : null);
+      });
+
+      contentStage.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-explain]');
+        if (!btn || !isTouchMode()) return;
+        const chunk = btn.closest('.flow-chunk');
+
+        if (pinnedExplainBtn === btn) {
+          btn.classList.remove('is-active');
+          btn.setAttribute('aria-expanded', 'false');
+          switchInlineItem(chunk, null);
+          pinnedExplainBtn = null;
+          showExplain(null);
+          return;
+        }
+
+        const prevChunk = pinnedExplainBtn ? pinnedExplainBtn.closest('.flow-chunk') : null;
+        if (pinnedExplainBtn) {
+          pinnedExplainBtn.classList.remove('is-active');
+          pinnedExplainBtn.setAttribute('aria-expanded', 'false');
+        }
+        pinnedExplainBtn = btn;
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-expanded', 'true');
+        switchInlineItem(prevChunk, chunk);
+        showExplain(btn);
+      });
+
+      /* Детали игры в отдельной панели (без сдвига сетки) */
+      function showGamePanel(btn) {
+        const panel = document.getElementById('game-panel');
+        if (!panel) return;
+        if (!btn) {
+          panel.classList.remove('is-shown');
+          return;
+        }
+        const g = (DATA.games || [])[Number(btn.dataset.gameIdx)];
+        if (!g || typeof g === 'string') return;
+        const ign = g.ign || '';
+        const details = Array.isArray(g.details) ? g.details : [];
+        panel.innerHTML = `
+          <div class="game-panel-head">
+            <span class="game-panel-title">${esc(g.title)}</span>
+            ${ign ? `<span class="game-ign">${esc(ign)}</span>` : ''}
+          </div>
+          ${details.length ? `
+            <ul class="game-details">
+              ${details.map((d) => `<li class="game-detail">${esc(d.label)}: ${esc(d.val)}</li>`).join('')}
+            </ul>
+          ` : ''}
+        `;
+        panel.classList.add('is-shown');
+      }
+
+      contentStage.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const btn = e.target.closest('[data-game-idx]');
+        if (!btn) return;
+        showGamePanel(btn);
+      });
+
+      contentStage.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const btn = e.target.closest('[data-game-idx]');
+        if (!btn) return;
+        const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-game-idx]') : null;
+        if (next) return;
+        showGamePanel(pinnedGameBtn && contentStage.contains(pinnedGameBtn) ? pinnedGameBtn : null);
+      });
+
+      contentStage.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-game-idx]');
+        if (!btn || !isTouchMode()) return;
+        const item = btn.closest('.game-item');
+
+        if (pinnedGameBtn === btn) {
+          btn.classList.remove('is-active');
+          btn.setAttribute('aria-expanded', 'false');
+          switchInlineItem(item, null);
+          pinnedGameBtn = null;
+          showGamePanel(null);
+          return;
+        }
+
+        const prevItem = pinnedGameBtn ? pinnedGameBtn.closest('.game-item') : null;
+        if (pinnedGameBtn) {
+          pinnedGameBtn.classList.remove('is-active');
+          pinnedGameBtn.setAttribute('aria-expanded', 'false');
+        }
+        pinnedGameBtn = btn;
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-expanded', 'true');
+        switchInlineItem(prevItem, item);
+        showGamePanel(btn);
+      });
+
+      /* 3 быстрых тапа по заголовку раздела — швейцарская сетка */
+      let kickerTapCount = 0;
+      let kickerTapTimer = null;
+      contentStage.addEventListener('click', (e) => {
+        const kicker = e.target.closest('.section-kicker');
+        if (!kicker) return;
+        kickerTapCount += 1;
+        clearTimeout(kickerTapTimer);
+        if (kickerTapCount >= 3) {
+          kickerTapCount = 0;
+          toggleSwissGrid();
+          return;
+        }
+        kickerTapTimer = setTimeout(() => { kickerTapCount = 0; }, 520);
+      });
+
+      /* Доступность с клавиатуры: показывать пояснения при Tab-фокусе и убирать при уходе */
+      contentStage.addEventListener('focusin', (e) => {
+        if (!e.target.matches || !e.target.matches(':focus-visible')) return;
+        const proj = e.target.closest('[data-proj-desc]');
+        if (proj) { showProjectPanel(proj); return; }
+        const exp = e.target.closest('[data-explain]');
+        if (exp) { showExplain(exp); return; }
+        const game = e.target.closest('[data-game-idx]');
+        if (game) showGamePanel(game);
+      });
+
+      contentStage.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget;
+        if (next && contentStage.contains(next)) return;
+        showProjectPanel(pinnedProjEl && contentStage.contains(pinnedProjEl) ? pinnedProjEl : null);
+        showExplain(pinnedExplainBtn && contentStage.contains(pinnedExplainBtn) ? pinnedExplainBtn : null);
+        showGamePanel(pinnedGameBtn && contentStage.contains(pinnedGameBtn) ? pinnedGameBtn : null);
+      });
+
+      /* Копирование по клику на сам ник с плавной сменой текста */
+      function swapNickText(btn, nextText, copied) {
+        const textEl = btn.querySelector('.copy-nick-text');
+        if (!textEl) return;
+
+        if (mqReduce.matches) {
+          btn.classList.toggle('is-copied', copied);
+          textEl.textContent = nextText;
+          return;
+        }
+
+        clearTimeout(btn._swapT);
+        textEl.classList.remove('is-in');
+        textEl.classList.add('is-out');
+
+        btn._swapT = setTimeout(() => {
+          btn.classList.toggle('is-copied', copied);
+          textEl.textContent = nextText;
+          textEl.classList.remove('is-out');
+          textEl.classList.add('is-in');
+          void textEl.offsetWidth;
+          textEl.classList.remove('is-in');
+        }, 170);
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.copy-nick');
+        if (!btn) return;
+        e.preventDefault();
+
+        const value = btn.dataset.copy || '';
+        const original = btn.dataset.label || value;
+
+        const onSuccess = () => {
+          clearTimeout(btn._resetT);
+          if (!btn.classList.contains('is-copied')) {
+            swapNickText(btn, 'скопировано', true);
+          }
+
+          liveStatus.textContent = 'скопировано';
+          clearTimeout(liveStatus._t);
+          liveStatus._t = setTimeout(() => { liveStatus.textContent = ''; }, 1400);
+
+          btn._resetT = setTimeout(() => {
+            swapNickText(btn, original, false);
+          }, 1350);
+        };
+
+        const fallbackCopy = () => {
+          const area = document.createElement('textarea');
+          area.value = value;
+          area.setAttribute('readonly', '');
+          area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+          document.body.appendChild(area);
+          area.select();
+          try {
+            if (document.execCommand('copy')) onSuccess();
+          } catch (_) {}
+          area.remove();
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(onSuccess, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      /* Статус -> 24 цитаты по клику + временные пасхальные фразы */
+      const quoteBox = document.getElementById('quote-box');
+      let quoteIndex = DATA.status ? -1 : 0;
+      let quoteFlashTimer = null;
+
+      function formatPhrase(idx) {
+        if (idx < 0) {
+          if (isBirthdayNow()) return 'сегодня 11 января — у меня день рождения';
+          if (DATA.status) {
+            const s = String(DATA.status);
+            return `«${s.charAt(0).toUpperCase()}${s.slice(1)}» — Мейбл Пайнс`;
+          }
+        }
+        if (idx === QUOTES.length) {
+          const n = QUOTES.length;
+          const m100 = n % 100;
+          const m10 = n % 10;
+          const word = (m100 >= 11 && m100 <= 14) ? 'цитат' : m10 === 1 ? 'цитату' : (m10 >= 2 && m10 <= 4) ? 'цитаты' : 'цитат';
+          return `«${n + 1}-й кадр: ты правда прокликал все ${n} ${word}» — квалби`;
+        }
+        const q = QUOTES[idx];
+        return `«${q[0]}» — ${q[1]}`;
+      }
+
+      function swapQuoteText(text) {
+        if (mqReduce.matches) {
+          quoteBox.textContent = text;
+          return;
+        }
+        clearTimeout(quoteBox._t);
+        quoteBox.classList.remove('is-in');
+        quoteBox.classList.add('is-out');
+
+        quoteBox._t = setTimeout(() => {
+          quoteBox.textContent = text;
+          quoteBox.classList.remove('is-out');
+          quoteBox.classList.add('is-in');
+          void quoteBox.offsetWidth;
+          quoteBox.classList.remove('is-in');
+        }, 220);
+      }
+
+      function flashQuote(text, duration = 3400) {
+        clearTimeout(quoteFlashTimer);
+        quoteBox.classList.remove('is-konami');
+        swapQuoteText(text);
+        quoteFlashTimer = setTimeout(() => {
+          quoteFlashTimer = null;
+          swapQuoteText(formatPhrase(quoteIndex));
+        }, duration);
+      }
+
+      function nextQuote() {
+        clearTimeout(quoteFlashTimer);
+        quoteFlashTimer = null;
+        quoteBox.classList.remove('is-konami');
+        if (quoteIndex === QUOTES.length - 1) {
+          quoteIndex = QUOTES.length;
+          if (!mqReduce.matches) {
+            quoteBox.classList.add('is-frame25');
+            setTimeout(() => quoteBox.classList.remove('is-frame25'), 75);
+          }
+          swapQuoteText(formatPhrase(quoteIndex));
+          return;
+        }
+        quoteIndex = quoteIndex < QUOTES.length - 1
+          ? quoteIndex + 1
+          : (DATA.status ? -1 : 0);
+        swapQuoteText(formatPhrase(quoteIndex));
+      }
+
+      quoteBox.textContent = formatPhrase(quoteIndex);
+      quoteBox.addEventListener('click', nextQuote);
+      quoteBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          nextQuote();
+        }
+      });
+
+      /* Секретные слова с клавиатуры (flip, gd, qualby, grid, objection, persona — в любой раскладке) */
+      const RU_TO_EN = {
+        'й': 'q', 'ц': 'w', 'у': 'e', 'к': 'r', 'е': 't', 'н': 'y', 'г': 'u', 'ш': 'i', 'щ': 'o', 'з': 'p',
+        'ф': 'a', 'ы': 's', 'в': 'd', 'а': 'f', 'п': 'g', 'р': 'h', 'о': 'j', 'л': 'k', 'д': 'l',
+        'я': 'z', 'ч': 'x', 'с': 'c', 'м': 'v', 'и': 'b', 'т': 'n', 'ь': 'm'
+      };
+      const QUALBY_LINES = [
+        'нашёл секрет. дальше тишина',
+        'да, это я — можешь не проверять',
+        'квалби на месте'
+      ];
+      const HERO_TAP_LINES = [
+        'да, это всё ещё я',
+        'хватит тыкать в заголовок',
+        'ладно, ты нашёл ещё один секрет'
+      ];
+      const KONAMI_SEQ = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+      let secretBuf = '';
+      let secretResetTimer = null;
+      let konamiPos = 0;
+      let konamiTimer = null;
+      let gdAttempts = 50000;
+      let logoAngle = 0;
+      let qualbyLineIdx = 0;
+      let heroTapIdx = 0;
+      let easterClearTimer = null;
+      let aaAudio = null;
+      let p5Audio = null;
+
+      function playLazySfx(kind) {
+        try {
+          if (kind === 'aa') {
+            if (!aaAudio) {
+              aaAudio = new Audio('assets/easter/aa-objection.mp3');
+              aaAudio.volume = 0.85;
+            }
+            aaAudio.currentTime = 0;
+            aaAudio.play().catch(() => {});
+          } else if (kind === 'p5') {
+            if (!p5Audio) {
+              p5Audio = new Audio('assets/easter/p5-cutin.mp3');
+              p5Audio.volume = 0.85;
+            }
+            p5Audio.currentTime = 0;
+            p5Audio.play().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      function triggerGdJump() {
+        gdAttempts += 1;
+        const from = logoAngle;
+        logoAngle += 90;
+        if (logoGlyph) {
+          logoGlyph.style.setProperty('--gd-from', `${from}deg`);
+          logoGlyph.style.setProperty('--gd-mid', `${from + 45}deg`);
+          logoGlyph.style.setProperty('--gd-to', `${logoAngle}deg`);
+          logoGlyph.style.transform = `rotate(${logoAngle}deg)`;
+        }
+        triggerLogoAnim('is-gd-jump');
+        const label = `attempt ${gdAttempts}`;
+        if (getComputedStyle(quoteBox).display === 'none') {
+          flashFooterMeta(label, 2000);
+        } else {
+          flashQuote(label);
+        }
+      }
+
+      function toggleSwissGrid() {
+        const on = document.documentElement.classList.toggle('has-swiss-grid');
+        announce(on ? 'швейцарская сетка включена' : 'швейцарская сетка выключена');
+        return on;
+      }
+
+      function triggerObjection() {
+        playLazySfx('aa');
+        clearTimeout(easterClearTimer);
+        if (!mqReduce.matches) {
+          layoutEl.classList.remove('is-aa-shake');
+          void layoutEl.offsetWidth;
+          layoutEl.classList.add('is-aa-shake');
+          setTimeout(() => layoutEl.classList.remove('is-aa-shake'), 300);
+        }
+        if (easterStage) {
+          easterStage.innerHTML = `
+            <div class="aa-layer">
+              <div class="aa-flash"></div>
+              <img class="aa-img" src="assets/easter/aa-objection.webp" alt="">
+            </div>
+          `;
+          easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 1480);
+        }
+        flashQuote('протестую!', 2600);
+      }
+
+      function triggerPersonaCutIn() {
+        playLazySfx('p5');
+        clearTimeout(easterClearTimer);
+        if (easterStage) {
+          easterStage.innerHTML = `
+            <div class="p5-layer">
+              <div class="p5-flash"></div>
+              <svg class="p5-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <clipPath id="p5-slash-clip">
+                    <path d="M -80 610 L 160 530 L 290 505 L 430 445 L 555 430 L 710 365 L 860 350 L 1015 290 L 1160 280 L 1320 225 L 1510 215 L 1705 160 L 2000 120 L 2000 595 L 1740 615 L 1560 660 L 1400 665 L 1220 715 L 1060 725 L 890 775 L 720 785 L 545 835 L 385 830 L 210 875 L -80 865 Z"/>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#p5-slash-clip)">
+                  <rect x="-100" y="80" width="2120" height="860" fill="#e60012"/>
+                  <g class="p5-streaks" opacity="0.24" fill="#000">
+                    <polygon points="-360,575 2280,105 2280,145 -360,615"/>
+                    <polygon points="-360,720 2280,320 2280,375 -360,775"/>
+                    <polygon points="-360,845 2280,490 2280,520 -360,875"/>
+                  </g>
+                  <g class="p5-joker-wrap">
+                    <image href="assets/easter/p5-joker-cutin.webp" x="150" y="165" width="1580" height="632" transform="rotate(-5.5 960 540)" preserveAspectRatio="xMidYMid meet"/>
+                  </g>
+                </g>
+                <path class="p5-edge-top" d="M -80 620 L 130 515 L 255 495 L 390 420 L 520 412 L 690 335 L 820 332 L 995 260 L 1140 258 L 1300 195 L 1480 196 L 1690 130 L 2000 96 L 2000 154 L 1710 185 L 1515 240 L 1335 248 L 1170 302 L 1020 310 L 865 368 L 720 380 L 560 445 L 435 458 L 295 520 L 165 545 L -80 648 Z" fill="#ffffff" stroke="#000000" stroke-width="18" stroke-linejoin="miter"/>
+                <path class="p5-edge-bot" d="M -80 845 L 195 855 L 365 805 L 530 812 L 705 760 L 875 752 L 1045 700 L 1205 692 L 1385 640 L 1545 636 L 1730 588 L 2000 562 L 2000 622 L 1745 642 L 1565 688 L 1405 692 L 1230 742 L 1065 752 L 895 804 L 725 814 L 555 866 L 390 858 L 215 908 L -80 892 Z" fill="#ffffff" stroke="#000000" stroke-width="18" stroke-linejoin="miter"/>
+                <g class="p5-splatters" fill="#ffffff" stroke="#000000" stroke-width="10" stroke-linejoin="miter">
+                  <polygon points="220,420 345,355 370,378 275,432"/>
+                  <polygon points="585,320 715,245 760,262 845,235 895,260 740,305 625,338"/>
+                  <polygon points="955,212 1030,188 1042,206 968,225"/>
+                  <polygon points="560,915 705,840 735,862 630,928 590,948"/>
+                  <polygon points="755,895 840,852 862,870 780,910"/>
+                </g>
+                <g class="p5-buchi" fill="#ffffff" stroke="#000000" stroke-width="22" stroke-linejoin="miter" stroke-linecap="square">
+                  <path d="M 1165 205 L 1545 70 L 1715 48 L 1545 395 L 1425 465 L 1575 182 L 1215 288 Z"/>
+                  <path d="M 1695 105 L 1805 18 L 1835 55 L 1720 142 Z"/>
+                  <path d="M 1745 162 L 1865 78 L 1892 118 L 1770 202 Z"/>
+                  <path d="M 1495 452 L 1775 318 L 1810 370 L 1655 442 L 1642 505 L 1845 415 L 1872 472 L 1632 575 L 1565 745 L 1475 780 L 1545 612 L 1385 678 L 1365 622 L 1562 540 L 1575 478 L 1510 505 Z"/>
+                  <path d="M 1615 720 L 1672 685 L 1698 775 L 1642 802 Z"/>
+                  <path d="M 1705 680 L 1762 645 L 1785 732 L 1730 760 Z"/>
+                  <path d="M 1815 628 L 1872 605 L 1775 885 L 1710 912 Z"/>
+                </g>
+              </svg>
+            </div>
+          `;
+          easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 1780);
+        }
+        flashQuote('take your time', 3200);
+      }
+
+      const KONAMI_CHEATSHEET = [
+        '1–7, ← →, esc — навигация',
+        'flip — инверсия день / ночь',
+        'gd / свайп вверх по лого — прыжок куба',
+        'grid / 3× шапка раздела — швейцарская сетка',
+        'persona — кат-ин джокера',
+        'objection — протест',
+        'qualby / 5× заголовок — секретные фразы'
+      ].join('\n');
+
+      function handleKonamiKey(rawKey) {
+        const lower = rawKey.toLowerCase();
+        const norm = RU_TO_EN[lower] || lower;
+        if (norm === KONAMI_SEQ[konamiPos]) {
+          konamiPos += 1;
+          clearTimeout(konamiTimer);
+          konamiTimer = setTimeout(() => { konamiPos = 0; }, 2200);
+          if (konamiPos === KONAMI_SEQ.length) {
+            konamiPos = 0;
+            clearTimeout(quoteFlashTimer);
+            quoteFlashTimer = null;
+            triggerLogoAnim('is-pulse');
+            launchBirthdayConfetti();
+            quoteBox.classList.add('is-konami');
+            swapQuoteText(KONAMI_CHEATSHEET);
+          }
+        } else {
+          konamiPos = norm === KONAMI_SEQ[0] ? 1 : 0;
+        }
+      }
+
+      function handleSecretKey(rawKey) {
+        const lower = rawKey.toLowerCase();
+        const ch = RU_TO_EN[lower] || lower;
+        if (!/^[a-z]$/.test(ch)) return;
+
+        secretBuf = (secretBuf + ch).slice(-12);
+        clearTimeout(secretResetTimer);
+        secretResetTimer = setTimeout(() => { secretBuf = ''; }, 1800);
+
+        if (secretBuf.endsWith('flip')) {
+          secretBuf = '';
+          toggleInvert();
+        } else if (secretBuf.endsWith('gd')) {
+          secretBuf = '';
+          triggerGdJump();
+        } else if (secretBuf.endsWith('qualby')) {
+          secretBuf = '';
+          triggerLogoAnim('is-pulse');
+          flashQuote(QUALBY_LINES[qualbyLineIdx++ % QUALBY_LINES.length]);
+        } else if (secretBuf.endsWith('grid')) {
+          secretBuf = '';
+          toggleSwissGrid();
+        } else if (secretBuf.endsWith('objection')) {
+          secretBuf = '';
+          triggerObjection();
+        } else if (secretBuf.endsWith('persona')) {
+          secretBuf = '';
+          triggerPersonaCutIn();
+        }
+      }
+
+      /* День рождения (11 января): минималистичные частицы в палитре сайта + реакции */
+      let bdayRaf = null;
+      let bdayParticles = [];
+
+      function launchBirthdayConfetti() {
+        if (!bdayCanvas || mqReduce.matches) return;
+        const ctx = bdayCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        bdayCanvas.width = Math.round(w * dpr);
+        bdayCanvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const palette = ['#e5c38e', '#966c3c', '#f5ede0', '#a8967f', '#362d23'];
+        const rect = logoReset.getBoundingClientRect();
+        const logoX = rect.left + rect.width / 2;
+        const logoY = rect.top + rect.height / 2;
+
+        /* Выстрел веером из-под логотипа */
+        for (let i = 0; i < 46; i++) {
+          const angle = -2.65 + Math.random() * 1.9;
+          const speed = 5.5 + Math.random() * 6.5;
+          bdayParticles.push({
+            x: logoX,
+            y: logoY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.4,
+            w: 4.5 + Math.random() * 6.5,
+            h: 2.5 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.18,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 0.25 + Math.random() * 0.35,
+            gravity: 0.11,
+            color: palette[i % palette.length],
+            life: 1,
+            decay: 0.0055 + Math.random() * 0.004
+          });
+        }
+
+        /* Поток из-за верхнего края экрана (не появляются из пустоты внутри кадра) */
+        for (let i = 0; i < 84; i++) {
+          bdayParticles.push({
+            x: Math.random() * w,
+            y: -14 - Math.random() * 180,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: 1.8 + Math.random() * 3.2,
+            w: 4.5 + Math.random() * 6.5,
+            h: 2.5 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.14,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 0.4 + Math.random() * 0.6,
+            gravity: 0.045,
+            color: palette[(i + 1) % palette.length],
+            life: 1,
+            decay: 0.0032 + Math.random() * 0.0028
+          });
+        }
+
+        if (bdayParticles.length > 260) {
+          bdayParticles.splice(0, bdayParticles.length - 260);
+        }
+
+        if (bdayRaf) return;
+        const step = () => {
+          const cw = window.innerWidth;
+          const ch = window.innerHeight;
+          const curDpr = Math.min(window.devicePixelRatio || 1, 2);
+          const tw = Math.round(cw * curDpr);
+          const th = Math.round(ch * curDpr);
+          if (bdayCanvas.width !== tw || bdayCanvas.height !== th) {
+            bdayCanvas.width = tw;
+            bdayCanvas.height = th;
+            ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+          }
+          ctx.clearRect(0, 0, cw, ch);
+          bdayParticles = bdayParticles.filter((p) => p.life > 0.02 && p.y < ch + 30);
+          for (const p of bdayParticles) {
+            p.swayPhase += 0.06;
+            p.x += p.vx + Math.sin(p.swayPhase) * p.swayAmp;
+            p.y += p.vy;
+            p.vy = Math.min(p.vy + p.gravity, 6.5);
+            p.vx *= 0.992;
+            p.rot += p.vr;
+            if (p.y > 0) p.life -= p.decay;
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          if (bdayParticles.length) {
+            bdayRaf = requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, cw, ch);
+            bdayRaf = null;
+          }
+        };
+        bdayRaf = requestAnimationFrame(step);
+      }
+
+      if (heroTitle) {
+        let heroTaps = 0;
+        let heroTapTimer = null;
+        heroTitle.addEventListener('click', (e) => {
+          if (isBirthdayNow()) {
+            launchBirthdayConfetti();
+            return;
+          }
+          heroTaps += 1;
+          clearTimeout(heroTapTimer);
+          if (heroTaps >= 5) {
+            e.stopPropagation();
+            heroTaps = 0;
+            triggerLogoAnim('is-pulse');
+            const msg = HERO_TAP_LINES[heroTapIdx++ % HERO_TAP_LINES.length];
+            if (getComputedStyle(quoteBox).display === 'none') {
+              flashFooterMeta(msg, 2400);
+            } else {
+              flashQuote(msg);
+            }
+            return;
+          }
+          heroTapTimer = setTimeout(() => { heroTaps = 0; }, 900);
+        });
+      }
+
+      function syncBirthday(withBurst = false) {
+        const bday = isBirthdayNow();
+        document.documentElement.classList.toggle('is-birthday', bday);
+        renderFooterMeta(false);
+        if (quoteIndex < 0 && !quoteFlashTimer) {
+          quoteBox.textContent = formatPhrase(quoteIndex);
+        }
+        if (bday && withBurst) {
+          triggerLogoAnim('is-pulse');
+          launchBirthdayConfetti();
+        }
+      }
+
+      /* Автоматическое разделение день/ночь + ?preview=day|night|birthday */
+      const previewMode = new URLSearchParams(location.search).get('preview');
+      const savedTheme = getSavedTheme();
+      if (previewMode === 'day') {
+        applyTheme(false, true);
+      } else if (previewMode === 'night') {
+        applyTheme(true, true);
+      } else if (savedTheme === 'day' || savedTheme === 'night') {
+        applyTheme(savedTheme === 'night', true);
+      } else {
+        applyTheme(isLocalNight(), true);
+      }
+
+      if (previewMode === 'birthday') {
+        forcedBirthday = true;
+      }
+      syncBirthday(true);
+
+      /* ========== PLAYGROUND ENGINE ========== */
+      const pgOverlay = document.getElementById('pg-overlay');
+      const pgStage = document.getElementById('pg-stage');
+      const pgNav = document.getElementById('pg-nav');
+      const pgTabInd = document.getElementById('pg-tab-ind');
+      const pgTabs = Array.from(pgNav.querySelectorAll('.pg-tab'));
+      const pgStat = document.getElementById('pg-stat');
+      const pgCloseBtn = document.getElementById('pg-close');
+      const pgLogoExit = document.getElementById('pg-logo-exit');
+
+      let pgOpen = false;
+      let pgCurrent = 'rhythm';
+      let pgCleanup = null;
+      let pgAudioCtx = null;
+
+      const PG_TRACKS = [
+        { id: 'spoitoresa', title: 'mahala rai banda — spoitoresa', short: { src: 'assets/audio/spoitoresa.mp3', dur: 36, step: 0.6316, off: 1.324 }, full: { src: 'assets/audio/spoitoresa-full.mp3', dur: 292.8, step: 0.6316, off: 1.61 } },
+        { id: 'loser', title: 'tame impala — loser', short: { src: 'assets/audio/loser.mp3', dur: 36, step: 0.7229, off: 1.145 }, full: { src: 'assets/audio/loser-full.mp3', dur: 223.2, step: 0.7229, off: 1.707 } },
+        { id: 'claudes-plan', title: "jeff guo — claude's plan", short: { src: 'assets/audio/claudes-plan.mp3', dur: 36, step: 0.5825, off: 1.446 }, full: { src: 'assets/audio/claudes-plan-full.mp3', dur: 197.9, step: 0.7792, off: 1.558 } },
+        { id: 'ey-tolstyy', title: 'uma2rmah — эй, толстый!', short: { src: 'assets/audio/ey-tolstyy.mp3', dur: 36, step: 0.9231, off: 1.096 }, full: { src: 'assets/audio/ey-tolstyy-full.mp3', dur: 205.9, step: 0.9231, off: 1.327 } },
+        { id: 'pbzh-intro', title: 'пбзх — intro', short: { src: 'assets/audio/pbzh-intro.mp3', dur: 36, step: 0.7643, off: 1.167 }, full: { src: 'assets/audio/pbzh-intro-full.mp3', dur: 116.3, step: 0.7643, off: 1.589 } },
+        { id: 'revolver', title: 'dj zup ralii — револьвер', short: { src: 'assets/audio/revolver.mp3', dur: 36, step: 0.8571, off: 1.107 }, full: { src: 'assets/audio/revolver-full.mp3', dur: 72.6, step: 0.8571, off: 1.821 } },
+        { id: 'slava-bossu', title: '5opka — слава боссу', short: { src: 'assets/audio/slava-bossu.mp3', dur: 37, step: 0.5217, off: 1.666 }, full: { src: 'assets/audio/slava-bossu-full.mp3', dur: 186.4, step: 0.5217, off: 3.712 } }
+      ];
+      let pgRhythmMode = 'short';
+
+      function pgFmtDur(sec) {
+        const s = Math.max(0, Math.round(sec));
+        if (s < 60) return `${s} сек`;
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      const PG_STAR_PATH = 'M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.2z';
+      function pgStarsCount(step) {
+        const nps = 1 / Math.max(0.25, step || 0.7);
+        if (nps >= 1.82) return 5;
+        if (nps >= 1.52) return 4;
+        if (nps >= 1.25) return 3;
+        if (nps >= 1.0) return 2;
+        return 1;
+      }
+
+      function pgRenderStars(step) {
+        const count = pgStarsCount(step);
+        let html = `<span class="pg-stars" aria-label="сложность ${count} из 5">`;
+        for (let i = 1; i <= 5; i += 1) {
+          html += `<svg class="pg-star${i <= count ? ' is-on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PG_STAR_PATH}"/></svg>`;
+        }
+        return `${html}</span>`;
+      }
+
+      function pgBuildBeatGrid(dur, step, off) {
+        const beats = [];
+        const end = Math.max(off + 1, dur - 1.5);
+        for (let t = off; t <= end; t += step) {
+          beats.push(t);
+        }
+        return beats;
+      }
+
+      async function pgAnalyzeCustomAudio(file) {
+        const fallback = { step: 0.5455, off: 1.2 }; // ~110 bpm fallback
+        try {
+          if (file.size > 24 * 1024 * 1024) return fallback;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return fallback;
+          const ctx = new AC();
+          try {
+            const buf = await file.arrayBuffer();
+            const audioBuf = await ctx.decodeAudioData(buf);
+            const ch = audioBuf.getChannelData(0);
+            const sr = audioBuf.sampleRate;
+            const maxSamples = Math.min(ch.length, sr * 40);
+            const win = Math.max(256, Math.floor(sr * 0.025)); // 25ms
+            const env = [];
+            for (let i = 0; i + win <= maxSamples; i += win) {
+              let sum = 0;
+              for (let j = 0; j < win; j += 4) {
+                const v = ch[i + j];
+                sum += v * v;
+              }
+              env.push(Math.sqrt(sum / (win / 4)));
+            }
+            const flux = [0];
+            for (let i = 1; i < env.length; i += 1) {
+              const d = env[i] - env[i - 1];
+              flux.push(d > 0 ? d : 0);
+            }
+            const fps = sr / win;
+            let bestBpm = 110;
+            let bestScore = -1;
+            for (let bpm = 75; bpm <= 145; bpm += 2) {
+              const period = (fps * 60) / bpm;
+              let score = 0;
+              let hits = 0;
+              for (let t = 0; t < flux.length; t += period) {
+                const idx = Math.round(t);
+                if (idx < flux.length) { score += flux[idx]; hits += 1; }
+              }
+              if (hits) score /= hits;
+              if (score > bestScore) { bestScore = score; bestBpm = bpm; }
+            }
+            const step = bestBpm > 128 ? (120 / bestBpm) : (60 / bestBpm);
+            const period = fps * step;
+            let bestPh = 0;
+            let bestPhScore = -1;
+            for (let ph = 0; ph < period; ph += 1) {
+              let score = 0;
+              let hits = 0;
+              for (let t = ph; t < flux.length; t += period) {
+                const idx = Math.round(t);
+                if (idx < flux.length) { score += flux[idx]; hits += 1; }
+              }
+              if (hits) score /= hits;
+              if (score > bestPhScore) { bestPhScore = score; bestPh = ph / fps; }
+            }
+            let off = bestPh;
+            while (off < 1.0) off += step;
+            return { dur: audioBuf.duration || 60, step, off };
+          } finally {
+            ctx.close().catch(() => {});
+          }
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      const PG_PALETTES = [
+        { id: 'classic', label: 'классика', dark: '#362d23', light: '#eee4d4', da: '#e5c38e', la: '#966c3c', dt: '#f5ede0', dm: '#b8a996', lt: '#362d23' },
+        { id: 'graphite', label: 'графит', dark: '#1d1d1b', light: '#e8e4dc', da: '#d6c29f', la: '#7d6a52', dt: '#f0ece4', dm: '#a6a094', lt: '#1d1d1b' },
+        { id: 'bordo', label: 'бордо', dark: '#2f1c1e', light: '#efe4da', da: '#dfb98a', la: '#8f4a4f', dt: '#f7ece5', dm: '#b79f9a', lt: '#2f1c1e' },
+        { id: 'pine', label: 'хвоя', dark: '#1f2a24', light: '#e9e6dc', da: '#d8c08d', la: '#4e6b57', dt: '#eef0ea', dm: '#9eab9f', lt: '#1f2a24' }
+      ];
+      let pgActivePalette = 'classic';
+
+      const PG_THOUGHTS = [
+        'закрой лишние вкладки — оставь только одну нужную',
+        'переложи телефон экраном вниз на двадцать секунд',
+        'расправь плечи, выдохни до конца',
+        'посмотри в самую дальнюю точку за окном',
+        'если сомневаешься — убери одну лишнюю деталь',
+        'сделай три медленных вдоха, без спешки',
+        'хороший макет виден даже когда прищуришься',
+        'всё гениальное сначала выглядит как странный черновик',
+        'просто допей воду, которая стоит рядом',
+        'не правь пиксель, пока не отдохнёшь две минуты',
+        'самая честная проверка текста — прочитать его вслух',
+        'иногда лучший апдейт — удалить то, что мешает',
+        'выключи на минуту фоновый шум в голове',
+        'если не идёт — открой пустой лист и начни заново'
+      ];
+
+      const PG_SIGN_LINES = [
+        [1, 'ну привет'],
+        [5, 'ещё тискаешь'],
+        [10, 'десять. держишься бодро'],
+        [25, 'уже серьёзный подход'],
+        [50, 'полсотни, можно передохнуть'],
+        [100, 'сто. кажется, ты официально здесь прописался']
+      ];
+      let pgSignTaps = 0;
+
+      function pgTone(freq, dur = 0.08, vol = 0.07, type = 'sine') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!pgAudioCtx) pgAudioCtx = new AC();
+          if (pgAudioCtx.state === 'suspended') pgAudioCtx.resume().catch(() => {});
+          const o = pgAudioCtx.createOscillator();
+          const g = pgAudioCtx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, pgAudioCtx.currentTime);
+          g.gain.setValueAtTime(vol, pgAudioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, pgAudioCtx.currentTime + dur);
+          o.connect(g);
+          g.connect(pgAudioCtx.destination);
+          o.start();
+          o.stop(pgAudioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+
+      function pgVar(name, fallback) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+      }
+
+      function pgMoveInd(instant = false) {
+        const active = pgTabs.find((t) => t.dataset.pg === pgCurrent);
+        if (!active) return;
+        const x = active.offsetLeft;
+        const w = active.offsetWidth;
+        if (instant) {
+          const prev = pgTabInd.style.transition;
+          pgTabInd.style.transition = 'none';
+          pgTabInd.style.transform = `translate3d(${x}px, 0, 0)`;
+          pgTabInd.style.width = `${w}px`;
+          void pgTabInd.offsetWidth;
+          pgTabInd.style.transition = prev;
+        } else {
+          pgTabInd.style.transform = `translate3d(${x}px, 0, 0)`;
+          pgTabInd.style.width = `${w}px`;
+        }
+      }
+
+      function pgStopCurrent() {
+        if (pgCleanup) {
+          try { pgCleanup(); } catch (_) {}
+          pgCleanup = null;
+        }
+      }
+
+      function mountPgRhythm() {
+        pgStat.textContent = '';
+        pgStage.innerHTML = `<div class="pg-rhythm" id="pg-rhythm-root"></div>`;
+        const root = pgStage.querySelector('#pg-rhythm-root');
+        let audio = null;
+        let raf = null;
+        let activeKeyHandler = null;
+        let activeResizeHandler = null;
+        let customObjectUrl = null;
+
+        const stopPlay = () => {
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          if (audio) { audio.pause(); audio.src = ''; audio = null; }
+          if (activeKeyHandler) { document.removeEventListener('keydown', activeKeyHandler); activeKeyHandler = null; }
+          if (activeResizeHandler) { window.removeEventListener('resize', activeResizeHandler); activeResizeHandler = null; }
+        };
+
+        const cleanupAll = () => {
+          stopPlay();
+          if (customObjectUrl) {
+            try { URL.revokeObjectURL(customObjectUrl); } catch (_) {}
+            customObjectUrl = null;
+          }
+        };
+
+        const renderPicker = () => {
+          stopPlay();
+          pgStat.textContent = '';
+          const mode = pgRhythmMode;
+          root.innerHTML = `
+            <div class="pg-rhythm-pick">
+              <div class="pg-mode-switch">
+                <button class="pg-mode-btn ${mode === 'short' ? 'is-active' : ''}" type="button" data-mode="short">короткий</button>
+                <button class="pg-mode-btn ${mode === 'full' ? 'is-active' : ''}" type="button" data-mode="full">полный</button>
+                <button class="pg-mode-btn" type="button" data-custom="1">свой трек</button>
+                <input type="file" accept="audio/*" id="pg-custom-input" hidden>
+              </div>
+              ${PG_TRACKS.map((t, i) => `
+                <button class="pg-track-btn" type="button" data-track-idx="${i}">
+                  <span>${esc(t.title)}</span>
+                  <span class="pg-track-meta">${pgRenderStars(t[mode].step)}<span>${pgFmtDur(t[mode].dur)}</span></span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          const fileInput = root.querySelector('#pg-custom-input');
+          fileInput.addEventListener('change', async () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            pgStat.textContent = 'готовим трек…';
+            if (customObjectUrl) {
+              try { URL.revokeObjectURL(customObjectUrl); } catch (_) {}
+            }
+            customObjectUrl = URL.createObjectURL(file);
+            const cleanName = file.name.replace(/\.[^.]+$/, '').toLowerCase();
+            const info = await pgAnalyzeCustomAudio(file);
+            startSession({
+              title: cleanName || 'свой трек',
+              src: customObjectUrl,
+              dur: info.dur || 120,
+              step: info.step,
+              off: info.off,
+              isCustom: true
+            });
+          });
+        };
+
+        const startSession = (session) => {
+          stopPlay();
+          root.innerHTML = `
+            <div class="pg-rhythm-play">
+              <div class="pg-rhythm-hud">
+                <span class="pg-rhythm-title">${esc(session.title)}</span>
+                <div class="pg-rhythm-controls">
+                  <button class="pg-action-btn" type="button" data-act="restart">заново</button>
+                  <button class="pg-action-btn is-muted" type="button" data-act="tracks">треки</button>
+                </div>
+              </div>
+              <div class="pg-rhythm-progress"><div class="pg-rhythm-progress-bar" id="pg-prog-bar"></div></div>
+              <canvas class="pg-rhythm-canvas" id="pg-rhythm-canvas"></canvas>
+            </div>
+          `;
+
+          const canvas = root.querySelector('#pg-rhythm-canvas');
+          const progBar = root.querySelector('#pg-prog-bar');
+          const ctx = canvas.getContext('2d', { alpha: true });
+          let w = 0;
+          let h = 0;
+          let radiusBase = 36;
+          let numFont = '500 20px Unbounded, sans-serif';
+          const textFont = '500 13px Lytkin, sans-serif';
+
+          const resize = () => {
+            const rect = canvas.getBoundingClientRect();
+            w = Math.max(120, Math.floor(rect.width));
+            h = Math.max(120, Math.floor(rect.height));
+            // Чёткие круги на телефонах, DPR=1 на слабом ПК
+            const dpr = isTouchMode() ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            radiusBase = Math.max(30, Math.min(46, Math.min(w, h) * 0.095));
+            numFont = `500 ${Math.round(radiusBase * 0.54)}px Unbounded, sans-serif`;
+          };
+          resize();
+          activeResizeHandler = resize;
+          window.addEventListener('resize', resize);
+
+          const beats = pgBuildBeatGrid(session.dur, session.step, session.off);
+          const notes = beats.map((t, i) => ({
+            t,
+            px: 0.16 + ((Math.sin(i * 2.399 + 0.5) * 0.5 + 0.5) * 0.68),
+            py: 0.2 + ((Math.cos(i * 1.618 + 0.8) * 0.5 + 0.5) * 0.62),
+            state: 0, // 0 pending, 1 hit, 2 miss
+            num: (i % 4) + 1
+          }));
+
+          const approach = 1.05;
+          const hitPerfect = 0.16;
+          const hitOk = 0.34;
+          const hitEarlyMax = 0.42;
+          const bursts = [];
+          let score = 0;
+          let combo = 0;
+          let maxCombo = 0;
+          let hitsPerfect = 0;
+          let hitsOk = 0;
+          let misses = 0;
+          let nextIdx = 0;
+          let finished = false;
+          let lastProgPct = -1;
+
+          // Сглаженный гибридный таймер (audio.currentTime + performance.now)
+          let syncAudioTime = 0;
+          let syncPerfTime = performance.now();
+
+          const getSongTime = () => {
+            if (!audio) return 0;
+            const pNow = performance.now();
+            const aTime = audio.currentTime || 0;
+            if (audio.paused) {
+              syncAudioTime = aTime;
+              syncPerfTime = pNow;
+              return aTime;
+            }
+            const est = syncAudioTime + (pNow - syncPerfTime) / 1000;
+            if (Math.abs(aTime - est) > 0.08 || aTime < syncAudioTime) {
+              syncAudioTime = aTime;
+              syncPerfTime = pNow;
+              return aTime;
+            }
+            return est;
+          };
+
+          const updateStat = () => {
+            const total = hitsPerfect + hitsOk + misses;
+            const acc = total ? Math.round(((hitsPerfect + hitsOk * 0.65) / total) * 100) : 100;
+            pgStat.textContent = `счёт ${score} · комбо ${combo} · ${acc}%`;
+          };
+          updateStat();
+
+          const judgeNote = (note, delta) => {
+            const abs = Math.abs(delta);
+            const nx = note.px * w;
+            const ny = note.py * h;
+            note.state = 1;
+            if (abs <= hitPerfect) {
+              score += 300 + combo * 10;
+              combo += 1;
+              hitsPerfect += 1;
+              bursts.push({ x: nx, y: ny, life: 1, text: 'точно', kind: 1 });
+            } else {
+              score += 140 + combo * 5;
+              combo += 1;
+              hitsOk += 1;
+              bursts.push({ x: nx, y: ny, life: 1, text: 'норм', kind: 0 });
+            }
+            if (combo > maxCombo) maxCombo = combo;
+            updateStat();
+          };
+
+          const tryHit = (x, y, anyNearest) => {
+            if (!audio || finished) return;
+            const now = getSongTime();
+            const maxDist = radiusBase * 2.35;
+            for (let i = nextIdx; i < notes.length; i += 1) {
+              const n = notes[i];
+              if (n.state !== 0) continue;
+              const d = n.t - now;
+              if (d > hitEarlyMax) break;
+              if (d < -hitOk) continue;
+              if (!anyNearest) {
+                const dist = Math.hypot(x - n.px * w, y - n.py * h);
+                if (dist > maxDist) continue;
+              }
+              judgeNote(n, d);
+              return;
+            }
+          };
+
+          canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            tryHit(e.clientX - rect.left, e.clientY - rect.top, false);
+          }, { passive: false });
+
+          activeKeyHandler = (e) => {
+            if (e.repeat) return;
+            if (e.code === 'Space' || e.key === 'z' || e.key === 'Z' || e.key === 'x' || e.key === 'X' || e.key === 'я' || e.key === 'ч') {
+              e.preventDefault();
+              tryHit(0, 0, true);
+            }
+          };
+          document.addEventListener('keydown', activeKeyHandler);
+
+          audio = new Audio(session.src);
+          audio.preload = 'auto';
+          audio.addEventListener('loadedmetadata', () => {
+            if (session.isCustom && Number.isFinite(audio.duration) && audio.duration > 1) {
+              session.dur = audio.duration;
+            }
+          });
+          audio.addEventListener('playing', () => {
+            syncAudioTime = audio.currentTime || 0;
+            syncPerfTime = performance.now();
+          });
+          audio.play().catch(() => {});
+
+          const showDone = () => {
+            if (finished) return;
+            finished = true;
+            const total = hitsPerfect + hitsOk + misses;
+            const acc = total ? Math.round(((hitsPerfect + hitsOk * 0.65) / total) * 100) : 0;
+            root.innerHTML = `
+              <div class="pg-rhythm-done">
+                <div class="pg-rhythm-score">${score}</div>
+                <div class="pg-rhythm-sub">${esc(session.title)} · ${acc}% · комбо ${maxCombo}</div>
+                <div class="pg-rhythm-controls">
+                  <button class="pg-action-btn" type="button" data-act="restart">ещё раз</button>
+                  <button class="pg-action-btn is-muted" type="button" data-act="tracks">другой трек</button>
+                </div>
+              </div>
+            `;
+            root.querySelector('[data-act="restart"]').addEventListener('click', () => startSession(session));
+            root.querySelector('[data-act="tracks"]').addEventListener('click', renderPicker);
+          };
+
+          audio.addEventListener('ended', showDone);
+
+          const accent = pgVar('--dark-accent', '#e5c38e');
+          const textCol = pgVar('--dark-text', '#f5ede0');
+          const muted = pgVar('--dark-muted', '#b8a996');
+          const bg = pgVar('--dark-bg', '#362d23');
+
+          const loop = () => {
+            if (!audio || finished) return;
+            const now = getSongTime();
+            const pct = Math.min(100, Math.round((now / Math.max(1, session.dur)) * 400) / 4);
+            if (pct !== lastProgPct) {
+              lastProgPct = pct;
+              progBar.style.width = `${pct}%`;
+            }
+
+            // Продвигаем указатель мимо просроченных нот
+            while (nextIdx < notes.length) {
+              const n = notes[nextIdx];
+              if (n.state !== 0) {
+                nextIdx += 1;
+                continue;
+              }
+              if (now - n.t > hitOk) {
+                n.state = 2;
+                combo = 0;
+                misses += 1;
+                bursts.push({ x: n.px * w, y: n.py * h, life: 1, text: 'мимо', kind: 2 });
+                updateStat();
+                nextIdx += 1;
+                continue;
+              }
+              break;
+            }
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Ограничиваем цикл только видимым окном нот
+            const drawEnd = Math.min(notes.length - 1, nextIdx + 6);
+            ctx.font = numFont;
+            for (let i = drawEnd; i >= nextIdx; i -= 1) {
+              const n = notes[i];
+              if (n.state !== 0) continue;
+              const dt = n.t - now;
+              if (dt > approach || dt < -hitOk) continue;
+
+              const progress = dt <= 0 ? 1 : 1 - dt / approach;
+              ctx.globalAlpha = dt > approach * 0.72 ? Math.max(0, (approach - dt) / (approach * 0.28)) : 1;
+              const nx = n.px * w;
+              const ny = n.py * h;
+              const approachR = radiusBase + (1 - progress) * radiusBase * 1.4;
+
+              ctx.beginPath();
+              ctx.arc(nx, ny, approachR, 0, Math.PI * 2);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.arc(nx, ny, radiusBase, 0, Math.PI * 2);
+              ctx.fillStyle = bg;
+              ctx.fill();
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = dt <= hitPerfect ? accent : textCol;
+              ctx.stroke();
+
+              ctx.fillStyle = textCol;
+              ctx.fillText(String(n.num), nx, ny + 1);
+            }
+
+            ctx.font = textFont;
+            for (let i = bursts.length - 1; i >= 0; i -= 1) {
+              const b = bursts[i];
+              b.life -= 0.048;
+              if (b.life <= 0) { bursts.splice(i, 1); continue; }
+              ctx.globalAlpha = b.life;
+              const r = radiusBase * (1 + (1 - b.life) * 0.8);
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+              ctx.strokeStyle = b.kind === 2 ? muted : accent;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+
+              ctx.fillStyle = b.kind === 2 ? muted : (b.kind === 1 ? accent : textCol);
+              ctx.fillText(b.text, b.x, b.y - radiusBase * 0.4 - (1 - b.life) * 16);
+            }
+            ctx.globalAlpha = 1;
+
+            if (now >= session.dur - 0.15) {
+              showDone();
+              return;
+            }
+            raf = requestAnimationFrame(loop);
+          };
+
+          root.querySelector('[data-act="restart"]').addEventListener('click', () => startSession(session));
+          root.querySelector('[data-act="tracks"]').addEventListener('click', renderPicker);
+          raf = requestAnimationFrame(loop);
+        };
+
+        root.addEventListener('click', (e) => {
+          const modeBtn = e.target.closest('[data-mode]');
+          if (modeBtn) {
+            pgRhythmMode = modeBtn.dataset.mode;
+            renderPicker();
+            return;
+          }
+          if (e.target.closest('[data-custom]')) {
+            const inp = root.querySelector('#pg-custom-input');
+            if (inp) inp.click();
+            return;
+          }
+          const btn = e.target.closest('[data-track-idx]');
+          if (!btn) return;
+          const tr = PG_TRACKS[Number(btn.dataset.trackIdx)];
+          if (!tr) return;
+          const cfg = tr[pgRhythmMode];
+          startSession({ title: tr.title, src: cfg.src, dur: cfg.dur, step: cfg.step, off: cfg.off, isCustom: false });
+        });
+
+        renderPicker();
+        pgCleanup = cleanupAll;
+      }
+
+      function mountPgGravity() {
+        pgStat.textContent = '';
+        pgStage.innerHTML = `
+          <div class="pg-corner-actions">
+            <button class="pg-action-btn" type="button" id="pg-grav-reset">собрать заново</button>
+          </div>
+          <canvas class="pg-gravity-canvas" id="pg-gravity-canvas"></canvas>
+        `;
+        const canvas = pgStage.querySelector('#pg-gravity-canvas');
+        const resetBtn = pgStage.querySelector('#pg-grav-reset');
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, raf = null;
+        let bodies = [];
+        let drag = null;
+
+        const resize = () => {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = Math.max(120, rect.width);
+          h = Math.max(120, rect.height);
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
+        const spawn = () => {
+          const text = 'привет, я квалби';
+          const chars = Array.from(text).filter((c) => c !== ' ');
+          const fontSize = Math.max(28, Math.min(64, w * 0.068));
+          const step = Math.min(fontSize * 0.92, (w * 0.84) / chars.length);
+          const startX = (w - step * (chars.length - 1)) / 2;
+          bodies = chars.map((ch, i) => ({
+            ch,
+            x: startX + i * step,
+            y: h * 0.2 + Math.sin(i * 0.8) * 18,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -Math.random() * 2,
+            r: fontSize * 0.44,
+            fs: fontSize,
+            rot: (Math.random() - 0.5) * 0.3,
+            vr: (Math.random() - 0.5) * 0.04,
+            accent: i >= chars.length - 6
+          }));
+        };
+
+        resize();
+        spawn();
+        window.addEventListener('resize', resize);
+
+        const pos = (e) => {
+          const r = canvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          const p = pos(e);
+          for (let i = bodies.length - 1; i >= 0; i -= 1) {
+            const b = bodies[i];
+            if (Math.hypot(p.x - b.x, p.y - b.y) <= b.r * 1.35) {
+              drag = { b, ox: b.x - p.x, oy: b.y - p.y, lx: p.x, ly: p.y };
+              try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+              break;
+            }
+          }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          const p = pos(e);
+          drag.b.vx = (p.x - drag.lx) * 0.75;
+          drag.b.vy = (p.y - drag.ly) * 0.75;
+          drag.b.x = p.x + drag.ox;
+          drag.b.y = p.y + drag.oy;
+          drag.lx = p.x;
+          drag.ly = p.y;
+        });
+
+        const release = () => { drag = null; };
+        canvas.addEventListener('pointerup', release);
+        canvas.addEventListener('pointercancel', release);
+        resetBtn.addEventListener('click', spawn);
+
+        const accent = pgVar('--dark-accent', '#e5c38e');
+        const textCol = pgVar('--dark-text', '#f5ede0');
+
+        const step = () => {
+          ctx.clearRect(0, 0, w, h);
+          for (const b of bodies) {
+            if (!drag || drag.b !== b) {
+              b.vy += 0.48;
+              b.x += b.vx;
+              b.y += b.vy;
+              b.rot += b.vr;
+              b.vx *= 0.992;
+              b.vr *= 0.985;
+
+              if (b.y + b.r > h - 8) {
+                b.y = h - 8 - b.r;
+                b.vy = -b.vy * 0.56;
+                b.vx *= 0.9;
+                b.vr += b.vx * 0.008;
+              }
+              if (b.x - b.r < 12) { b.x = 12 + b.r; b.vx = Math.abs(b.vx) * 0.65; }
+              if (b.x + b.r > w - 12) { b.x = w - 12 - b.r; b.vx = -Math.abs(b.vx) * 0.65; }
+            }
+
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(b.rot);
+            ctx.fillStyle = b.accent ? accent : textCol;
+            ctx.font = `600 ${Math.round(b.fs)}px Unbounded, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(b.ch, 0, 0);
+            ctx.restore();
+          }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+
+        pgCleanup = () => {
+          if (raf) cancelAnimationFrame(raf);
+          window.removeEventListener('resize', resize);
+        };
+      }
+
+      function mountPgPoster() {
+        pgStat.textContent = '';
+        let mode = 'text';
+        pgStage.innerHTML = `
+          <div class="pg-corner-actions">
+            <button class="pg-action-btn" type="button" data-p="text">текст</button>
+            <button class="pg-action-btn is-muted" type="button" data-p="clear">очистить</button>
+          </div>
+          <canvas class="pg-poster-canvas" id="pg-poster-canvas"></canvas>
+        `;
+        const canvas = pgStage.querySelector('#pg-poster-canvas');
+        const toggleBtn = pgStage.querySelector('[data-p="text"]');
+        const clearBtn = pgStage.querySelector('[data-p="clear"]');
+        const ctx = canvas.getContext('2d');
+        let last = null;
+        let stepCount = 0;
+
+        const logoImg = new Image();
+        logoImg.src = 'logo-glyph.svg';
+
+        const resize = () => {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        const stamp = (x, y) => {
+          const accent = pgVar('--dark-accent', '#e5c38e');
+          const textCol = pgVar('--dark-text', '#f5ede0');
+          const bg = pgVar('--dark-bg', '#362d23');
+          stepCount += 1;
+          ctx.save();
+          ctx.translate(x, y);
+          if (mode === 'text') {
+            const fs = Math.max(30, Math.min(82, window.innerWidth * 0.08));
+            ctx.font = `600 ${Math.round(fs)}px Unbounded, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = stepCount % 3 === 0 ? accent : (stepCount % 2 === 0 ? textCol : bg);
+            ctx.strokeStyle = stepCount % 2 === 0 ? bg : accent;
+            ctx.lineWidth = 2;
+            ctx.fillText('квалби', 0, 0);
+            ctx.strokeText('квалби', 0, 0);
+          } else if (logoImg.complete) {
+            const s = Math.max(46, Math.min(110, window.innerWidth * 0.1));
+            ctx.globalAlpha = stepCount % 2 === 0 ? 0.92 : 0.65;
+            ctx.rotate((Math.random() - 0.5) * 0.35);
+            ctx.drawImage(logoImg, -s / 2, -s / 2, s, s);
+          }
+          ctx.restore();
+        };
+
+        const onMove = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          if (last && Math.hypot(x - last.x, y - last.y) < 18) return;
+          last = { x, y };
+          stamp(x, y);
+        };
+
+        canvas.addEventListener('pointermove', onMove);
+        canvas.addEventListener('pointerdown', (e) => { last = null; onMove(e); });
+
+        toggleBtn.addEventListener('click', () => {
+          mode = mode === 'text' ? 'sign' : 'text';
+          toggleBtn.textContent = mode === 'text' ? 'текст' : 'знак';
+        });
+        clearBtn.addEventListener('click', () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          last = null;
+        });
+
+        pgCleanup = () => window.removeEventListener('resize', resize);
+      }
+
+      function mountPgSplit() {
+        pgStat.textContent = '';
+        pgStage.innerHTML = `
+          <div class="pg-split-wrap">
+            <div class="pg-split-top">
+              <div class="pg-split-note">граница</div>
+            </div>
+            <svg class="pg-split-svg" id="pg-split-svg" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+              <path id="pg-split-path" d="M 0 100 Q 500 100 1000 100 L 1000 200 L 0 200 Z" fill="var(--light-bg)"></path>
+              <path id="pg-split-line" d="M 0 100 Q 500 100 1000 100" fill="none" stroke="var(--dark-accent)" stroke-width="2"></path>
+            </svg>
+            <div class="pg-split-bot">
+              <div class="pg-palettes">
+                ${PG_PALETTES.map((p) => `
+                  <button class="pg-pal-btn ${p.id === pgActivePalette ? 'is-active' : ''}" type="button" data-pal="${p.id}">
+                    <span class="pg-pal-swatch"><span style="background:${p.dark}"></span><span style="background:${p.light}"></span></span>
+                    <span>${esc(p.label)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const svg = pgStage.querySelector('#pg-split-svg');
+        const fillPath = pgStage.querySelector('#pg-split-path');
+        const linePath = pgStage.querySelector('#pg-split-line');
+
+        let cy = 100, vy = 0, cx = 500, pulling = false, raf = null;
+
+        const draw = () => {
+          const d = `M 0 100 Q ${cx.toFixed(1)} ${cy.toFixed(1)} 1000 100`;
+          linePath.setAttribute('d', d);
+          fillPath.setAttribute('d', `${d} L 1000 200 L 0 200 Z`);
+        };
+
+        const loop = () => {
+          if (!pulling) {
+            const force = (100 - cy) * 0.12;
+            vy = (vy + force) * 0.86;
+            cy += vy;
+            if (Math.abs(cy - 100) < 0.15 && Math.abs(vy) < 0.15) {
+              cy = 100; vy = 0; draw(); raf = null; return;
+            }
+          }
+          draw();
+          raf = requestAnimationFrame(loop);
+        };
+
+        const setPull = (e) => {
+          const r = svg.getBoundingClientRect();
+          cx = Math.max(80, Math.min(920, ((e.clientX - r.left) / r.width) * 1000));
+          cy = Math.max(10, Math.min(190, ((e.clientY - r.top) / r.height) * 200));
+          if (!raf) raf = requestAnimationFrame(loop);
+        };
+
+        svg.addEventListener('pointerdown', (e) => {
+          pulling = true;
+          try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+          setPull(e);
+        });
+        svg.addEventListener('pointermove', (e) => { if (pulling) setPull(e); });
+        const release = () => {
+          if (!pulling) return;
+          pulling = false;
+          const stretch = Math.min(1, Math.abs(cy - 100) / 85);
+          pgTone(150 + (1 - cx / 1000) * 180, 0.28, 0.06 + stretch * 0.05, 'triangle');
+          if (!raf) raf = requestAnimationFrame(loop);
+        };
+        svg.addEventListener('pointerup', release);
+        svg.addEventListener('pointercancel', release);
+
+        pgStage.querySelectorAll('[data-pal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = PG_PALETTES.find((x) => x.id === btn.dataset.pal);
+            if (!p) return;
+            pgActivePalette = p.id;
+            const rs = document.documentElement.style;
+            rs.setProperty('--dark-bg', p.dark);
+            rs.setProperty('--light-bg', p.light);
+            rs.setProperty('--dark-accent', p.da);
+            rs.setProperty('--light-accent', p.la);
+            rs.setProperty('--dark-text', p.dt);
+            rs.setProperty('--dark-muted', p.dm);
+            rs.setProperty('--light-text', p.lt);
+            pgStage.querySelectorAll('[data-pal]').forEach((b) => b.classList.toggle('is-active', b === btn));
+            pgTone(320, 0.08, 0.04, 'sine');
+          });
+        });
+
+        pgCleanup = () => { if (raf) cancelAnimationFrame(raf); };
+      }
+
+      function mountPgDots() {
+        const count = window.innerWidth <= 640 ? 48 : 66;
+        let popped = 0;
+        pgStat.textContent = `0 / ${count}`;
+        pgStage.innerHTML = `
+          <div class="pg-corner-actions">
+            <button class="pg-action-btn" type="button" id="pg-dots-reset">сбросить</button>
+          </div>
+          <div class="pg-dots-wrap">
+            <div class="pg-dots-grid">
+              ${Array.from({ length: count }, (_, i) => `<button class="pg-dot" type="button" data-d="${i}" aria-label="точка"></button>`).join('')}
+            </div>
+          </div>
+        `;
+        const grid = pgStage.querySelector('.pg-dots-grid');
+        grid.addEventListener('click', (e) => {
+          const dot = e.target.closest('.pg-dot');
+          if (!dot) return;
+          const isPop = dot.classList.toggle('is-popped');
+          popped += isPop ? 1 : -1;
+          pgStat.textContent = `${popped} / ${count}`;
+          pgTone(isPop ? 260 + Math.random() * 140 : 190, 0.055, 0.045, 'sine');
+          if (navigator.vibrate) try { navigator.vibrate(isPop ? 6 : 3); } catch (_) {}
+        });
+        pgStage.querySelector('#pg-dots-reset').addEventListener('click', () => {
+          popped = 0;
+          pgStat.textContent = `0 / ${count}`;
+          grid.querySelectorAll('.pg-dot').forEach((d, i) => {
+            setTimeout(() => d.classList.remove('is-popped'), (i % 12) * 18);
+          });
+        });
+        pgCleanup = null;
+      }
+
+      function mountPgThought() {
+        let idx = Math.floor(Math.random() * PG_THOUGHTS.length);
+        pgStat.textContent = '';
+        pgStage.innerHTML = `
+          <div class="pg-thought-wrap" id="pg-thought-wrap">
+            <div class="pg-thought-text" id="pg-thought-text">${esc(PG_THOUGHTS[idx])}</div>
+            <button class="pg-action-btn" type="button" id="pg-thought-next">ещё</button>
+          </div>
+        `;
+        const textEl = pgStage.querySelector('#pg-thought-text');
+        const next = () => {
+          idx = (idx + 1) % PG_THOUGHTS.length;
+          textEl.classList.add('is-swap');
+          setTimeout(() => {
+            textEl.textContent = PG_THOUGHTS[idx];
+            textEl.classList.remove('is-swap');
+          }, 160);
+          pgTone(420, 0.05, 0.025, 'sine');
+        };
+        pgStage.querySelector('#pg-thought-wrap').addEventListener('click', next);
+        pgCleanup = null;
+      }
+
+      function mountPgSign() {
+        pgStat.textContent = '';
+        pgStage.innerHTML = `
+          <div class="pg-sign-wrap">
+            <button class="pg-sign-btn" type="button" id="pg-sign-btn" aria-label="нажать на знак">
+              <span class="pg-sign-glyph" aria-hidden="true"></span>
+            </button>
+            <div class="pg-sign-count" id="pg-sign-count">${pgSignTaps}</div>
+            <div class="pg-sign-note" id="pg-sign-note"></div>
+          </div>
+        `;
+        const btn = pgStage.querySelector('#pg-sign-btn');
+        const countEl = pgStage.querySelector('#pg-sign-count');
+        const noteEl = pgStage.querySelector('#pg-sign-note');
+
+        btn.addEventListener('click', () => {
+          pgSignTaps += 1;
+          countEl.textContent = String(pgSignTaps);
+          const scaleX = 1.16;
+          const scaleY = 0.86;
+          const rot = (Math.random() - 0.5) * 14;
+          btn.style.transform = `scale(${scaleX}, ${scaleY}) rotate(${rot.toFixed(1)}deg)`;
+          setTimeout(() => { btn.style.transform = 'scale(1, 1) rotate(0deg)'; }, 120);
+          pgTone(220 + Math.min(pgSignTaps * 6, 480), 0.075, 0.04, 'triangle');
+          const hit = PG_SIGN_LINES.find(([n]) => n === pgSignTaps);
+          if (hit) noteEl.textContent = hit[1];
+        });
+        pgCleanup = null;
+      }
+
+      const PG_MOUNTERS = {
+        rhythm: mountPgRhythm,
+        gravity: mountPgGravity,
+        poster: mountPgPoster,
+        split: mountPgSplit,
+        dots: mountPgDots,
+        thought: mountPgThought,
+        sign: mountPgSign
+      };
+
+      function switchPgTab(name, instant = false) {
+        if (!PG_MOUNTERS[name]) return;
+        pgStopCurrent();
+        pgCurrent = name;
+        pgTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.pg === name));
+        pgMoveInd(instant);
+        PG_MOUNTERS[name]();
+      }
+
+      function openPlayground(tab = 'rhythm') {
+        if (pgOpen) return;
+        pgOpen = true;
+        pgOverlay.hidden = false;
+        void pgOverlay.offsetWidth;
+        pgOverlay.classList.add('is-open');
+        switchPgTab(tab, true);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => { if (pgOpen) pgMoveInd(true); });
+        }
+      }
+
+      function closePlayground() {
+        if (!pgOpen) return;
+        pgOpen = false;
+        pgStopCurrent();
+        pgOverlay.classList.remove('is-open');
+        setTimeout(() => {
+          if (!pgOpen) {
+            pgOverlay.hidden = true;
+            pgStage.innerHTML = '';
+          }
+        }, 280);
+      }
+
+      pgTabs.forEach((t) => {
+        t.addEventListener('click', () => switchPgTab(t.dataset.pg));
+      });
+      pgCloseBtn.addEventListener('click', closePlayground);
+      pgLogoExit.addEventListener('click', closePlayground);
+      window.addEventListener('resize', () => { if (pgOpen) pgMoveInd(true); });
+
+      /* Команды для проверки в консоли браузера */
+      window.qualbyDebug = {
+        play(tab = 'rhythm') {
+          openPlayground(tab);
+          return 'песочница открыта';
+        },
+        day() {
+          applyTheme(false, false, true);
+          return 'включён дневной режим';
+        },
+        night() {
+          applyTheme(true, false, true);
+          return 'включён ночной режим';
+        },
+        birthday() {
+          forcedBirthday = true;
+          syncBirthday(true);
+          return 'включён режим дня рождения (11 января)';
+        },
+        confetti() {
+          launchBirthdayConfetti();
+          return 'залп запущен';
+        },
+        grid() {
+          return toggleSwissGrid() ? 'сетка включена' : 'сетка выключена';
+        },
+        objection() {
+          triggerObjection();
+          return 'OBJECTION!';
+        },
+        persona() {
+          triggerPersonaCutIn();
+          return 'Persona 5 cut-in запущен';
+        },
+        reset() {
+          forcedBirthday = null;
+          saveTheme(null);
+          applyTheme(isLocalNight(), true);
+          syncBirthday(false);
+          return 'возвращён реальный режим по времени и дате';
+        }
+      };
+
+      /* Приветствие в DevTools */
+      console.log(
+        '%c Че в код лезем? ',
+        'background:#362d23;color:#e5c38e;padding:6px 12px;font-size:13px;font-weight:600;font-family:sans-serif;'
+      );
+    })();
+  </script>
+</body>
+</html>

@@ -17,3 +17,7 @@
 !/fonts/*.woff2
 !/chat/
 !/chat/*
+!/classic/
+!/classic/*
+/assets/crt-avatar.png
+/assets/yt-banner.png
