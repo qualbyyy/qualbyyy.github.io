@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>квαлби</title>
 <meta name="description" content="саша / qualbyy. москва, дизайн, проекты и игры.">
 <meta name="theme-color" content="#000000">
@@ -22,7 +22,7 @@
     src: url("assets/vga/WebPlus_IBM_VGA_9x16.woff") format("woff");
     font-display: swap;
   }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   :root {
     --room: #000000;
@@ -58,7 +58,7 @@
   .room {
     position: relative;
     width: 100%;
-    height: 100dvh;
+    height: var(--vvh, 100dvh);
     background: #000000;
     display: flex;
     align-items: center;
@@ -915,7 +915,7 @@
   @media (max-width: 640px), (pointer: coarse) and (max-height: 540px) {
     .room { padding: 4px; }
     .tube-shell {
-      width: min(100%, 100dvh - 8px);
+      width: min(100%, var(--vvh, 100dvh) - 8px);
       height: auto;
       aspect-ratio: 1;
       container-type: inline-size;
@@ -2921,9 +2921,17 @@
       return isBirthdayMsk() ? `${hi} сегодня др!` : `${hi} напиши "помощь" или задай вопрос.`;
     }
     if (/как дела|че делаеш|что делаеш|чем занят|че по делам|что нового|как ты|как сам|как жизнь|what are you doing|whats up/.test(q)) {
-      return isBirthdayMsk()
-        ? `праздную день рождения! загляни в ${telegramLink(data.telegram[0])}`
-        : `загляни в мой телеграм-канал ${telegramLink(data.telegram[0])}`;
+      const tg = telegramLink(data.telegram[0]);
+      const isDoing = /че делаеш|что делаеш|чем занят|what are you doing/.test(q);
+      const isNews = /что нового|whats up/.test(q);
+      if (isBirthdayMsk()) {
+        if (isDoing) return `отмечаю день рождения! загляни в ${tg}`;
+        if (isNews) return `сегодня день рождения! всё в ${tg}`;
+        return `праздную день рождения, всё топ. подробнее в ${tg}`;
+      }
+      if (isDoing) return `чем я сейчас занят, можно глянуть в ${tg}`;
+      if (isNews) return `всё новое обычно закидываю в ${tg}`;
+      return `как у меня дела, можешь узнать в ${tg}`;
     }
     if (/настроени|статус/.test(q)) return isBirthdayMsk() ? esc(birthdayGuideText()) : esc(data.status);
     const misses = [
@@ -3243,11 +3251,27 @@
   }
 
   cmdForm.addEventListener('click', () => cmdInput.focus());
+  if (window.visualViewport) {
+    const roomEl = document.querySelector('.room');
+    const syncViewport = () => {
+      if (!roomEl) return;
+      const vv = window.visualViewport;
+      if (vv.height < window.innerHeight * 0.9) {
+        roomEl.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+      } else {
+        roomEl.style.removeProperty('--vvh');
+      }
+    };
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+    cmdInput.addEventListener('focus', () => setTimeout(syncViewport, 80));
+    cmdInput.addEventListener('blur', () => setTimeout(syncViewport, 80));
+  }
   rasterEl.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     if (!e.target.closest('a, button, canvas, input, form') && !window.getSelection().toString()) {
       startGlassHold(e.clientX, e.clientY);
-      if (['home', 'dialog'].includes(view)) cmdInput.focus();
+      if (e.pointerType !== 'touch' && ['home', 'dialog'].includes(view)) cmdInput.focus();
     }
   });
   rasterEl.addEventListener('pointermove', e => {
