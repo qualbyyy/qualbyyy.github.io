@@ -58,14 +58,13 @@
   .room {
     position: relative;
     width: 100%;
-    height: var(--vvh, 100dvh);
+    height: 100dvh;
     background: #000000;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: clamp(12px, 3.4vw, 44px);
     overflow: hidden;
-    transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Мягкое едва заметное свечение трубки в темноте комнаты */
@@ -93,7 +92,6 @@
     clip-path: url(#crt-tube-clip);
     overflow: hidden;
     isolation: isolate;
-    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Мёртвая зона оверскана стекла вокруг активного растра */
@@ -846,7 +844,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .room, .tube-shell { transition: none !important; }
     .raster { animation: none !important; }
     .raster.is-power-off { opacity: 0 !important; transform: scale(0, 0) !important; pointer-events: none; }
     .raster.is-aa-shake,
@@ -918,7 +915,7 @@
   @media (max-width: 640px), (pointer: coarse) and (max-height: 540px) {
     .room { padding: 4px; }
     .tube-shell {
-      width: min(100%, var(--vvh, 100dvh) - 8px);
+      width: min(100%, 100dvh - 8px);
       height: auto;
       aspect-ratio: 1;
       container-type: inline-size;
@@ -3254,22 +3251,6 @@
   }
 
   cmdForm.addEventListener('click', () => cmdInput.focus());
-  if (window.visualViewport) {
-    const roomEl = document.querySelector('.room');
-    const syncViewport = () => {
-      if (!roomEl) return;
-      const vv = window.visualViewport;
-      if (vv.height < window.innerHeight * 0.9) {
-        roomEl.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
-      } else {
-        roomEl.style.removeProperty('--vvh');
-      }
-    };
-    window.visualViewport.addEventListener('resize', syncViewport);
-    window.visualViewport.addEventListener('scroll', syncViewport);
-    cmdInput.addEventListener('focus', () => setTimeout(syncViewport, 80));
-    cmdInput.addEventListener('blur', () => setTimeout(syncViewport, 80));
-  }
   rasterEl.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     if (!e.target.closest('a, button, canvas, input, form') && !window.getSelection().toString()) {
