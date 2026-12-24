@@ -65,6 +65,7 @@
     justify-content: center;
     padding: clamp(12px, 3.4vw, 44px);
     overflow: hidden;
+    transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Мягкое едва заметное свечение трубки в темноте комнаты */
@@ -92,6 +93,7 @@
     clip-path: url(#crt-tube-clip);
     overflow: hidden;
     isolation: isolate;
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Мёртвая зона оверскана стекла вокруг активного растра */
@@ -844,6 +846,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .room, .tube-shell { transition: none !important; }
     .raster { animation: none !important; }
     .raster.is-power-off { opacity: 0 !important; transform: scale(0, 0) !important; pointer-events: none; }
     .raster.is-aa-shake,
