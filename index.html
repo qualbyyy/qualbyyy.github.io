@@ -142,7 +142,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 28;
+    z-index: 24;
     overflow: hidden;
   }
 
@@ -230,6 +230,68 @@
     100% { transform: translateX(90px); }
   }
 
+  .gay-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .gay-wash {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      125deg,
+      #ff2a5f,
+      #ff9900,
+      #ffe600,
+      #22e56d,
+      #00c8ff,
+      #7c4dff,
+      #ff2ae0,
+      #ff2a5f
+    );
+    background-size: 320% 320%;
+    mix-blend-mode: screen;
+    animation: gay-rainbow-flow 2.8s ease-in-out forwards;
+    will-change: background-position, opacity;
+  }
+
+  @keyframes gay-rainbow-flow {
+    0% { opacity: 0; background-position: 0% 50%; }
+    10% { opacity: 0.56; background-position: 20% 50%; }
+    50% { opacity: 0.48; background-position: 85% 50%; }
+    82% { opacity: 0.42; background-position: 100% 50%; }
+    100% { opacity: 0; background-position: 0% 50%; }
+  }
+
+  .gay-img {
+    position: relative;
+    width: min(72%, 440px);
+    height: auto;
+    filter: contrast(1.06) brightness(0.92) saturate(1.12);
+    box-shadow: 0 0 28px rgba(255, 64, 160, 0.4), 0 0 54px rgba(0, 200, 255, 0.3);
+    animation: gay-pop 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  .bday-crt-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  @keyframes gay-pop {
+    0% { opacity: 0; transform: scale(1.24); }
+    9% { opacity: 1; transform: scale(0.97); }
+    16%, 80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
+  }
+
   .p5-streaks {
     animation: p5-streaks-move 0.42s linear infinite;
   }
@@ -259,7 +321,7 @@
     position: absolute;
     inset: -32px;
     pointer-events: none;
-    z-index: 4;
+    z-index: 27;
     opacity: 0.088;
     mix-blend-mode: screen;
     background-repeat: repeat;
@@ -466,7 +528,6 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    cursor: pointer;
     padding: 0;
     text-shadow: inherit;
   }
@@ -509,6 +570,22 @@
   .intro { max-width: 46ch; }
   .identity { margin-left: 1ch; }
   .status-line, .question { color: var(--p4-soft); }
+  .status-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: inline-block;
+    transition: color 0.14s ease;
+  }
+  .status-btn:hover, .status-btn:focus-visible {
+    color: var(--p4-peak);
+    outline: none;
+  }
   .guide, .turn + .turn { margin-top: 1.2em; }
   .turn { overflow-wrap: anywhere; }
   .turn .lnk { text-decoration: underline; text-underline-offset: .15em; }
@@ -768,6 +845,18 @@
 
   @media (prefers-reduced-motion: reduce) {
     .raster { animation: none !important; }
+    .raster.is-power-off { opacity: 0 !important; transform: scale(0, 0) !important; pointer-events: none; }
+    .raster.is-aa-shake,
+    .brand.is-gd-jump,
+    .aa-flash,
+    .p5-flash,
+    .p5-joker-wrap,
+    .p5-svg,
+    .aa-img,
+    .gay-img,
+    .gay-wash { animation: none !important; }
+    .aa-flash, .p5-flash { opacity: 0 !important; }
+    .gay-wash { opacity: 0.45 !important; }
   }
 
   .prompt-row { position: relative; }
@@ -886,10 +975,10 @@
 
           <div class="os" id="os">
             <header class="bar">
-              <button class="brand" id="brandBtn" type="button" aria-label="на главную">
+              <div class="brand" id="brandBtn">
                 <span class="brand-glyph" aria-hidden="true"></span>
                 <span>квαлби</span>
-              </button>
+              </div>
               <span class="clock" id="clock">--:--:-- мск</span>
             </header>
 
@@ -913,9 +1002,9 @@
             </footer>
           </div>
 
+          <div id="easterStage" aria-hidden="true"></div>
           <div class="scanlines" aria-hidden="true"></div>
           <div id="screensaver" aria-hidden="true"><div id="ssLogo"></div></div>
-          <div id="easterStage" aria-hidden="true"></div>
           <canvas id="crtFx" aria-hidden="true"></canvas>
         </div>
         </div>
@@ -929,7 +1018,7 @@
     </div>
   </main>
 
-<script src="data.js?v=3"></script><script>
+<script src="data.js?v=4"></script><script>
 (() => {
   const data = typeof BIO_DATA !== 'undefined' ? BIO_DATA : {};
   const rasterEl = document.getElementById('raster');
@@ -1060,7 +1149,7 @@
   const ALIASES = {
     mute: [
       'тишина', 'тихо', 'потише', 'тише', 'заткнись', 'молчи', 'без звука', 'выключи звук', 'выключить звук',
-      'выруби звук', 'убери звук', 'офни звук', 'оффни звук', 'звук оф', 'звук офф', 'звук выкл',
+      'выруби звук', 'выключи гул', 'выключи аудио', 'выруби аудио', 'убери звук', 'офни звук', 'оффни звук', 'звук оф', 'звук офф', 'звук выкл',
       'отключи звук', 'не шуми', 'хватит шуметь', 'убери шум', 'выруби шум', 'выключи шум', 'без гула',
       'убери гул', 'не гуди', 'мьют', 'мут', 'замуть', 'замьють', 'mute', 'shh', 'quiet', 'silence',
       'no sound', 'sound off', 'audio off', 'mut', 'mte'
@@ -1134,17 +1223,24 @@
       'научи', 'объясни', 'че делать', 'что делать', 'как пользоваться', 'как тут всё работает',
       '?', '??', 'help', 'hlp', 'hlep', 'man', 'alias', 'commands', 'cmds', 'guide', 'usage', 'info cmds'
     ],
-    meme42: ['42', '42 братуха', 'сорок два', 'кемерово', 'кемеровская область', 'эуууу', 'эуу', 'братуха', 'кемеровск'],
+    meme42: ['42', '42 регион', '42 братуха', 'сорок два', 'кемерово', 'кемеровская область', 'эуууу', 'эуу', 'братуха', 'кемеровск'],
     meme5: ['пятерка', 'пятёрка', '5рка', 'пятерочка', 'пятёрочка', '5орочка', 'слей победа', 'пятерка слей', 'пятачок', '5ка'],
     flip: [
       'flip', 'флип', 'флипни', 'инверсия', 'инверт', 'инвертни', 'негатив', 'переверни цвета',
       'светлая тема', 'темная тема', 'тёмная тема', 'белый экран', 'черный экран', 'чёрный экран',
-      'ночь', 'день', 'вырви глаз', 'фонарик', 'смени тему', 'инвертировать', 'invert', 'theme', 'light', 'dark'
+      'ночь', 'вырви глаз', 'фонарик', 'смени тему', 'инвертировать', 'invert', 'theme', 'light', 'dark'
     ],
     gd: ['gd', 'гд', 'jump', 'прыжок', 'прыгни', 'прыг', 'attempt', 'аттемпт', 'попытка', 'куб', 'кубик', 'подпрыгни', 'скакни'],
     qualby: ['qualby', 'qualbyy', 'квалби секрет', 'квалби ты тут', 'квалби здесь', 'алло квалби'],
     objection: ['objection', 'обджекшн', 'обжекшн', 'протестую', 'протест', 'возражаю', 'протест принять', 'hold it', 'take that', 'адвокат протест', 'феникс протест'],
     persona: ['persona', 'joker', 'джокер', 'джокер кат ин', 'кат ин', 'катин', 'take your time', 'персону', 'p5', 'фантом', 'вор', 'маска'],
+    gay: ['gay', 'гей', 'геи', 'голубой', 'лгбт', 'lgbt', 'pride', 'прайд'],
+    birthday: [
+      'др', 'день рождения', 'днюха', 'днюху', 'с др', 'с днюхой', 'поздравляю с др', 'поздравляю с днем рождения', 'с днем рождения', 'с днём рождения',
+      'днем рождения', 'днём рождения', 'поздравляю', 'поздравить', 'с праздником', 'праздник',
+      'тортик', 'торт', 'свечи', 'конфетти', 'конфети', 'салют', 'хлопушка', 'фейерверк', 'когда др',
+      'bday', 'birthday', 'hbd', 'happy birthday', 'congrats', 'cake', 'confetti', 'party', 'bd'
+    ],
     clear: [
       'очистить', 'очисти', 'почисти', 'почистить', 'чисто', 'сбросить', 'сбрось', 'стереть', 'сотри',
       'пусто', 'убери все', 'убери всё', 'убери', 'хватит', 'заткни экран', 'снеси', 'вытри',
@@ -1152,7 +1248,7 @@
     ],
     time: [
       'время', 'часы', 'дата', 'сколько времени', 'сколько время', 'который час', 'че по времени',
-      'чё по времени', 'день', 'сегодня', 'какое число', 'какой день', 'тайм', 'часики', 'мск',
+      'чё по времени', 'день', 'сегодня', 'какое число', 'какое сегодня число', 'какой день', 'тайм', 'часики', 'мск',
       'time', 'date', 'clock', 'now', 'msk', 'tim'
     ],
     glitch: [
@@ -1188,7 +1284,7 @@
       'status', 'mood', 'vibe now'
     ],
     ping: ['ping', 'пинг', 'пингни', 'проверка связи', 'пнг'],
-    sudo: ['sudo', 'судо', 'sudo rm -rf /', 'sudo rm -rf', 'rm -rf', 'рут', 'root access', 'админ', 'права админа'],
+    sudo: ['sudo', 'судо', 'sudo rm -rf /', 'sudo rm -rf', 'rm -rf', 'rm -rf /', 'рут', 'root access', 'админ', 'права админа'],
     history: ['history', 'история команд', 'история ввода', 'логи', 'что я писал', 'предыдущие команды', 'hist'],
     uptime: ['uptime', 'аптайм', 'сколько работает', 'время работы', 'сколько открыт'],
     neofetch: ['neofetch', 'fastfetch', 'screenfetch', 'неос', 'неофетч', 'фастфетч', 'fetch', 'фетч'],
@@ -1211,6 +1307,21 @@
     ALIASES[section.id].unshift(section.name, section.short);
   }
   ALIASES.about.push('квαлби');
+
+  // Универсальный реестр текстовых команд/друзей: автоматически подключается ко всему движку алиасов
+  const DYNAMIC_REPLIES = {};
+  function registerAliasReply(key, aliases, reply) {
+    if (!key || !Array.isArray(aliases) || !aliases.length) return;
+    ALIASES[key] = aliases.slice();
+    DYNAMIC_REPLIES[key] = reply;
+  }
+  registerAliasReply('barnaul', [
+    'барнаул', 'барнаульская', 'барнаульская братва', '22', '22 братуха', '22 регион',
+    'алтай', 'алтайский край', 'барнаул 22', 'barnaul', 'brn'
+  ], 'барнаульская братва 22 братуха');
+  (data.friends || []).forEach((f, i) => {
+    registerAliasReply(`friend_${i}`, f.aliases, f.reply);
+  });
   const bootStartedAt = Date.now();
   let view = 'home';
   let lastProject = null;
@@ -1218,7 +1329,6 @@
   let activeTraitIdx = 0;
   let history = [];
   let histPos = -1;
-  let copyTimer = null;
 
   function esc(str) {
     return String(str ?? '').replace(/[&<>"']/g, ch => ({
@@ -1234,12 +1344,68 @@
     return `${date}, ${time} мск`;
   }
 
+  function mskDateParts(now = new Date()) {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Moscow',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        hour12: false
+      }).formatToParts(now).map(p => [p.type, p.value])
+    );
+    return { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day), h: Number(parts.hour) % 24 };
+  }
+
+  function daysUntilBirthdayMsk(now = new Date()) {
+    if (!data.birthday) return null;
+    const [, m, d] = data.birthday.split('-').map(Number);
+    const cur = mskDateParts(now);
+    const today = Date.UTC(cur.y, cur.m - 1, cur.d);
+    let next = Date.UTC(cur.y, m - 1, d);
+    if (next < today) next = Date.UTC(cur.y + 1, m - 1, d);
+    return Math.round((next - today) / 86400000);
+  }
+
+  function formatDays(n) {
+    const mod100 = n % 100, mod10 = n % 10;
+    const word = (mod10 === 1 && mod100 !== 11) ? 'день'
+      : ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) ? 'дня' : 'дней';
+    return `${n} ${word}`;
+  }
+
+  function isBirthdayMsk(now = new Date()) {
+    if (!data.birthday) return false;
+    const [, m, d] = data.birthday.split('-').map(Number);
+    const cur = mskDateParts(now);
+    return cur.m === m && cur.d === d;
+  }
+
+  function formatHourDiff(min) {
+    const abs = Math.abs(min);
+    const h = Math.floor(abs / 60);
+    const m = abs % 60;
+    const word = (h % 10 === 1 && h % 100 !== 11) ? 'час'
+      : ([2, 3, 4].includes(h % 10) && ![12, 13, 14].includes(h % 100)) ? 'часа' : 'часов';
+    if (h && m) return `${h} ч ${m} мин`;
+    if (m) return `${m} мин`;
+    return `${h} ${word}`;
+  }
+
+  function birthdayGuideText(now = new Date()) {
+    const diffMin = 180 + now.getTimezoneOffset();
+    if (!diffMin) return 'у меня день рождения!';
+    const side = diffMin > 0 ? 'раньше' : 'позже';
+    return `у меня день рождения! но на ${formatHourDiff(diffMin)} ${side}, чем по твоему времени`;
+  }
+
   function getAge() {
     if (!data.birthday) return '';
     const [y, m, d] = data.birthday.split('-').map(Number);
-    const now = new Date();
-    let age = now.getFullYear() - y;
-    const before = (now.getMonth() + 1 < m) || (now.getMonth() + 1 === m && now.getDate() < d);
+    const cur = mskDateParts();
+    let age = cur.y - y;
+    const before = (cur.m < m) || (cur.m === m && cur.d < d);
     if (before) age--;
     return `${age}`;
   }
@@ -1326,6 +1492,7 @@
     }, 3200 + Math.random() * 3800);
   })();
 
+  const copyTimers = new WeakMap();
   function copyText(text, btn, label) {
     const done = () => {
       if (btn) {
@@ -1333,11 +1500,12 @@
         btn.dataset.orig = orig;
         btn.textContent = 'скопировано';
         btn.classList.add('is-copied');
-        clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => {
+        clearTimeout(copyTimers.get(btn));
+        copyTimers.set(btn, setTimeout(() => {
           btn.textContent = orig;
           btn.classList.remove('is-copied');
-        }, 1300);
+          copyTimers.delete(btn);
+        }, 1300));
       }
       setMsg(`скопировано: ${label || text}`);
     };
@@ -1355,18 +1523,27 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
+    let ok = false;
+    try { ok = Boolean(document.execCommand('copy')); } catch (_) {}
     document.body.removeChild(ta);
-    done();
+    if (ok) done();
+    else setMsg('не удалось скопировать');
   }
 
   // Один непрерывный фон. Повторное включение меняет только звук запуска.
   let muted = false;
+  let poweredOff = false;
   try { muted = localStorage.getItem('terminal-muted') === '1'; } catch {}
   const sound = window.AudioContext ? new AudioContext() : null;
   let clips, startup, motor, runId = 0;
+  function stopEasterAudio() {
+    for (const a of [aaAudio, p5Audio]) {
+      if (!a) continue;
+      try { a.pause(); a.currentTime = 0; } catch (_) {}
+    }
+  }
   async function powerSound(restart = false) {
-    if (!sound || muted || document.hidden) return;
+    if (!sound || muted || poweredOff || document.hidden) return;
     if (sound.state === 'suspended') sound.resume().catch(() => {});
     if (clips && !restart) return;
     const id = ++runId;
@@ -1377,7 +1554,7 @@
         return sound.decodeAudioData(await response.arrayBuffer());
       }));
       const [click, hum] = await clips;
-      if (id !== runId) return;
+      if (id !== runId || muted || poweredOff || document.hidden) return;
       function play(buffer, loop, volume) {
         const source = sound.createBufferSource();
         const gain = sound.createGain();
@@ -1397,15 +1574,27 @@
     }
   }
   function setSound(off) {
+    if (muted === off) {
+      return setMsg(off ? 'уже тихо' : 'звук уже включён');
+    }
     muted = off;
     try { localStorage.setItem('terminal-muted', off ? '1' : '0'); } catch {}
-    if (off) sound?.suspend().catch(() => {});
-    else powerSound();
+    if (off) {
+      sound?.suspend().catch(() => {});
+      stopEasterAudio();
+    } else if (!poweredOff) {
+      powerSound();
+    }
     setMsg(off ? 'звук выключен' : 'звук включён');
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) sound?.suspend().catch(() => {});
-    else powerSound();
+    if (document.hidden) {
+      sound?.suspend().catch(() => {});
+      stopEasterAudio();
+      gameResetKeys?.();
+    } else if (!poweredOff) {
+      powerSound();
+    }
   });
 
   let bootTimer;
@@ -1426,21 +1615,66 @@
   }
   for (const event of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown', 'wheel', 'focus']) {
     document.addEventListener(event, () => {
-      if (!muted && sound?.state !== 'running') powerSound();
+      if (!muted && !poweredOff && sound?.state !== 'running') powerSound();
       if (['keydown', 'pointerdown', 'touchstart', 'mousedown'].includes(event)) finishBoot();
     }, { capture: true, passive: true });
   }
   window.addEventListener('pointermove', () => {
-    if (!muted && sound?.state === 'suspended') powerSound();
+    if (!muted && !poweredOff && sound?.state === 'suspended') powerSound();
   }, { passive: true, once: true });
 
+  const HOME_QUOTES = [
+    data.status,
+    'детали — не просто детали. они и есть дизайн — чарльз имз',
+    'простота — это высшая степень изощрённости — леонардо да винчи',
+    'совершенство достигается не тогда, когда нечего добавить, а тогда, когда нечего убрать — антуан де сент-экзюпери',
+    'стиль — это способ сказать, кто ты есть, без слов — рэйчел зоуи',
+    'творчество — это просто создание связей между вещами — стив джобс',
+    'будь собой; все остальные роли уже заняты — оскар уайльд',
+    'великие дела совершаются не силой, а упорством и любопытством — сэмюэл джонсон',
+    'начни с того, что необходимо, затем делай то, что возможно — и внезапно ты сделаешь невозможное — франциск ассизский',
+    'хороший дизайн виден сразу. отличный дизайн незаметен — джо спарано',
+    'любопытство — фитиль в свече обучения — уильям артур уорд',
+    'маленькие детали создают совершенство, но совершенство — не маленькая деталь — микеланджело',
+    'чтобы быть незаменимым, нужно всё время меняться — коко шанель',
+    'логика приведёт вас из пункта а в пункт б. воображение приведёт вас куда угодно — альберт эйнштейн',
+    'хаос в комнате — порядок в голове — альберт эйнштейн',
+    'лучший способ предсказать будущее — создать его — питер друкер',
+    'дизайн — это не то, как предмет выглядит и воспринимается. дизайн — это то, как он работает — стив джобс',
+    'вдохновение существует, но оно должно застать вас за работой — пабло пикассо',
+    'твори так, чтобы твоя работа говорила за тебя громче слов — бэнкси',
+    'не бойтесь совершенства — вам его никогда не достичь — сальвадор дали',
+    'порядок нужен глупцам, гений властвует над хаосом — альберт эйнштейн',
+    'всё, что вы можете вообразить — реально — пабло пикассо',
+    'каждая великая мечта начинается с мечтателя — гарриет табмен',
+    'сделай шаг, и дорога появится сама собой — стив джобс',
+    'главное — не смотреть на мир глазами других людей — йоджи ямамото',
+    'время никогда не ждёт — оно ведёт всех к одному финалу, поэтому цени каждый день — игорь',
+    'худшие времена — это именно те моменты, когда адвокат должен улыбаться — мия фей',
+    'ты можешь это сделать. просто дыши — мэделин',
+    'в тёмные времена разве звёзды должны гаснуть? — синди череп',
+    'вселенная есть, и мы есть — солонум'
+  ].filter(Boolean);
+  let homeQuoteIdx = 0;
+  let homeVisited = false;
+  function nextHomeQuote() {
+    if (HOME_QUOTES.length <= 1) return HOME_QUOTES[0] || '';
+    let idx = Math.floor(Math.random() * HOME_QUOTES.length);
+    if (idx === homeQuoteIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (HOME_QUOTES.length - 1))) % HOME_QUOTES.length;
+    }
+    homeQuoteIdx = idx;
+    return HOME_QUOTES[homeQuoteIdx];
+  }
+
   function renderHome() {
+    const guideText = isBirthdayMsk() ? birthdayGuideText() : 'пиши что угодно. оно ответит.';
     return `
       <div class="directory">
         <div class="intro">
           <p>${esc(data.user)}, <span class="identity">${esc(data.name)}, ${getAge()}</span></p>
-          <p class="status-line">${esc(data.status)}</p>
-          <p class="guide">пиши что угодно. оно ответит.</p>
+          <p class="status-line"><button type="button" class="status-btn" id="statusQuote">${esc(HOME_QUOTES[homeQuoteIdx] || data.status)}</button></p>
+          <p class="guide">${esc(guideText)}</p>
         </div>
         <div class="signal" aria-hidden="true"></div>
       </div>
@@ -1634,13 +1868,17 @@
     `;
   }
 
-  let gameLoopId = null;
+  let gameRafId = null;
+  let gameTimerId = null;
   let gameKeyHandler = null;
   let gameKeyUpHandler = null;
+  let gameResetKeys = null;
   function stopArcade() {
-    if (gameLoopId) { cancelAnimationFrame(gameLoopId); clearInterval(gameLoopId); gameLoopId = null; }
+    if (gameRafId !== null) { cancelAnimationFrame(gameRafId); gameRafId = null; }
+    if (gameTimerId !== null) { clearInterval(gameTimerId); gameTimerId = null; }
     if (gameKeyHandler) { document.removeEventListener('keydown', gameKeyHandler, true); gameKeyHandler = null; }
     if (gameKeyUpHandler) { document.removeEventListener('keyup', gameKeyUpHandler, true); gameKeyUpHandler = null; }
+    gameResetKeys = null;
   }
 
   // Ретро-писк для мини-игр через WebAudio (учитывает тишину)
@@ -1694,46 +1932,61 @@
     let best = 0;
     try { best = Number(localStorage.getItem('crt-snake-best') || 0); } catch {}
     bestEl.textContent = `рекорд ${best}`;
-    let snake, dir, nextDir, food, score, dead;
+    let snake, dir, nextDir, food, score, dead, won;
     const reset = () => {
       snake = [{ x: 16, y: 10 }, { x: 15, y: 10 }, { x: 14, y: 10 }];
       dir = nextDir = { x: 1, y: 0 };
-      score = 0; dead = false;
+      score = 0; dead = false; won = false;
       scoreEl.textContent = 'счёт 0';
       spawn();
     };
     const spawn = () => {
-      do {
-        food = { x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows) };
-      } while (snake.some(s => s.x === food.x && s.y === food.y));
+      const taken = new Set(snake.map(s => `${s.x},${s.y}`));
+      const free = [];
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          if (!taken.has(`${x},${y}`)) free.push({ x, y });
+        }
+      }
+      if (!free.length) {
+        won = true;
+        food = null;
+        beep(880, 0.16, 0.055);
+        return;
+      }
+      food = free[Math.floor(Math.random() * free.length)];
     };
     const draw = () => {
       ctx.fillStyle = '#080b0e';
       ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.fillStyle = 'rgba(225, 236, 244, 0.25)';
       for (let x = 0; x < cols; x += 4) for (let y = 0; y < rows; y += 4) ctx.fillRect(x * cell, y * cell, 1, 1);
-      ctx.fillStyle = '#eef6ff';
-      ctx.fillRect(food.x * cell + 2, food.y * cell + 2, cell - 4, cell - 4);
+      if (food) {
+        ctx.fillStyle = '#eef6ff';
+        ctx.fillRect(food.x * cell + 2, food.y * cell + 2, cell - 4, cell - 4);
+      }
       snake.forEach((s, i) => {
         ctx.fillStyle = i === 0 ? '#eef6ff' : 'rgba(212, 230, 246, 0.78)';
         ctx.fillRect(s.x * cell + 1, s.y * cell + 1, cell - 2, cell - 2);
       });
-      if (dead) {
+      if (dead || won) {
         ctx.fillStyle = 'rgba(0,0,0,0.6)';
         ctx.fillRect(0, 0, cv.width, cv.height);
         ctx.fillStyle = '#eef6ff';
         ctx.font = '14px VGA, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('пробел — заново', cv.width / 2, cv.height / 2 + 5);
+        ctx.fillText(won ? 'всё заполнено · пробел' : 'пробел — заново', cv.width / 2, cv.height / 2 + 5);
       }
     };
     const tickGame = () => {
-      if (dead) return draw();
+      if (dead || won) return draw();
       dir = nextDir;
       const head = { x: (snake[0].x + dir.x + cols) % cols, y: (snake[0].y + dir.y + rows) % rows };
-      if (snake.some(s => s.x === head.x && s.y === head.y)) { dead = true; beep(160, 0.18, 0.06); return draw(); }
+      const eating = food && head.x === food.x && head.y === food.y;
+      const bodyToCheck = eating ? snake : snake.slice(0, -1);
+      if (bodyToCheck.some(s => s.x === head.x && s.y === head.y)) { dead = true; beep(160, 0.18, 0.06); return draw(); }
       snake.unshift(head);
-      if (head.x === food.x && head.y === food.y) {
+      if (eating) {
         score += 1;
         beep(680, 0.055, 0.05);
         scoreEl.textContent = `счёт ${score}`;
@@ -1743,8 +1996,9 @@
       draw();
     };
     gameKeyHandler = e => {
+      if (document.activeElement === cmdInput) return;
       const k = e.key.toLowerCase();
-      if (k === ' ' && dead) { e.preventDefault(); reset(); return; }
+      if (k === ' ' && (dead || won)) { e.preventDefault(); reset(); return; }
       const map = { arrowup: [0, -1], w: [0, -1], ц: [0, -1], arrowdown: [0, 1], s: [0, 1], ы: [0, 1], arrowleft: [-1, 0], a: [-1, 0], ф: [-1, 0], arrowright: [1, 0], d: [1, 0], в: [1, 0] };
       const nd = map[k];
       if (!nd) return;
@@ -1754,7 +2008,7 @@
     document.addEventListener('keydown', gameKeyHandler, true);
     reset();
     draw();
-    gameLoopId = setInterval(tickGame, 110);
+    gameTimerId = setInterval(tickGame, 110);
   }
 
   function renderPong() {
@@ -1776,21 +2030,44 @@
     const scoreEl = bodyEl.querySelector('#pongScore');
     const W = cv.width, H = cv.height, pw = 6, ph = 38;
     let py = H / 2 - ph / 2, ay = H / 2 - ph / 2, ps = 0, as = 0, keys = {}, over = false;
-    let bx, by, vx, vy;
+    let bx, by, vx, vy, lastTs = 0;
     const serve = (dir = 1) => { bx = W / 2; by = H / 2; vx = dir * 2.8; vy = (Math.random() - 0.5) * 3.0; };
     serve(1);
-    const step = () => {
+    const step = ts => {
+      const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
+      lastTs = ts;
       if (!over) {
-        if (keys.up) py -= 4;
-        if (keys.down) py += 4;
+        if (keys.up) py -= 4 * dt;
+        if (keys.down) py += 4 * dt;
         py = Math.max(0, Math.min(H - ph, py));
         const target = by - ph / 2;
-        ay += Math.max(-2.35, Math.min(2.35, target - ay));
+        const aiStep = 2.35 * dt;
+        ay += Math.max(-aiStep, Math.min(aiStep, target - ay));
         ay = Math.max(0, Math.min(H - ph, ay));
-        bx += vx; by += vy;
-        if (by <= 3 || by >= H - 3) { vy = -vy; beep(320, 0.03, 0.035); }
-        if (bx <= 18 && bx >= 10 && by >= py && by <= py + ph && vx < 0) { vx = -vx * 1.04; vy += ((by - (py + ph / 2)) / ph) * 2.2; beep(520, 0.04, 0.045); }
-        if (bx >= W - 18 && bx <= W - 10 && by >= ay && by <= ay + ph && vx > 0) { vx = -vx * 1.04; vy += ((by - (ay + ph / 2)) / ph) * 2.2; beep(460, 0.04, 0.045); }
+        const prevBx = bx, prevBy = by;
+        bx += vx * dt; by += vy * dt;
+        if (by <= 3) { by = 3; vy = Math.abs(vy); beep(320, 0.03, 0.035); }
+        else if (by >= H - 3) { by = H - 3; vy = -Math.abs(vy); beep(320, 0.03, 0.035); }
+        if (vx < 0 && prevBx >= 16 && bx <= 16) {
+          const t = (prevBx - 16) / Math.max(0.0001, prevBx - bx);
+          const hitY = prevBy + (by - prevBy) * t;
+          if (hitY >= py - 3 && hitY <= py + ph + 3) {
+            bx = 16;
+            vx = Math.min(6.8, -vx * 1.04);
+            vy += ((hitY - (py + ph / 2)) / ph) * 2.2;
+            beep(520, 0.04, 0.045);
+          }
+        }
+        if (vx > 0 && prevBx <= W - 16 && bx >= W - 16) {
+          const t = (W - 16 - prevBx) / Math.max(0.0001, bx - prevBx);
+          const hitY = prevBy + (by - prevBy) * t;
+          if (hitY >= ay - 3 && hitY <= ay + ph + 3) {
+            bx = W - 16;
+            vx = Math.max(-6.8, -vx * 1.04);
+            vy += ((hitY - (ay + ph / 2)) / ph) * 2.2;
+            beep(460, 0.04, 0.045);
+          }
+        }
         if (bx < 0) { as++; beep(180, 0.14, 0.055); scoreEl.textContent = `вы ${ps} : ${as} бот`; if (as >= 7) over = true; else serve(1); }
         if (bx > W) { ps++; beep(720, 0.12, 0.055); scoreEl.textContent = `вы ${ps} : ${as} бот`; if (ps >= 7) over = true; else serve(-1); }
       }
@@ -1810,9 +2087,10 @@
         ctx.textAlign = 'center';
         ctx.fillText(ps >= 7 ? 'победа · пробел' : 'бот выиграл · пробел', W / 2, H / 2 + 5);
       }
-      gameLoopId = requestAnimationFrame(step);
+      gameRafId = requestAnimationFrame(step);
     };
     const onDown = e => {
+      if (document.activeElement === cmdInput) return;
       const k = e.key.toLowerCase();
       if (k === ' ' && over) { e.preventDefault(); ps = as = 0; over = false; scoreEl.textContent = 'вы 0 : 0 бот'; serve(1); return; }
       if (['arrowup', 'w', 'ц'].includes(k)) { e.preventDefault(); keys.up = true; }
@@ -1830,9 +2108,10 @@
     cv.addEventListener('pointermove', onMove);
     gameKeyHandler = onDown;
     gameKeyUpHandler = onUp;
+    gameResetKeys = () => { keys.up = false; keys.down = false; };
     document.addEventListener('keydown', onDown, true);
     document.addEventListener('keyup', onUp, true);
-    gameLoopId = requestAnimationFrame(step);
+    gameRafId = requestAnimationFrame(step);
   }
 
   function renderBreakout() {
@@ -1866,14 +2145,18 @@
     const serve = () => { bx = W / 2; by = H - 30; vx = (Math.random() < 0.5 ? -1 : 1) * 2.2; vy = -2.4; };
     const reset = () => { score = 0; lives = 3; over = false; won = false; scoreEl.textContent = 'счёт 0'; livesEl.textContent = 'жизни 3'; buildBricks(); serve(); };
     reset();
-    const step = () => {
+    let lastTs = 0;
+    const step = ts => {
+      const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
+      lastTs = ts;
       if (!over && !won) {
-        if (keys.left) px -= 4.5;
-        if (keys.right) px += 4.5;
+        if (keys.left) px -= 4.5 * dt;
+        if (keys.right) px += 4.5 * dt;
         px = Math.max(0, Math.min(W - pw, px));
-        bx += vx; by += vy;
-        if (bx <= 3 || bx >= W - 3) { vx = -vx; beep(300, 0.025, 0.03); }
-        if (by <= 3) { vy = -vy; beep(300, 0.025, 0.03); }
+        bx += vx * dt; by += vy * dt;
+        if (bx <= 3) { bx = 3; vx = Math.abs(vx); beep(300, 0.025, 0.03); }
+        else if (bx >= W - 3) { bx = W - 3; vx = -Math.abs(vx); beep(300, 0.025, 0.03); }
+        if (by <= 3) { by = 3; vy = Math.abs(vy); beep(300, 0.025, 0.03); }
         if (by >= H - 18 && by <= H - 10 && bx >= px && bx <= px + pw && vy > 0) {
           vy = -Math.abs(vy);
           vx = ((bx - (px + pw / 2)) / (pw / 2)) * 3.1;
@@ -1914,9 +2197,10 @@
         ctx.textAlign = 'center';
         ctx.fillText(won ? 'всё сбито · пробел' : 'мимо · пробел', W / 2, H / 2 + 5);
       }
-      gameLoopId = requestAnimationFrame(step);
+      gameRafId = requestAnimationFrame(step);
     };
     const onDown = e => {
+      if (document.activeElement === cmdInput) return;
       const k = e.key.toLowerCase();
       if (k === ' ' && (over || won)) { e.preventDefault(); reset(); return; }
       if (['arrowleft', 'a', 'ф'].includes(k)) { e.preventDefault(); keys.left = true; }
@@ -1934,9 +2218,10 @@
     cv.addEventListener('pointermove', onMove);
     gameKeyHandler = onDown;
     gameKeyUpHandler = onUp;
+    gameResetKeys = () => { keys.left = false; keys.right = false; };
     document.addEventListener('keydown', onDown, true);
     document.addEventListener('keyup', onUp, true);
-    gameLoopId = requestAnimationFrame(step);
+    gameRafId = requestAnimationFrame(step);
   }
 
   function renderInvaders() {
@@ -1981,14 +2266,17 @@
       cooldown = 16;
     };
     reset();
-    const step = () => {
+    let lastTs = 0;
+    const step = ts => {
+      const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
+      lastTs = ts;
       if (!over && !won) {
-        if (keys.left) px -= 3.2;
-        if (keys.right) px += 3.2;
+        if (keys.left) px -= 3.2 * dt;
+        if (keys.right) px += 3.2 * dt;
         px = Math.max(4, Math.min(W - 24, px));
-        if (cooldown > 0) cooldown--;
-        if (keys.fire && cooldown === 0) fire();
-        stepTimer++;
+        if (cooldown > 0) cooldown = Math.max(0, cooldown - dt);
+        if (keys.fire && cooldown <= 0) fire();
+        stepTimer += dt;
         const alive = aliens.filter(a => a.alive);
         const speed = Math.max(12, 34 - Math.floor((24 - alive.length) * 0.9));
         if (stepTimer >= speed) {
@@ -2004,9 +2292,9 @@
             enemyBullets.push({ x: shooter.x + shooter.w / 2, y: shooter.y + shooter.h });
           }
         }
-        bullets.forEach(b => b.y -= 4.6);
+        bullets.forEach(b => b.y -= 4.6 * dt);
         bullets = bullets.filter(b => b.y > 0);
-        enemyBullets.forEach(b => b.y += 2.6);
+        enemyBullets.forEach(b => b.y += 2.6 * dt);
         enemyBullets = enemyBullets.filter(b => b.y < H);
         for (const b of bullets) {
           for (const a of alive) {
@@ -2052,9 +2340,10 @@
         ctx.textAlign = 'center';
         ctx.fillText(won ? 'волна сбита · пробел' : 'пробито · пробел', W / 2, H / 2 + 5);
       }
-      gameLoopId = requestAnimationFrame(step);
+      gameRafId = requestAnimationFrame(step);
     };
     const onDown = e => {
+      if (document.activeElement === cmdInput) return;
       const k = e.key.toLowerCase();
       if (k === ' ') { e.preventDefault(); keys.fire = true; fire(); return; }
       if (['arrowleft', 'a', 'ф'].includes(k)) { e.preventDefault(); keys.left = true; }
@@ -2074,9 +2363,10 @@
     cv.addEventListener('pointerdown', fire);
     gameKeyHandler = onDown;
     gameKeyUpHandler = onUp;
+    gameResetKeys = () => { keys.left = false; keys.right = false; keys.fire = false; };
     document.addEventListener('keydown', onDown, true);
     document.addEventListener('keyup', onUp, true);
-    gameLoopId = requestAnimationFrame(step);
+    gameRafId = requestAnimationFrame(step);
   }
 
   function renderSecrets() {
@@ -2123,7 +2413,20 @@
     bindViewEvents();
   }
 
+  let bdayAutoFired = false;
   function go(next, silentMsg = false) {
+    if (next === 'home') {
+      if (homeVisited) nextHomeQuote();
+      else {
+        homeVisited = true;
+        if (!bdayAutoFired && isBirthdayMsk()) {
+          bdayAutoFired = true;
+          setTimeout(() => {
+            if (!easterStage || !easterStage.children.length) launchBirthdayConfetti();
+          }, 220);
+        }
+      }
+    }
     view = next;
     render();
     if (!silentMsg) {
@@ -2132,6 +2435,10 @@
   }
 
   function bindViewEvents() {
+    const statusQuote = bodyEl.querySelector('#statusQuote');
+    if (statusQuote) statusQuote.addEventListener('click', () => {
+      statusQuote.textContent = nextHomeQuote();
+    });
     const back = bodyEl.querySelector('[data-back]');
     if (back) back.addEventListener('click', () => go('home'));
     bodyEl.querySelectorAll('[data-run]').forEach(btn => {
@@ -2264,10 +2571,135 @@
     return out;
   }
 
+  const commandAliases = new Map();
+  for (const [cmd, list] of Object.entries(ALIASES)) {
+    for (const raw of list) {
+      const alias = normCmd(raw);
+      if (alias) commandAliases.set(alias, { type: 'cmd', value: cmd, alias });
+    }
+  }
+
+  const fuzzyAliases = [...commandAliases].filter(([a]) => a.length >= 4 && !/\d/.test(a))
+    .map(([a, hit]) => [a, hit, phonetic(a)]);
+
+  function ruOrthoNorm(s) {
+    return s
+      .replace(/жы/g, 'жи')
+      .replace(/шы/g, 'ши')
+      .replace(/чя/g, 'ча')
+      .replace(/щя/g, 'ща')
+      .replace(/чю/g, 'чу')
+      .replace(/щю/g, 'щу')
+      .replace(/ться\b/g, 'тся');
+  }
+
+  // Нормализация русских падежей, чисел и окончаний в словарные кандидаты
+  // (проверяются строго по словарю commandAliases, без ложных совпадений)
+  const RU_SUFFIX_RULES = [
+    ['ою', ['а', 'я', 'ая'], 3],
+    ['ею', ['я', 'а', 'яя'], 3],
+    ['ой', ['а', 'ая', 'ый'], 3],
+    ['ей', ['я', 'а', 'яя', 'ь'], 3],
+    ['ого', ['ый', 'ий', 'ой'], 3],
+    ['его', ['ий', 'ый'], 3],
+    ['ому', ['ый', 'ий', 'ой'], 3],
+    ['ему', ['ий', 'ый'], 3],
+    ['ыми', ['ый', 'ые'], 3],
+    ['ими', ['ий', 'ие'], 3],
+    ['ами', ['', 'а', 'ы'], 3],
+    ['ями', ['', 'я', 'ь', 'и'], 3],
+    ['ах', ['', 'а', 'ы'], 3],
+    ['ях', ['', 'я', 'ь', 'и'], 3],
+    ['ам', ['', 'а', 'ы'], 3],
+    ['ям', ['', 'я', 'ь', 'и'], 3],
+    ['ую', ['ая', 'ый', 'ий'], 3],
+    ['юю', ['яя', 'ий'], 3],
+    ['ым', ['', 'ый', 'ой'], 3],
+    ['им', ['', 'ий'], 3],
+    ['ов', [''], 4],
+    ['ев', ['', 'ь', 'й'], 4],
+    ['ом', [''], 4],
+    ['ем', ['', 'ь', 'й'], 4],
+    ['ое', ['ый', 'ой'], 3],
+    ['ее', ['ий'], 3],
+    ['ая', ['ый', 'ой'], 3],
+    ['яя', ['ий'], 3],
+    ['ые', ['ый', 'а'], 3],
+    ['ие', ['ий', 'я'], 3],
+    ['ых', ['ый', 'ые'], 3],
+    ['их', ['ий', 'ие'], 3],
+    ['ю', ['я'], 3],
+    ['у', ['а'], 3],
+    ['ы', ['а'], 3],
+    ['и', ['я', 'а', 'ь'], 3],
+    ['е', ['а', 'я', 'ь'], 3],
+    ['а', ['', 'о'], 4],
+    ['я', ['', 'ь', 'й'], 4],
+    ['у', [''], 4],
+    ['ю', ['', 'ь', 'й'], 4],
+    ['ы', [''], 4],
+    ['и', ['', 'ь', 'й'], 4],
+    ['е', [''], 4]
+  ];
+
+  function ruWordCandidates(word) {
+    if (!/^[а-я]{4,}$/.test(word)) return [word];
+    const w = ruOrthoNorm(word);
+    const out = new Set([word, w]);
+    for (const [suf, repls, minStem] of RU_SUFFIX_RULES) {
+      if (w.endsWith(suf) && w.length - suf.length >= minStem) {
+        const stem = w.slice(0, -suf.length);
+        for (const r of repls) out.add(stem + r);
+      }
+    }
+    // Беглая гласная в р. п. мн. ч.: ссылок → ссылка, игрушек → игрушка, поделок → поделка
+    if (/^[а-я]{3,}[ое]к$/.test(w)) {
+      out.add(w.slice(0, -2) + 'ка');
+    }
+    // Род. п. мужских имён/слов на мягкий согласный/й: игоря → игорь, андрея → андрей
+    if (w.endsWith('ия') && w.length >= 5) {
+      out.add(w.slice(0, -1) + 'й');
+      out.add(w.slice(0, -1) + 'и');
+    }
+    // Женские/мужские фамилии на -ову/-овой/-ове/-овы → -ова и -ов (чучачовой → чучачова, чучачова → чучачов)
+    if (/(?:ова|ову|овой|овы|ове|овым|овом)$/.test(w) && w.length >= 6) {
+      const m = w.match(/^(.*ов)(?:а|у|ой|ы|е|ым|ом)$/);
+      if (m) {
+        out.add(m[1]);
+        out.add(m[1] + 'а');
+      }
+    }
+    return [...out];
+  }
+
+  function ruPhraseCandidates(phrase) {
+    const words = phrase.split(' ');
+    if (words.length === 1) return ruWordCandidates(words[0]);
+    if (words.length > 3) return [phrase];
+    let acc = [''];
+    for (const w of words) {
+      const opts = ruWordCandidates(w).slice(0, 6);
+      const next = [];
+      for (const prefix of acc) {
+        for (const opt of opts) {
+          next.push(prefix ? prefix + ' ' + opt : opt);
+          if (next.length >= 36) break;
+        }
+        if (next.length >= 36) break;
+      }
+      acc = next;
+    }
+    return acc;
+  }
+
   function matchSingle(q) {
+    if (commandAliases.has(q)) return commandAliases.get(q);
+    if (q.length < 2) return null;
     const base = [q];
     const squeezed = collapseRepeats(q);
     if (squeezed !== q) base.push(squeezed);
+    const ortho = ruOrthoNorm(q);
+    if (ortho !== q) base.push(ortho);
     const variants = [];
     const addV = v => { if (v && !variants.includes(v)) variants.push(v); };
     for (const item of base) {
@@ -2282,102 +2714,130 @@
       }
     }
 
-    // 1. Точное совпадение (включая ошибочную раскладку и растянутые буквы)
     for (const v of variants) {
-      for (const [cmd, list] of Object.entries(ALIASES)) {
-        if (list.some(a => normCmd(a) === v)) return { type: 'cmd', value: cmd };
+      if (commandAliases.has(v)) return commandAliases.get(v);
+    }
+    // Цифры в нике и номере региона значимы. Короткие слова не угадываем.
+    if (/\d/.test(q) || q.length < 4 || q.split(' ').length > 4) return null;
+
+    // Точный словарь после русской морфологии (падежи, числа, окончания, ЖИ/ШИ, беглая гласная)
+    for (const v of variants) {
+      if (!/[а-я]/.test(v)) continue;
+      for (const cand of ruPhraseCandidates(v)) {
+        if (commandAliases.has(cand)) return commandAliases.get(cand);
       }
     }
 
-    // Не ловим нечётким матчингом длинные свободные вопросы — их заберёт answer()
-    if (q.split(' ').length > 4) return null;
-
-    // 2. Недосказанные слова (уверенный префикс от 4 букв — раньше опечаток, чтобы «прое» не улетало в чужую команду)
+    // Не угадываем имя по уже преобразованному написанию («сонный» → «sony»).
+    const transformedName = (v, hit) => v !== q && Object.hasOwn(DYNAMIC_REPLIES, hit.value);
     for (const v of variants) {
       if (v.length < 4) continue;
-      const hits = new Set();
-      for (const [cmd, list] of Object.entries(ALIASES)) {
-        if (list.some(a => { const n = normCmd(a); return n.length > v.length && n.startsWith(v); })) hits.add(cmd);
+      const hits = new Map();
+      for (const [alias, hit] of fuzzyAliases) {
+        if (alias.startsWith(v) && !transformedName(v, hit)) hits.set(hit.value, hit);
       }
-      if (hits.size === 1) return { type: 'cmd', value: [...hits][0] };
+      if (hits.size === 1) return hits.values().next().value;
     }
 
-    // 3. Опечатки / перестановки / пропуски / лишние буквы
-    let best = null;
-    for (const v of variants) {
-      if (v.length < 3) continue;
-      for (const [cmd, list] of Object.entries(ALIASES)) {
-        for (const rawA of list) {
-          const a = normCmd(rawA);
-          if (a.length < 3) continue;
-          const sameStart = v[0] === a[0];
-          const maxD = a.length >= 9 && sameStart ? 3 : a.length >= 6 && sameStart ? 2 : a.length >= 4 ? 1 : 0;
-          if (!maxD || Math.abs(v.length - a.length) > maxD) continue;
-          const d = editDist(v, a);
-          if (d <= maxD && (!best || d < best.d)) best = { cmd, d };
-        }
-      }
-    }
-    if (best) return { type: 'cmd', value: best.cmd };
-
-    // 4. Фонетическое совпадение (как слышится — так и пишется: «праекты», «памош», «глич», «абжекшн», «питерка»)
-    let pBest = null;
+    // При равном расстоянии до разных команд не выбираем по порядку словаря.
+    let best = null, distance = Infinity, ambiguous = false;
     for (const v of variants) {
       if (v.length < 4) continue;
+      for (const [a, hit] of fuzzyAliases) {
+        if (transformedName(v, hit)) continue;
+        const sameStart = v[0] === a[0];
+        const maxD = a.length >= 9 && sameStart ? 3 : a.length >= 6 && sameStart ? 2 : 1;
+        if (Math.abs(v.length - a.length) > maxD) continue;
+        if (a.length === 4 && !(v.length === 4 && [...v].sort().join('') === [...a].sort().join(''))) continue;
+        const d = editDist(v, a);
+        if (d > maxD || d > distance) continue;
+        if (d < distance) {
+          best = hit;
+          distance = d;
+          ambiguous = false;
+        } else if (best.value !== hit.value) ambiguous = true;
+      }
+    }
+    if (best) return ambiguous ? null : best;
+
+    for (const v of variants) {
       const pv = phonetic(v);
       if (pv.length < 4) continue;
-      for (const [cmd, list] of Object.entries(ALIASES)) {
-        for (const rawA of list) {
-          const a = normCmd(rawA);
-          if (a.length < 4) continue;
-          const pa = phonetic(a);
-          if (pa === pv) return { type: 'cmd', value: cmd };
-          if (a.length >= 6 && Math.abs(pv.length - pa.length) <= 1) {
-            const d = editDist(pv, pa);
-            if (d === 1 && (!pBest || d < pBest.d)) pBest = { cmd, d };
-          }
+      for (const [a, hit, pa] of fuzzyAliases) {
+        if (a.length < 5 || transformedName(v, hit)) continue;
+        if (pa === pv) return hit;
+        if (pa.length >= 7 && Math.abs(pv.length - pa.length) <= 1 && editDist(pv, pa) === 1) {
+          if (best && best.value !== hit.value) ambiguous = true;
+          best = hit;
         }
       }
     }
-    if (pBest) return { type: 'cmd', value: pBest.cmd };
-    return null;
+    return ambiguous ? null : best;
   }
 
-  const FILLER_PREFIX = /^(?:(?:эй|ну|а|и|слушай|слыш|слышь|бро|брат|братан|чувак|чел|квалби|пж|пожалуйста|плиз|плз|pls|please|можешь|можно|давай|подскажи|скажи|дай|выдай|подай|выведи|чекни|чекай|глянь|хочу|интересно|ссылка на|че там по|что там по|расскажи про|покажи|пакажи|показать|паказать|открой|аткрой|открыть|откр|перейди на|перейти на|зайди в|зайди на|включи|выключи|вруби|выруби|сделай|кинь|скинь|раздел|вкладка|вкладку|файл|open|show|go to|go|cd|cat|type)\s+)+/;
+  const FILLER_PREFIX = /^(?:(?:эй|ну|а|и|слушай|слыш|слышь|бро|брат|братан|чувак|чел|квалби|пж|пожалуйста|плиз|плз|pls|please|можешь|можно|давай|подскажи|скажи|дай|выдай|подай|выведи|чекни|чекай|глянь|хочу|интересно|ссылка на|че там по|что там по|расскажи про|покажи|пакажи|показать|паказать|открой|аткрой|открыть|откр|перейди на|перейти на|зайди в|зайди на|сделай|кинь|скинь|раздел|вкладка|вкладку|файл|open|show|go to|go|cd|cat|type)\s+)+/;
   const FILLER_SUFFIX = /\s+(?:пж|пожалуйста|плиз|плз|бро|брат|братан|чувак|чел|pls|please|быстро|срочно|прямо сейчас|сейчас|а|ок|лол|кек)$/;
 
+  const POLITE_PREFIX = /^(?:(?:пожалуйста|пж|плиз|скажи|подскажи|please)\s+)+/;
+  const QUESTION = /^(?:кто|чем|как|зачем|что|где|сколько|откуда|когда|во что|расскажи|почему) /;
+
+  function stripPolite(q) {
+    const full = q.replace(POLITE_PREFIX, '');
+    const short = full.replace(FILLER_SUFFIX, '');
+    return /^кто (?:такой|такая|это)$/.test(short) ? full : short;
+  }
+
   function matchAlias(raw) {
-    if (raw.trim() === '?') return { type: 'cmd', value: 'help' };
+    if (/^\?+[!?]*$/.test(raw.trim())) return { type: 'cmd', value: 'help' };
+    if (/^\.{1,2}$/.test(raw.trim())) return { type: 'cmd', value: 'home' };
     const q = normCmd(raw);
+    if (commandAliases.has(q)) return commandAliases.get(q);
+    const polite = stripPolite(q);
+    if (projectName(polite) || polite === 'x') return null;
+    if (commandAliases.has(polite)) return commandAliases.get(polite);
+    if (QUESTION.test(polite)) return null;
+    const layout = normCmd(swapLayout(raw.trim().toLowerCase(), EN_TO_RU));
+    if (q.length > 1 && /[a-z]/i.test(raw) && commandAliases.has(layout)) return commandAliases.get(layout);
     if (!q) return null;
 
     // Проект: открывать сайт в новой вкладке ТОЛЬКО при явной команде «открой ...»
-    const openMatch = q.match(/^(?:открой|аткрой|открыть|откр|запусти|запустить|перейди на|перейти на|зайди на|open|run|launch)\s+(.+)$/);
+    const openMatch = polite.match(/^(?:открой|аткрой|открыть|откр|запусти|запустить|перейди на|перейти на|зайди на|open|run|launch)\s+(.+)$/);
     if (openMatch) {
       const target = openMatch[1].replace(FILLER_SUFFIX, '').trim();
-      const targetRu = swapLayout(target, EN_TO_RU);
-      const normTarget = PROJECT_NAMES.get(target) || PROJECT_NAMES.get(targetRu) || target;
+      const normTarget = projectName(target) || target;
       let foundOpen = (data.projects || []).find(p => normCmd(p.name) === normCmd(normTarget));
       if (!foundOpen) {
         const pt = phonetic(target);
         const foundAlias = [...PROJECT_NAMES.entries()].find(([alias]) => phonetic(normCmd(alias)) === pt);
         if (foundAlias) foundOpen = (data.projects || []).find(p => p.name === foundAlias[1]);
       }
-      if (foundOpen) return { type: 'project', value: foundOpen, openDirect: true };
+      if (foundOpen) return { type: 'project', value: foundOpen };
     }
 
     // Не перехватываем имена проектов, чтобы они шли в диалог, а не в случайную вкладку
-    const qRu = swapLayout(q, EN_TO_RU);
-    if (PROJECT_NAMES.has(q) || PROJECT_NAMES.has(qRu)) return null;
-
     const cleanCmd = q.replace(FILLER_PREFIX, '').replace(FILLER_SUFFIX, '').trim();
-    return matchSingle(q) || (cleanCmd && cleanCmd !== q ? matchSingle(cleanCmd) : null);
+    if (projectName(cleanCmd) || QUESTION.test(cleanCmd)) return null;
+    const target = cleanCmd.replace(/^(?:включи|выключи|вруби|выруби) /, '');
+    return matchSingle(cleanCmd || q) || (target !== cleanCmd ? matchSingle(target) : null);
   }
 
+  function projectName(q) {
+    return PROJECT_NAMES.get(q) || PROJECT_NAMES.get(swapLayout(q, EN_TO_RU)) || PROJECT_NAMES.get(swapLayout(q, RU_TO_EN));
+  }
+
+  let lastMissIdx = -1;
   function answer(q) {
+    q = stripPolite(normCmd(q));
     const words = ' ' + q + ' ';
-    const named = [...PROJECT_NAMES].find(([alias]) => words.includes(' ' + alias + ' '));
-    const project = named ? data.projects.find(p => p.name === named[1]) :
+    const strippedQ = q.replace(/^(?:(?:а )?кто(?: такой| такая| такие| это)?|(?:что (?:ты )?знаешь|расскажи|поясни|подскажи|скажи)(?: про| о| об| обо)?|знаешь(?: про| о| об)?|что за|(?:а )?(?:про|обо|об|о|из|в|с)|(?:кто|что)(?: (?:ты|там))?(?: из| в| о| об| про| за)?)\s+/i, '').trim();
+    if (strippedQ) {
+      const qHit = matchSingle(strippedQ);
+      if (qHit && Object.prototype.hasOwnProperty.call(DYNAMIC_REPLIES, qHit.value)) {
+        return esc(DYNAMIC_REPLIES[qHit.value]);
+      }
+    }
+    const named = projectName(strippedQ) || [...PROJECT_NAMES].find(([alias]) => words.includes(' ' + alias + ' '))?.[1];
+    const project = named ? data.projects.find(p => p.name === named) :
       /^(а |и )?(как открыть|где скачать|дай ссылку|ссылк|подробн|расскажи еще|что умеет|а он)/.test(q) ? lastProject : null;
     if (project) {
       lastProject = project;
@@ -2394,14 +2854,17 @@
       return data.projects.map(p => projectLink(p) + ' ' + projectDetails(p)).join('<br>');
     }
     if (/сколько.*лет|возраст|how old/.test(q)) return 'мне ' + getAge();
-    if (/день рождения|родил|днюх/.test(q)) return new Date(data.birthday).toLocaleDateString('ru-RU', {day:'numeric', month:'long', timeZone:'UTC'});
+    if (/(?:сколько|осталось).*до (?:др|дня рождения|днюхи)/.test(q)) {
+      return isBirthdayMsk() ? 'сегодня!' : 'осталось ' + formatDays(daysUntilBirthdayMsk());
+    }
+    if (/день рождения|родил|днюх| др /.test(words)) return new Date(data.birthday).toLocaleDateString('ru-RU', {day:'numeric', month:'long', timeZone:'UTC'});
     if (/живеш|живете|город|откуда|где ты жив|where.*live/.test(q)) return 'мой город ' + esc(data.location);
     if (/учиш|учусь|учеб|колледж|професси/.test(q)) return esc(data.study + '.');
-    if (/интересы|интересуеш|увлекаеш|хобби|что (ты )?любиш/.test(q)) return esc(data.interests);
-    if (/тебя зовут|твое имя|кто ты|кто так|кто это|кто я|о себе|про себя|о тебе|занимаеш|who are you/.test(q)) return aboutLines.map(esc).join('<br>');
+    if (/интересы|интересуеш|увлекаеш|хобби|что (ты )?любиш/.test(q) && !/игр|гейм/.test(q)) return esc(data.interests);
+    if (/^(?:квалби|qualbyy?|саш[ауеи]|сашей|ты)$/.test(strippedQ) || /тебя зовут|твое имя|^кто (?:такой|такая|это|я)$|о себе|про себя|о тебе|занимаеш|who are you/.test(q)) return aboutLines.map(esc).join('<br>');
     if (/что умеешь|что спросить|что можешь/.test(q)) return 'много чего. начни с «помощь» или просто спроси.';
-    const account = data.accounts.find(a => words.includes(a.platform) ||
-      ({discord:/дискорд|дс/,github:/гитхаб|гит|github/,steam:/стим(?! ?дек)/,xbox:/иксбокс|хбокс/,twitter:/твиттер|твитер|\bх\b|\bx\b/,tiktok:/тикток|тик ток|тт/})[a.platform]?.test(q));
+    const account = data.accounts.find(a => words.includes(' ' + a.platform + ' ') ||
+      ({discord:/дискорд| дс /,github:/гитхаб| гит /,steam:/стим(?! ?дек)/,xbox:/иксбокс|хбокс/,twitter:/твиттер|твитер| [хx] /,tiktok:/тикток|тик ток| тт /})[a.platform]?.test(words));
     if (account && !/steam deck|стим ?дек/.test(q)) return accountLink(account);
     if (/связ|контакт|написать|канал|телег|telegram| тг |найти тебя/.test(words)) {
       return 'в телеграме<br>' + data.telegram.map(t => `${telegramLink(t)} ${esc(t.desc)}`).join('<br>');
@@ -2416,9 +2879,9 @@
       return (/желез|техник|сетап/.test(q) ? data.setup.map(setupLine) : stackLines).join('<br>');
     }
     const game = data.games.find(g => (g.title !== 'minecraft' && q.includes(g.title.replace(/[^а-яa-z0-9]+/g, ' '))) || ({
-      'geometry dash': /геометри| гд | gd |хардест/, minecraft: /minecraft(?! dungeons?)|майн(?!крафт данж| данж)/, 'minecraft dungeons 1, 2': /dungeons?|данж/, fortnite: /фортнайт/, 'forza horizon 6': /форз/,
-      'persona 3, 4, 5': /персон/, 'cyberpunk 2077': /киберпанк/, dispatch: /диспатч/, denshattack: /деншаттак|денша/,
-      'sonic racing crossworlds': /соник/, 'super smash bros. ultimate': /смэш|смеш|smash/, 'ace attorney': /адвокат|ace attorney|феникс/
+      'geometry dash': /геометри| гд | gd |хардест/, minecraft: /minecraft(?! dungeons?)|майн(?!крафт данж| данж)/, 'minecraft dungeons 1, 2': /dungeons?|данж/, fortnite: /фортнайт/, 'forza horizon 6': /форз| forza /,
+      'persona 3, 4, 5': /персон[ауые]? | persona /, 'cyberpunk 2077': /киберпанк| cyberpunk /, dispatch: /диспатч/, denshattack: /деншаттак|денша/,
+      'sonic racing crossworlds': /соник| sonic /, 'super smash bros. ultimate': /смэш|смеш|smash/, 'ace attorney': /адвокат|ace attorney|феникс/
     })[g.title]?.test(words));
     const gameNotes = {
       'geometry dash': 'ритм-платформер под музыку. много попыток, зато кайф когда проходишь.',
@@ -2443,12 +2906,18 @@
     const trait = data.traits.find(t => q.includes(t.replace(/-/g, ' ')));
     if (trait) return esc(traitNotes[trait]);
     if (/характер|черт|mbti|мбти/.test(q)) return data.traits.map(esc).join(', ');
-    if (/спасибо|благодар/.test(q)) return 'обращайся.';
-    if (/привет|здравств|хай|^ку$|hello|^hi$/.test(q)) return 'здарова. спрашивай.';
-    if (/как дела|че делаеш|что делаеш|чем занят|че по делам|что нового|как ты|как сам|как жизнь|what are you doing|whats up/.test(q)) {
-      return `загляни в мой телеграм-канал ${telegramLink(data.telegram[0])}`;
+    if (/спасибо|благодар/.test(q)) return isBirthdayMsk() ? 'и тебе спасибо!' : 'обращайся.';
+    if (/привет|здравств|хай|^ку$|hello|^hi$/.test(q)) {
+      const h = mskDateParts().h;
+      const hi = h < 6 ? 'не спишь?' : h < 12 ? 'доброе утро.' : h < 18 ? 'здарова.' : 'добрый вечер.';
+      return isBirthdayMsk() ? `${hi} сегодня др!` : `${hi} спрашивай.`;
     }
-    if (/настроени|статус/.test(q)) return esc(data.status);
+    if (/как дела|че делаеш|что делаеш|чем занят|че по делам|что нового|как ты|как сам|как жизнь|what are you doing|whats up/.test(q)) {
+      return isBirthdayMsk()
+        ? `праздную день рождения! загляни в ${telegramLink(data.telegram[0])}`
+        : `загляни в мой телеграм-канал ${telegramLink(data.telegram[0])}`;
+    }
+    if (/настроени|статус/.test(q)) return isBirthdayMsk() ? esc(birthdayGuideText()) : esc(data.status);
     const misses = [
       'не ясно. спроси про проекты, игры или железо.',
       'такого у меня нет.',
@@ -2457,14 +2926,24 @@
       'не понятно. спроси иначе.',
       'пусто. попробуй другую команду.'
     ];
-    return misses[Math.floor(Math.random() * misses.length)];
+    let idx = Math.floor(Math.random() * misses.length);
+    if (misses.length > 1 && idx === lastMissIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (misses.length - 1))) % misses.length;
+    }
+    lastMissIdx = idx;
+    return misses[idx];
   }
 
-  function reply(raw, q) {
+  function enterDialog() {
     if (view !== 'dialog') {
+      stopArcade();
       view = 'dialog';
       bodyEl.replaceChildren();
     }
+  }
+
+  function reply(raw, q) {
+    enterDialog();
     setMsg('');
     const turn = document.createElement('div');
     turn.className = 'turn';
@@ -2483,42 +2962,59 @@
     histPos = -1;
     finishBoot();
     const hit = matchAlias(trimmed);
-    const q = trimmed.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim();
-    if (!hit || /^(кто |чем |как |зачем |что |где |сколько |откуда|когда |во что |расскажи |почему )/.test(q) && !['time', 'help'].includes(hit.value)) {
-      reply(trimmed, q);
-      return;
+    const q = normCmd(trimmed);
+    if (!hit || /^(?:кто ты|кто я|кто такой|кто это|расскажи о себе|сколько лет|откуда|как настроение|как связаться|что (?:ты )?сделал|во что (?:играю|играешь|поиграть))$/.test(hit.alias)) {
+      return reply(trimmed, hit?.alias || q);
     }
     if (hit.type === 'project') {
-      if (hit.openDirect) {
-        setMsg(`открываю ${hit.value.name}...`);
-        window.open(hit.value.url, '_blank', 'noopener,noreferrer');
-      } else {
-        reply(trimmed, q);
-      }
+      setMsg(`открываю ${hit.value.name}...`);
+      window.open(hit.value.url, '_blank', 'noopener,noreferrer');
       return;
     }
     const cmd = hit.value;
+    const intent = hit.alias || q;
+    if (Object.prototype.hasOwnProperty.call(DYNAMIC_REPLIES, cmd)) return setMsg(DYNAMIC_REPLIES[cmd]);
     if (cmd === 'mute' || cmd === 'unmute') return setSound(cmd === 'mute');
     if (cmd === 'old') {
       window.open('classic/', '_blank', 'noopener,noreferrer');
       return setMsg('открываю старый сайт');
     }
-    if (cmd === 'grid') return go(view === 'grid' ? 'home' : 'grid');
+    if (cmd === 'grid') {
+      const off = view === 'grid';
+      go(off ? 'home' : 'grid', off);
+      if (off) setMsg('сетка выключена');
+      return;
+    }
     if (cmd === 'arcade') return go('arcade');
     if (cmd === 'snake') return go('snake');
     if (cmd === 'pong') return go('pong');
     if (cmd === 'breakout') return go('breakout');
     if (cmd === 'invaders') return go('invaders');
-    if (cmd === 'saver') return startScreensaver();
+    if (cmd === 'saver') {
+      if (reducedMotion) return setMsg('скринсейвер отключён в настройках движения');
+      if (['snake', 'pong', 'breakout', 'invaders'].includes(view)) return setMsg('сначала выйди из игры');
+      return startScreensaver();
+    }
     if (cmd === 'poweroff') return powerOffTube();
     if (cmd === 'konami') return go('secrets');
     if (cmd === 'meme42') return setMsg('42 братуха, кемеровская область! 42, 42 братуха, эуууу');
     if (cmd === 'meme5') return setMsg('пятерка. слей. победа');
-    if (cmd === 'ping') return setMsg('pong');
-    if (cmd === 'sudo') return setMsg('не сегодня. у меня тут один файл.');
+    if (cmd === 'ping') return setMsg(`pong · ${Math.floor(Math.random() * 4) + 1} ms`);
+    if (cmd === 'sudo') {
+      return setMsg(/rm rf/.test(intent) ? 'э, спокойно. сайт один, бэкапа нет.' : 'не сегодня. у меня тут один файл.');
+    }
     if (cmd === 'pwd') return setMsg('/home/qualbyy/crt');
-    if (cmd === 'alive') return setMsg('тут я. пиши.');
-    if (cmd === 'weather') return setMsg('смотрю в окно — вроде москва.');
+    if (cmd === 'alive') {
+      if (isBirthdayMsk()) return setMsg('тут я, праздную. пиши.');
+      if (mskDateParts().h < 6) return setMsg('не сплю пока. пиши.');
+      const aliveLines = ['тут я. пиши.', 'на месте.', 'слушаю.'];
+      return setMsg(aliveLines[aliveLineIdx++ % aliveLines.length]);
+    }
+    if (cmd === 'weather') {
+      const h = mskDateParts().h;
+      const sky = h < 6 ? 'ночь, москва спит.' : h < 12 ? 'утро в москве.' : h < 18 ? 'вроде москва.' : 'вечер в москве.';
+      return setMsg(`смотрю в окно — ${sky}`);
+    }
     if (cmd === 'uptime') {
       const s = Math.max(0, Math.floor((Date.now() - bootStartedAt) / 1000));
       const m = Math.floor(s / 60), rem = s % 60;
@@ -2529,7 +3025,7 @@
       return setMsg(items.length ? items.join(' · ') : 'история пока пуста');
     }
     if (cmd === 'neofetch') {
-      if (view !== 'dialog') { view = 'dialog'; bodyEl.replaceChildren(); }
+      enterDialog();
       const turn = document.createElement('div');
       turn.className = 'turn';
       turn.innerHTML = `<p class="question">&gt; ${esc(trimmed)}</p><div>${esc('qualbyy@crt')}<br>${esc('os: endeavouros, zsh')}<br>${esc('lap: acer swift 1 sf114-32')}<br>${esc('handheld: steam deck lcd')}<br>${esc('phone: galaxy s25 12, 256')}<br>${esc('audio: marshall major iv')}</div>`;
@@ -2538,7 +3034,7 @@
       return setMsg('');
     }
     if (cmd === 'donate') {
-      if (view !== 'dialog') { view = 'dialog'; bodyEl.replaceChildren(); }
+      enterDialog();
       const turn = document.createElement('div');
       turn.className = 'turn';
       const cards = (data.support || []).map(c => {
@@ -2552,7 +3048,7 @@
       return setMsg('');
     }
     if (cmd === 'work') {
-      if (view !== 'dialog') { view = 'dialog'; bodyEl.replaceChildren(); }
+      enterDialog();
       const turn = document.createElement('div');
       turn.className = 'turn';
       turn.innerHTML = `<p class="question">&gt; ${esc(trimmed)}</p><div>по проектам, дизайну и коллабам пиши в ${telegramLink(data.telegram[0])}</div>`;
@@ -2561,6 +3057,17 @@
       return setMsg('');
     }
     if (cmd === 'flip') {
+      const isLight = rasterEl.classList.contains('is-inverted');
+      if (/светл|бел|фонар|light/.test(intent)) {
+        if (isLight) return setMsg('уже светлая');
+        rasterEl.classList.add('is-inverted');
+        return setMsg('инверсия включена');
+      }
+      if (/темн|черн|ноч|dark/.test(intent)) {
+        if (!isLight) return setMsg('уже тёмная');
+        rasterEl.classList.remove('is-inverted');
+        return setMsg('инверсия выключена');
+      }
       const on = rasterEl.classList.toggle('is-inverted');
       return setMsg(on ? 'инверсия включена' : 'инверсия выключена');
     }
@@ -2571,101 +3078,71 @@
     }
     if (cmd === 'objection') return triggerObjection();
     if (cmd === 'persona') return triggerPersonaCutIn();
+    if (cmd === 'gay') return triggerGay();
+    if (cmd === 'birthday') {
+      const bday = isBirthdayMsk();
+      const isCongrats = /поздрав|с др|с днюхой|днем рождения|с праздником|hbd|happy birthday|congrats/.test(intent);
+      const isParty = /конфет|салют|хлопуш|фейерверк|confetti|party|праздник/.test(intent);
+      const isCake = /торт|свеч|cake/.test(intent);
+      if (isCongrats) {
+        if (bday) {
+          launchBirthdayConfetti();
+          const thanks = ['спасибо!', 'спасибо, приятно', 'благодарю, поймал'];
+          return setMsg(thanks[Math.floor(Math.random() * thanks.length)]);
+        }
+        const days = daysUntilBirthdayMsk();
+        return setMsg(days ? `рано ещё — др 11 января (через ${formatDays(days)})` : 'рано ещё — др 11 января');
+      }
+      if (isCake) {
+        launchBirthdayConfetti();
+        return setMsg(bday ? 'задувай свечи!' : 'торт пока виртуальный, др 11 января');
+      }
+      if (isParty) {
+        launchBirthdayConfetti();
+        return setMsg(bday ? 'с днём рождения!' : 'держи конфетти просто так');
+      }
+      if (bday) {
+        launchBirthdayConfetti();
+        return setMsg('да, сегодня 11 января!');
+      }
+      const days = daysUntilBirthdayMsk();
+      return setMsg(days ? `др 11 января · осталось ${formatDays(days)}` : 'др 11 января');
+    }
     if (cmd === 'quote') {
-      const lines = [data.status, ...Object.values(traitNotes)].filter(Boolean);
-      return setMsg(lines[Math.floor(Math.random() * lines.length)]);
+      return setMsg(nextHomeQuote());
     }
     if (cmd === 'degauss') {
-      setMsg(reducedMotion ? 'анимация отключена' : '');
-      return playLight(true);
+      if (reducedMotion) return setMsg('анимация отключена');
+      playLight(true);
+      return setMsg('размагнитил');
     }
     if (cmd === 'reboot') {
       stopLight();
-      // Выключение кинескопа в линию и точку; клик/клавиша возвращает через BIOS
-  let poweredOff = false;
-  function powerOffTube() {
-    if (poweredOff) return;
-    poweredOff = true;
-    stopScreensaver();
-    stopLight();
-    sound?.suspend().catch(() => {});
-    rasterEl.classList.add('is-power-off');
-    const wake = () => {
-      if (!poweredOff) return;
-      poweredOff = false;
-      document.removeEventListener('pointerdown', wake, true);
-      document.removeEventListener('keydown', wake, true);
-      rasterEl.classList.remove('is-power-off');
       rasterEl.style.animation = 'none';
       void rasterEl.offsetWidth;
       rasterEl.style.animation = '';
       boot();
-    };
-    setTimeout(() => {
-      document.addEventListener('pointerdown', wake, true);
-      document.addEventListener('keydown', wake, true);
-    }, 620);
-  }
-
-  // Скринсейвер DVD (вручную командой или автоматически через 60 сек бездействия)
-  const ssEl = document.getElementById('screensaver');
-  const ssLogo = document.getElementById('ssLogo');
-  let ssRaf = null, ssIdleTimer = null, ssActive = false;
-  function stopScreensaver() {
-    if (ssActive) {
-      ssActive = false;
-      ssEl?.classList.remove('is-on');
-      if (ssRaf) { cancelAnimationFrame(ssRaf); ssRaf = null; }
-    }
-    clearTimeout(ssIdleTimer);
-    if (!poweredOff) ssIdleTimer = setTimeout(startScreensaver, 60000);
-  }
-  function startScreensaver() {
-    if (poweredOff || ssActive || reducedMotion || ['snake', 'pong', 'breakout', 'invaders'].includes(view)) return;
-    ssActive = true;
-    ssEl.classList.add('is-on');
-    let x = 40, y = 40, vx = 1.15, vy = 0.85;
-    const lw = 92, lh = 84;
-    const loop = () => {
-      if (!ssActive) return;
-      const maxX = Math.max(0, ssEl.clientWidth - lw);
-      const maxY = Math.max(0, ssEl.clientHeight - lh);
-      x += vx; y += vy;
-      if (x <= 0 || x >= maxX) { vx = -vx; x = Math.max(0, Math.min(maxX, x)); }
-      if (y <= 0 || y >= maxY) { vy = -vy; y = Math.max(0, Math.min(maxY, y)); }
-      ssLogo.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      ssRaf = requestAnimationFrame(loop);
-    };
-    ssRaf = requestAnimationFrame(loop);
-  }
-  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel']) {
-    document.addEventListener(ev, () => { if (!poweredOff) stopScreensaver(); }, { passive: true, capture: true });
-  }
-  stopScreensaver();
-
-  boot();
-      rasterEl.style.animation = 'none';
-      void rasterEl.offsetWidth;
-      rasterEl.style.animation = '';
       return;
     }
     if (cmd === 'clear') {
+      if (view === 'home' && !msgEl.textContent) return setMsg('тут и так чисто');
       go('home', true);
       setMsg('экран очищен');
       return;
     }
     if (cmd === 'time') {
-      setMsg(`сейчас: ${nowMsk(true)}`);
+      setMsg(`сейчас: ${nowMsk(true)}${isBirthdayMsk() ? ' · др' : ''}`);
       return;
     }
     if (cmd === 'status') {
-      setMsg(data.status || '');
+      setMsg(isBirthdayMsk() ? birthdayGuideText() : (data.status || ''));
       return;
     }
     if (cmd === 'glitch') {
+      if (reducedMotion) return setMsg('анимация отключена');
       playLight(false);
-      setMsg('помехи на экране');
-      return;
+      const glitchLines = ['помехи на экране', 'осторожнее, трубка старая', 'не бей по кинескопу'];
+      return setMsg(glitchLines[glitchLineIdx++ % glitchLines.length]);
     }
     go(cmd);
   }
@@ -2707,7 +3184,7 @@
         hp.frequency.value = 5600;
         const gain = sound.createGain();
         gain.gain.setValueAtTime(0.0001, sound.currentTime);
-        gain.gain.linearRampToValueAtTime(0.048, sound.currentTime + 0.04);
+        gain.gain.linearRampToValueAtTime(0.014, sound.currentTime + 0.04);
         src.connect(hp).connect(gain).connect(sound.destination);
         src.start();
         holdAudio = { src, gain };
@@ -2774,12 +3251,15 @@
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
     rasterEl.addEventListener(ev, stopGlassHold);
   }
-  window.addEventListener('blur', stopGlassHold);
-  brandBtn.addEventListener('click', () => go('home'));
+  window.addEventListener('blur', () => { stopGlassHold(); gameResetKeys?.(); });
 
   let gdAttempts = 50000;
   let logoAngle = 0;
   let qualbyLineIdx = 0;
+  let aliveLineIdx = 0;
+  let glitchLineIdx = 0;
+  let gdJumpTimer = null;
+  let aaShakeTimer = null;
   let easterClearTimer = null;
   let aaAudio = null;
   let p5Audio = null;
@@ -2821,18 +3301,22 @@
     brandBtn.classList.remove('is-gd-jump');
     void brandBtn.offsetWidth;
     brandBtn.classList.add('is-gd-jump');
-    setTimeout(() => brandBtn.classList.remove('is-gd-jump'), 600);
+    clearTimeout(gdJumpTimer);
+    gdJumpTimer = setTimeout(() => brandBtn.classList.remove('is-gd-jump'), 600);
     setMsg(`attempt ${gdAttempts}`);
   }
 
   function triggerObjection() {
+    stopEasterAudio();
     playEasterSfx('aa');
+    cancelAnimationFrame(bdayRaf);
     clearTimeout(easterClearTimer);
     if (!reducedMotion) {
       rasterEl.classList.remove('is-aa-shake');
       void rasterEl.offsetWidth;
       rasterEl.classList.add('is-aa-shake');
-      setTimeout(() => rasterEl.classList.remove('is-aa-shake'), 300);
+      clearTimeout(aaShakeTimer);
+      aaShakeTimer = setTimeout(() => rasterEl.classList.remove('is-aa-shake'), 300);
     }
     if (easterStage) {
       easterStage.innerHTML = `<div class="aa-layer"><div class="aa-flash"></div><img class="aa-img" src="assets/easter/aa-objection.webp" alt=""></div>`;
@@ -2842,7 +3326,9 @@
   }
 
   function triggerPersonaCutIn() {
+    stopEasterAudio();
     playEasterSfx('p5');
+    cancelAnimationFrame(bdayRaf);
     clearTimeout(easterClearTimer);
     if (easterStage) {
       easterStage.innerHTML = `
@@ -2872,6 +3358,68 @@
     setMsg('take your time');
   }
 
+  function triggerGay() {
+    stopEasterAudio();
+    cancelAnimationFrame(bdayRaf);
+    clearTimeout(easterClearTimer);
+    if (easterStage) {
+      easterStage.innerHTML = `<div class="gay-layer"><div class="gay-wash"></div><img class="gay-img" src="assets/easter/gay.webp" alt=""></div>`;
+      easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 2840);
+    }
+    setMsg('');
+  }
+
+  let bdayRaf = null;
+  function launchBirthdayConfetti() {
+    if (reducedMotion || !easterStage) return;
+    cancelAnimationFrame(bdayRaf);
+    clearTimeout(easterClearTimer);
+    easterStage.innerHTML = '<canvas class="bday-crt-canvas" aria-hidden="true"></canvas>';
+    const canvas = easterStage.firstElementChild;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width = Math.max(1, Math.round(easterStage.clientWidth));
+    const h = canvas.height = Math.max(1, Math.round(easterStage.clientHeight));
+    const palette = ['#eef6ff', '#b9dbff', '#ffe680', '#ff8fa3', '#8ff0a4', '#c6b3ff', '#8be9fd'];
+    const pieces = Array.from({ length: 72 }, () => ({
+      x: Math.random() * w,
+      y: -12 - Math.random() * h * 0.45,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: 1.5 + Math.random() * 2.2,
+      sz: 4 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.16,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    }));
+    const start = performance.now();
+    const duration = 3800;
+    const tick = now => {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, w, h);
+      const fade = elapsed > duration - 700 ? Math.max(0, (duration - elapsed) / 700) : 1;
+      ctx.globalAlpha = fade;
+      let alive = false;
+      for (const p of pieces) {
+        p.x += p.vx + Math.sin(elapsed * 0.004 + p.rot) * 0.35;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y < h + 16) alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.sz / 2, -p.sz * 0.32, p.sz, p.sz * 0.64);
+        ctx.restore();
+      }
+      if (alive && elapsed < duration) {
+        bdayRaf = requestAnimationFrame(tick);
+      } else {
+        bdayRaf = null;
+        if (easterStage.firstElementChild === canvas) easterStage.innerHTML = '';
+      }
+    };
+    bdayRaf = requestAnimationFrame(tick);
+  }
+
   function handleKonamiKey(rawKey) {
     const lower = rawKey.toLowerCase();
     const norm = RU_TO_EN[lower] || lower;
@@ -2891,9 +3439,11 @@
 
   // Горячие клавиши + Tab-автодополнение + история команд
   document.addEventListener('keydown', e => {
+    if (e.defaultPrevented) return;
     handleKonamiKey(e.key);
     const typing = document.activeElement === cmdInput;
     const hasText = cmdInput.value.length > 0;
+    const inGame = ['snake', 'pong', 'breakout', 'invaders'].includes(view);
     if (!typing && e.key === 'Enter' && document.activeElement === document.body && view === 'home') {
       e.preventDefault();
       cmdInput.focus();
@@ -2903,6 +3453,7 @@
       e.preventDefault();
       cmdInput.value = '';
       cmdInput.classList.remove('filled');
+      histPos = -1;
       go('home', true);
       setMsg('экран очищен');
       return;
@@ -2911,6 +3462,7 @@
       e.preventDefault();
       cmdInput.value = '';
       cmdInput.classList.remove('filled');
+      histPos = -1;
       go('home');
       return;
     }
@@ -2923,6 +3475,7 @@
       if (match) cmdInput.value = match;
       return;
     }
+    if (inGame && !typing) return;
     const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
     const horizontal = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
     if ((vertical || horizontal) && !e.altKey && !e.metaKey && !e.ctrlKey) {
@@ -2963,12 +3516,13 @@
   }
 
   // Выключение кинескопа в линию и точку; клик/клавиша возвращает через BIOS
-  let poweredOff = false;
   function powerOffTube() {
     if (poweredOff) return;
     poweredOff = true;
+    stopArcade();
     stopScreensaver();
     stopLight();
+    stopEasterAudio();
     sound?.suspend().catch(() => {});
     rasterEl.classList.add('is-power-off');
     const wake = () => {
@@ -2980,6 +3534,7 @@
       rasterEl.style.animation = 'none';
       void rasterEl.offsetWidth;
       rasterEl.style.animation = '';
+      stopScreensaver();
       boot();
     };
     setTimeout(() => {
