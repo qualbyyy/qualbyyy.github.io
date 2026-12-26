@@ -81,13 +81,13 @@
     z-index: 0;
   }
 
-  /* Мягкая граница повторяет форму растра после преломления. */
+  /* Колба и оверскан вокруг активного растра. */
   .tube-shell {
     position: relative;
     z-index: 1;
     width: min(888px, 100%, calc((100dvh - 48px) * 4 / 3));
     aspect-ratio: 4 / 3;
-    mask: url(#crt-tube-mask);
+    background: #000;
     overflow: hidden;
     isolation: isolate;
   }
@@ -314,7 +314,7 @@
     animation: crt-power-on 0.72s cubic-bezier(0.14, 0.94, 0.28, 1) backwards;
   }
 
-  /* Живая микрозернистость люминофора ZnS:Ag (сдвиг готового тайла на GPU, почти 0% CPU) */
+  /* Статическое зерно люминофора: растр преломляется только при обновлении экрана. */
   .phosphor-grain {
     position: absolute;
     inset: -32px;
@@ -323,22 +323,6 @@
     opacity: 0.088;
     mix-blend-mode: screen;
     background-repeat: repeat;
-    will-change: transform;
-    animation: grain-shimmer 0.42s steps(6) infinite;
-  }
-
-  @keyframes grain-shimmer {
-    0%   { transform: translate3d(0, 0, 0); }
-    16%  { transform: translate3d(-19px, 11px, 0); }
-    33%  { transform: translate3d(13px, -17px, 0); }
-    50%  { transform: translate3d(-7px, -23px, 0); }
-    66%  { transform: translate3d(21px, 7px, 0); }
-    83%  { transform: translate3d(-15px, 19px, 0); }
-    100% { transform: translate3d(9px, -13px, 0); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .phosphor-grain { animation: none; }
   }
 
   .scanlines {
@@ -358,6 +342,14 @@
     background:
       radial-gradient(ellipse 50% 36% at 22% 5%, rgba(226, 240, 255, 0.04) 0%, transparent 64%),
       radial-gradient(ellipse 72% 70% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.32) 100%);
+  }
+  .tube-edge {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 36;
   }
 
   /* Мини-игры CRT и панель Konami */
@@ -957,7 +949,7 @@
 </style>
 </head>
 <body>
-  <!-- Единый ступенчатый контур стекла и растра. -->
+  <!-- Обратная проекция растра. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <filter id="tube-projection" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -969,15 +961,6 @@
         </feComponentTransfer>
         <feDisplacementMap id="sampleB" in="SourceGraphic" in2="shift" xChannelSelector="R" yChannelSelector="G" scale="0"/>
         <feComposite in2="a" operator="arithmetic" k2=".5" k3=".5"/>
-      </filter>
-      <path id="edge" d="M 100 0 C 166 0 190 1 196 6 C 200 11 200 38 200 80 C 200 122 200 149 196 154 C 190 159 166 160 100 160 C 34 160 10 159 4 154 C 0 149 0 122 0 80 C 0 38 0 11 4 6 C 10 1 34 0 100 0 Z"/>
-      <mask id="crt-tube-mask" maskContentUnits="objectBoundingBox" mask-type="alpha">
-        <g filter="url(#tube-edge-blur)">
-          <use href="#edge" fill="#fff" transform="translate(.029 .031) scale(.00471 .0058625)"/>
-        </g>
-      </mask>
-      <filter id="tube-edge-blur" primitiveUnits="objectBoundingBox" x="-15%" y="-15%" width="130%" height="130%">
-        <feGaussianBlur stdDeviation=".012 .013"/>
       </filter>
     </defs>
   </svg>
@@ -1027,6 +1010,7 @@
       </div>
 
       <div class="glass-optics" aria-hidden="true"></div>
+      <canvas class="tube-edge" id="tubeEdge" width="432" height="400" aria-hidden="true"></canvas>
     </div>
   </main>
 
@@ -1045,24 +1029,33 @@
   const brandBtn = document.getElementById('brandBtn');
   const brandGlyph = brandBtn.querySelector('.brand-glyph');
   const easterStage = document.getElementById('easterStage');
-  const edgePath = document.getElementById('edge');
+  const tubeEdge = document.getElementById('tubeEdge');
+  const edgeCtx = tubeEdge.getContext('2d');
 
   let bodyFadeFrame = 0;
+  let bodyScrollEnd = 0;
+  function updateBodyFade() {
+    bodyEl.classList.toggle('has-more-below', bodyScrollEnd > 1 && bodyScrollEnd - bodyEl.scrollTop > 1);
+  }
   function scheduleBodyFade() {
     if (bodyFadeFrame) return;
     bodyFadeFrame = requestAnimationFrame(() => {
       bodyFadeFrame = 0;
-      const remaining = bodyEl.scrollHeight - bodyEl.clientHeight - bodyEl.scrollTop;
-      bodyEl.classList.toggle('has-more-below', remaining > 1);
+      bodyScrollEnd = bodyEl.scrollHeight - bodyEl.clientHeight;
+      updateBodyFade();
     });
   }
-  bodyEl.addEventListener('scroll', scheduleBodyFade, { passive: true });
-  new ResizeObserver(scheduleBodyFade).observe(bodyEl);
-  new MutationObserver(scheduleBodyFade).observe(bodyEl, {
-    childList: true,
-    characterData: true,
-    subtree: true
-  });
+  bodyEl.addEventListener('scroll', updateBodyFade, { passive: true });
+  const bodyResize = new ResizeObserver(scheduleBodyFade);
+  bodyResize.observe(bodyEl);
+  // Следим за размерами блоков, включая переносы текста, а не за изменениями текста HUD.
+  new MutationObserver(changes => {
+    for (const {addedNodes, removedNodes} of changes) {
+      for (const node of removedNodes) if (node instanceof Element) bodyResize.unobserve(node);
+      for (const node of addedNodes) if (node instanceof Element) bodyResize.observe(node);
+    }
+    scheduleBodyFade();
+  }).observe(bodyEl, { childList: true });
   document.fonts.ready.then(scheduleBodyFade);
 
   // Единая обратная проекция растра. В центре масштаб 1:1,
@@ -1123,12 +1116,27 @@
     for (let i = 1; i <= steps; i++) pushPt(1, -1 + 2 * i / steps);
     for (let i = 1; i <= steps; i++) pushPt(1 - 2 * i / steps, 1);
     for (let i = 1; i < steps; i++) pushPt(-1, 1 - 2 * i / steps);
-    edgePath.setAttribute('d', `M ${pts.join(' L ')} Z`);
+    // Запекаем растушёвку в небольшую текстуру при смене геометрии колбы.
+    const outline = new Path2D();
+    outline.addPath(new Path2D(`M ${pts.join(' L ')} Z`), new DOMMatrix()
+      .scale(tubeEdge.width, tubeEdge.height)
+      .translate(.029, .031)
+      .scale(.00471, .0058625));
+    edgeCtx.fillRect(0, 0, tubeEdge.width, tubeEdge.height);
+    edgeCtx.save();
+    edgeCtx.globalCompositeOperation = 'destination-out';
+    edgeCtx.shadowColor = '#000';
+    edgeCtx.shadowBlur = 9.6;
+    // На холст попадает только мягкая тень контура.
+    edgeCtx.shadowOffsetY = tubeEdge.height;
+    edgeCtx.translate(0, -tubeEdge.height);
+    edgeCtx.fill(outline);
+    edgeCtx.restore();
   }).observe(projection);
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Генерируем статическую текстуру микрокристаллов люминофора P4 один раз (0% CPU в простое)
+  // Генерируем текстуру микрокристаллов люминофора P4 один раз.
   (function buildPhosphorGrain() {
     const size = 128;
     const c = document.createElement('canvas');
