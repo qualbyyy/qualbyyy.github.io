@@ -59,7 +59,6 @@
   <link rel="preload" href="fonts/lytkin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lytkin-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lytkin-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/lytkin-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="logo-glyph.svg" as="image" type="image/svg+xml">
 
@@ -117,8 +116,8 @@
 
       --light-bg: #eee4d4;
       --light-text: #292118;
-      --light-muted: #7a6a58;
-      --light-accent: #966c3c;
+      --light-muted: #71614f;
+      --light-accent: #835b32;
 
       --scroll-thumb: rgba(217, 196, 165, 0.22);
       --touch-underline: rgba(229, 195, 142, 0.24);
@@ -133,8 +132,8 @@
     :root.is-inverted {
       --dark-bg: #eee4d4;
       --dark-text: #292118;
-      --dark-muted: #7a6a58;
-      --dark-accent: #966c3c;
+      --dark-muted: #71614f;
+      --dark-accent: #835b32;
 
       --light-bg: #362d23;
       --light-text: #f5ede0;
@@ -650,7 +649,86 @@
       font-weight: 500;
     }
 
+    .inline-explain-text {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--dark-muted);
+    }
+
     .inline-detail {
+      display: none;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      transition: grid-template-rows 0.26s var(--ease), opacity 0.2s ease, visibility 0s linear 0.26s;
+    }
+
+    .inline-detail-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .is-inline-open > .inline-detail {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .is-inline-swapping > .inline-detail {
+      display: grid;
+      transition: grid-template-rows 0.24s var(--ease) 0.18s, opacity 0.12s ease, visibility 0s linear 0.42s;
+    }
+
+    .inline-project-desc {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--dark-muted);
+    }
+
+    .inline-project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 16px;
+    }
+
+    .inline-project-open {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 4px 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--dark-accent);
+    }
+
+    .inline-game-box > :first-child {
+      margin-top: 6px;
+    }
+
+    .inline-game-box .game-ign {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .inline-game-box .game-details {
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .flow-chunk:is(.is-inline-open, .is-inline-swapping) {
+      display: block;
+    }
+
+    .projects-grid:has(.is-inline-open) ~ .project-panel,
+    .games-grid:has(.is-inline-open) ~ .game-panel,
+    .type-flow:has(.is-inline-open) ~ .flow-explain,
+    .project-item.is-inline-open .project-head-actions {
       display: none;
     }
 
@@ -1453,80 +1531,15 @@
         display: none;
       }
 
-      .inline-explain-text {
-        margin: 4px 0 0;
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: var(--dark-muted);
-      }
-
       .inline-detail {
         display: grid;
-        grid-template-rows: 0fr;
-        opacity: 0;
-        transition: grid-template-rows 0.26s var(--ease), opacity 0.2s ease;
-      }
-
-      .inline-detail-inner {
-        overflow: hidden;
-        min-height: 0;
-      }
-
-      .is-inline-open > .inline-detail {
-        grid-template-rows: 1fr;
-        opacity: 1;
-      }
-
-      .is-inline-swapping > .inline-detail {
-        transition: grid-template-rows 0.24s var(--ease) 0.18s, opacity 0.12s ease;
-      }
-
-      .inline-project-desc {
-        margin: 6px 0 0;
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: var(--dark-muted);
-      }
-
-      .inline-project-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0 16px;
-      }
-
-      .inline-project-open {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 4px;
-        margin-top: 8px;
-        padding: 4px 0;
-        font-size: 12.5px;
-        font-weight: 500;
-        color: var(--dark-accent);
-      }
-
-      .inline-game-box > :first-child {
-        margin-top: 6px;
-      }
-
-      .inline-game-box .game-ign {
-        display: block;
-        margin-bottom: 3px;
-      }
-
-      .inline-game-box .game-details {
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      .flow-explain {
-        margin-top: 16px;
-        height: auto;
-        min-height: 3em;
       }
 
       /* Увеличенные зоны тапа (меню остаётся сверху) */
+      .top-nav {
+        margin-left: -4px;
+      }
+
       .nav-btn {
         padding: 10px 4px 12px;
       }
@@ -1624,10 +1637,6 @@
       .kv-item {
         grid-template-columns: 78px minmax(0, 1fr);
         gap: 10px;
-      }
-
-      .flow-explain {
-        margin-top: 14px;
       }
 
       .lower {
@@ -2647,7 +2656,7 @@
                 return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}${inline}</span>`;
               }).join('')}
             </div>
-            <p class="flow-explain" id="flow-explain" aria-live="polite"></p>
+            <p class="flow-explain" aria-live="polite"></p>
           `;
         },
 
@@ -2668,7 +2677,7 @@
                 return `<span class="flow-chunk stagger" style="--i:${Math.min(idx + 1, 9)}">${el}${dot}${inline}</span>`;
               }).join('')}
             </div>
-            <p class="flow-explain" id="flow-explain" aria-live="polite"></p>
+            <p class="flow-explain" aria-live="polite"></p>
           `;
         }
       };
@@ -2841,7 +2850,7 @@
 
       function syncHash(section, push = true) {
         try {
-          const url = section ? `#${section}` : `${location.pathname}${location.search}`;
+          const url = `${location.pathname}${location.search}${section ? `#${section}` : ''}`;
           if (push) history.pushState({ bioSection: section }, '', url);
           else history.replaceState({ bioSection: section }, '', url);
         } catch (_) {}
@@ -3296,7 +3305,7 @@
 
       /* Пояснения для черт и DNI (hover на десктопе, клик/тап везде) */
       function showExplain(btn) {
-        const box = document.getElementById('flow-explain');
+        const box = contentStage.querySelector('.flow-explain');
         if (!box) return;
         if (!btn) {
           box.classList.remove('is-shown');

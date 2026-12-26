@@ -26,7 +26,6 @@
 
   :root {
     --room: #000000;
-    --glass-edge: #020304;
     --raster-center: #15191c;
     --raster-mid: #0c1013;
     --raster-edge: #030406;
@@ -82,14 +81,13 @@
     z-index: 0;
   }
 
-  /* Физический силуэт стеклянной колбы 4:3 — чистая дуга без грязного ореола */
+  /* Мягкая граница повторяет форму растра после преломления. */
   .tube-shell {
     position: relative;
     z-index: 1;
     width: min(888px, 100%, calc((100dvh - 48px) * 4 / 3));
     aspect-ratio: 4 / 3;
-    background: #000000;
-    clip-path: url(#crt-tube-clip);
+    mask: url(#crt-tube-mask);
     overflow: hidden;
     isolation: isolate;
   }
@@ -351,7 +349,7 @@
     background: repeating-linear-gradient(transparent 0, #0000001c 1.5px, transparent 3px);
   }
 
-  /* Оптика тонированного выпуклого стекла: плавный уход в #000000 внутри дуги без внешней грязи */
+  /* Отражение и слабое затемнение стекла по краям. */
   .glass-optics {
     position: absolute;
     inset: 0;
@@ -359,15 +357,7 @@
     z-index: 34;
     background:
       radial-gradient(ellipse 50% 36% at 22% 5%, rgba(226, 240, 255, 0.04) 0%, transparent 64%),
-      radial-gradient(ellipse 72% 70% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.28) 78%, rgba(0, 0, 0, 0.72) 96%, #000000 100%);
-  }
-  .inner-fade {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 36;
+      radial-gradient(ellipse 72% 70% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.32) 100%);
   }
 
   /* Мини-игры CRT и панель Konami */
@@ -409,8 +399,7 @@
   .arcade-hint {
     width: 100%;
     text-align: center;
-    color: var(--p4-dim);
-    opacity: 0.44;
+    color: var(--p4-soft);
     font-size: 0.72em;
     flex-shrink: 0;
     letter-spacing: 0.02em;
@@ -530,6 +519,7 @@
     gap: 8px;
     padding: 0;
     text-shadow: inherit;
+    cursor: pointer;
   }
 
   .brand-glyph {
@@ -548,7 +538,7 @@
 
   /* Рабочее поле экрана */
   .body {
-    flex: 0 1 auto;
+    flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -561,6 +551,11 @@
 
   .body::-webkit-scrollbar { display: none; }
 
+  .body.has-more-below {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25em), transparent);
+    scroll-padding-bottom: 1.25em;
+  }
+
   .directory {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 30%;
@@ -568,7 +563,7 @@
     gap: 2ch;
   }
   .intro { max-width: 46ch; }
-  .identity { margin-left: 1ch; }
+  .identity { margin-left: 1ch; white-space: nowrap; }
   .status-line, .question { color: var(--p4-soft); }
   .status-btn {
     background: none;
@@ -689,7 +684,6 @@
     display: inline-flex;
     flex-wrap: wrap;
     gap: 4px 12px;
-    margin-left: 8px;
   }
 
   .sub-links a {
@@ -711,11 +705,6 @@
     gap: 14px;
   }
 
-  .two-col .group-label {
-    margin-top: 0;
-    margin-bottom: 8px;
-  }
-
   @media (max-width: 640px) {
     .two-col {
       grid-template-columns: 1fr;
@@ -723,12 +712,14 @@
     }
   }
 
-  .group-label {
-    color: var(--p4-dim);
-    margin-top: 4px;
+  /* Игры с раскрытием деталей */
+  .game-list { gap: 4px; }
+
+  .game-title {
+    display: inline-block;
+    padding-block: 1px;
   }
 
-  /* Игры с раскрытием деталей */
   .game-btn {
     appearance: none;
     border: 0;
@@ -804,9 +795,6 @@
   }
 
   .console-msg:empty { display: none; }
-  .console-msg.is-err {
-    color: var(--p4-peak);
-  }
 
   .prompt-row {
     display: flex;
@@ -860,14 +848,25 @@
   }
 
   .prompt-row { position: relative; }
-  .prompt-row:has(.cmd-input:not(:focus):not(.filled))::before {
-    content: "";
+  .prompt-row::before {
     position: absolute;
     left: 2ch;
-    background: currentColor;
     width: .95ch;
     height: 1.1em;
     box-shadow: var(--p4-bloom);
+    pointer-events: none;
+  }
+  .prompt-row:has(.cmd-input:not(:focus):not(.filled))::before {
+    content: "";
+    background: currentColor;
+  }
+  @supports not (caret-shape: block) {
+    @media (hover: hover) and (pointer: fine) {
+      .prompt-row:has(.cmd-input:focus:not(.filled))::before {
+        content: "";
+        border: 1px solid currentColor;
+      }
+    }
   }
   .console-msg { overflow-wrap: anywhere; max-height: 5.4em; overflow: auto; }
   .pattern {
@@ -905,24 +904,33 @@
 
   @media (min-width:641px) and (max-height:600px) {
     .room { padding: 6px; }
-    .tube-shell { width: min(98%, 800px); height: 98dvh; }
+    .tube-shell { width: min(800px, 100%, calc((100dvh - 12px) * 4 / 3)); }
     .os { padding: 14px 24px; gap: 6px; }
     .directory { gap: 10px; }
     .signal { max-width: 170px; }
   }
 
-  /* На телефоне колба квадратная, длинные файлы прокручиваются внутри. */
-  @media (max-width: 640px), (pointer: coarse) and (max-height: 540px) {
+  @media (641px <= width <= 900px) and (orientation: portrait) {
+    .tube-shell {
+      width: 100%;
+      height: min(100%, 106vw);
+      aspect-ratio: auto;
+    }
+  }
+
+  /* Портретная колба использует высоту телефона, а при клавиатуре сохраняет ширину. */
+  @media (max-width: 640px) {
     .room { padding: 4px; }
     .tube-shell {
-      width: min(100%, 100dvh - 8px);
-      height: auto;
-      aspect-ratio: 1;
+      width: 100%;
+      height: min(160vw, 700px);
+      max-height: calc(100dvh - 8px);
+      aspect-ratio: auto;
       container-type: inline-size;
     }
     .crt-stage { padding: 1.6%; }
     .os {
-      padding: 4%;
+      padding: clamp(16px, 4.4dvh, 36px) 4%;
       gap: 2.5cqw;
       font-size: clamp(16px, 4.6cqw, 20px);
       line-height: 1.12;
@@ -930,7 +938,7 @@
     .bar { padding: 2px 1ch; }
     .brand { gap: .5ch; }
     .body { gap: .6em; }
-    .directory { grid-template-columns: minmax(0, 1fr) 31%; gap: 1ch; }
+    .directory { grid-template-columns: minmax(0, 1fr) 27%; gap: 1ch; }
     .signal {
       align-self: start;
       background: repeating-linear-gradient(transparent 0 1px, var(--p4-fg) 1px 3px, transparent 3px 4px);
@@ -939,6 +947,12 @@
     .row { grid-template-columns: 1fr; gap: 1px; }
     .trait-note { height: auto; min-height: 52px; }
     .console-msg { max-height: 3.6em; line-height: 1.2; }
+  }
+
+  @media (max-width: 640px) and (max-height: 420px) {
+    .os { gap: 6px; }
+    .guide { margin-top: .65em; }
+    .signal { max-width: 80px; }
   }
 </style>
 </head>
@@ -957,11 +971,13 @@
         <feComposite in2="a" operator="arithmetic" k2=".5" k3=".5"/>
       </filter>
       <path id="edge" d="M 100 0 C 166 0 190 1 196 6 C 200 11 200 38 200 80 C 200 122 200 149 196 154 C 190 159 166 160 100 160 C 34 160 10 159 4 154 C 0 149 0 122 0 80 C 0 38 0 11 4 6 C 10 1 34 0 100 0 Z"/>
-      <clipPath id="crt-tube-clip" clipPathUnits="objectBoundingBox">
-        <use href="#edge" transform="scale(.005 .00625)"/>
-      </clipPath>
-      <filter id="inner-edge-blur" x="-15%" y="-15%" width="130%" height="130%">
-        <feGaussianBlur stdDeviation="3.8"/>
+      <mask id="crt-tube-mask" maskContentUnits="objectBoundingBox" mask-type="alpha">
+        <g filter="url(#tube-edge-blur)">
+          <use href="#edge" fill="#fff" transform="translate(.029 .031) scale(.00471 .0058625)"/>
+        </g>
+      </mask>
+      <filter id="tube-edge-blur" primitiveUnits="objectBoundingBox" x="-15%" y="-15%" width="130%" height="130%">
+        <feGaussianBlur stdDeviation=".012 .013"/>
       </filter>
     </defs>
   </svg>
@@ -975,10 +991,10 @@
 
           <div class="os" id="os">
             <header class="bar">
-              <div class="brand" id="brandBtn">
+              <button type="button" class="brand" id="brandBtn" aria-label="вернуться на главную">
                 <span class="brand-glyph" aria-hidden="true"></span>
                 <span>квαлби</span>
-              </div>
+              </button>
               <span class="clock" id="clock">--:--:-- мск</span>
             </header>
 
@@ -1011,10 +1027,6 @@
       </div>
 
       <div class="glass-optics" aria-hidden="true"></div>
-      <svg class="inner-fade" viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true">
-        <use href="#edge" fill="none" stroke="#000000" stroke-width="6" filter="url(#inner-edge-blur)"/>
-        <use href="#edge" fill="none" stroke="#000000" stroke-width="2.2"/>
-      </svg>
     </div>
   </main>
 
@@ -1035,26 +1047,27 @@
   const easterStage = document.getElementById('easterStage');
   const edgePath = document.getElementById('edge');
 
+  let bodyFadeFrame = 0;
+  function scheduleBodyFade() {
+    if (bodyFadeFrame) return;
+    bodyFadeFrame = requestAnimationFrame(() => {
+      bodyFadeFrame = 0;
+      const remaining = bodyEl.scrollHeight - bodyEl.clientHeight - bodyEl.scrollTop;
+      bodyEl.classList.toggle('has-more-below', remaining > 1);
+    });
+  }
+  bodyEl.addEventListener('scroll', scheduleBodyFade, { passive: true });
+  new ResizeObserver(scheduleBodyFade).observe(bodyEl);
+  new MutationObserver(scheduleBodyFade).observe(bodyEl, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+  document.fonts.ready.then(scheduleBodyFade);
+
   // Единая обратная проекция растра. В центре масштаб 1:1,
   // к краям отклонение плавно растёт по обеим координатам.
   const projection = rasterEl.parentElement;
-  // Квантуем силуэт один раз, не меняя исходный SVG.
-  const glyph = new Image();
-  glyph.onload = () => {
-    const tile = document.createElement('canvas');
-    tile.width = 71;
-    tile.height = 65;
-    const ctx = tile.getContext('2d');
-    ctx.drawImage(glyph, 0, 0, 71, 65);
-    const pixels = ctx.getImageData(0, 0, 71, 65);
-    for (let i = 3; i < pixels.data.length; i += 4) {
-      pixels.data[i] = pixels.data[i] >= 128 ? 255 : 0;
-    }
-    ctx.putImageData(pixels, 0, 0);
-    rasterEl.style.setProperty('--pixel-mark', `url(${tile.toDataURL()})`);
-  };
-  glyph.src = 'logo-glyph.svg';
-
   const lens = document.getElementById('lens');
   const refraction = document.getElementById('refraction');
   const map = document.createElement('canvas');
@@ -1418,9 +1431,8 @@
     return `${age}`;
   }
 
-  function setMsg(text, isErr = false) {
+  function setMsg(text) {
     msgEl.textContent = text;
-    msgEl.classList.toggle('is-err', isErr);
   }
 
   // Безопасный снимок экрана для послесвечения P4 (без дублирования id и интерактивных полей)
@@ -1732,7 +1744,7 @@
     const extras = (p.links || []).filter(l => l.url !== p.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('');
     const mirror = p.mirror ? `<a href="${esc(p.mirror)}" target="_blank" rel="noopener noreferrer">зеркало</a>` : '';
     const note = p.note ? ` <span class="row-dim">(${esc(p.note)})</span>` : '';
-    return `${esc(summaries[p.name] || p.desc)}${note}${(extras || mirror) ? `<span class="sub-links">${extras}${mirror}</span>` : ''}`;
+    return `${esc(summaries[p.name] || p.desc)}${note}${(extras || mirror) ? ` <span class="sub-links">${extras}${mirror}</span>` : ''}`;
   }
 
   function renderProjects() {
@@ -1806,13 +1818,15 @@
   function renderGames() {
     return `
       ${renderHeader()}
-      <div class="list">
+      <div class="list game-list">
         ${data.games.map((g, i) => {
           const hasDetails = (g.details && g.details.length) || g.ign;
           const isOpen = hasDetails && i === openGameIdx;
           return `
             <div>
-              <button type="button" class="game-btn ${isOpen ? 'is-open' : ''}" data-game="${i}">${esc(g.title)}${hasDetails ? (isOpen ? ' −' : ' +') : ''}</button>
+              ${hasDetails
+                ? `<button type="button" class="game-btn ${isOpen ? 'is-open' : ''}" data-game="${i}" aria-expanded="${isOpen}">${esc(g.title)}${isOpen ? ' −' : ' +'}</button>`
+                : `<span class="game-title">${esc(g.title)}</span>`}
               ${isOpen ? `<div class="game-details">${gameLines(g).map(esc).join('<br>')}</div>` : ''}
             </div>
           `;
@@ -1858,7 +1872,7 @@
     return `
       ${renderHeader()}
       <div class="trait-grid">
-        ${traits.map((t, i) => `<button type="button" class="trait-btn ${i === activeTraitIdx ? 'is-active' : ''}" data-trait="${i}">${esc(t)}</button>`).join('')}
+        ${traits.map((t, i) => `<button type="button" class="trait-btn ${i === activeTraitIdx ? 'is-active' : ''}" data-trait="${i}" aria-pressed="${i === activeTraitIdx}">${esc(t)}</button>`).join('')}
       </div>
       <div class="trait-note" id="traitNote">${esc(traitNotes[cur] || '')}</div>
     `;
@@ -1887,6 +1901,15 @@
     if (gameKeyHandler) { document.removeEventListener('keydown', gameKeyHandler, true); gameKeyHandler = null; }
     if (gameKeyUpHandler) { document.removeEventListener('keyup', gameKeyUpHandler, true); gameKeyUpHandler = null; }
     gameResetKeys = null;
+  }
+
+  function canvasPointer(canvas, event) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(canvas.clientWidth / canvas.width, canvas.clientHeight / canvas.height);
+    return {
+      x: (event.clientX - rect.left - (rect.width - canvas.width * scale) / 2) / scale,
+      y: (event.clientY - rect.top - (rect.height - canvas.height * scale) / 2) / scale
+    };
   }
 
   // Ретро-писк для мини-игр через WebAudio (учитывает тишину)
@@ -1924,7 +1947,7 @@
       <div class="arcade-wrap">
         <div class="arcade-hud"><span id="snakeScore">счёт 0</span><span id="snakeBest">рекорд 0</span></div>
         <canvas class="arcade-canvas" id="snakeCanvas" width="320" height="200"></canvas>
-        <div class="arcade-hint">стрелки, wasd · пробел — заново</div>
+        <div class="arcade-hint">свайпы или стрелки · тап или пробел — заново</div>
       </div>
     `;
   }
@@ -1983,7 +2006,7 @@
         ctx.fillStyle = '#eef6ff';
         ctx.font = '14px VGA, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(won ? 'всё заполнено · пробел' : 'пробел — заново', cv.width / 2, cv.height / 2 + 5);
+        ctx.fillText(won ? 'всё заполнено · тап или пробел' : 'тап или пробел — заново', cv.width / 2, cv.height / 2 + 5);
       }
     };
     const tickGame = () => {
@@ -2003,6 +2026,26 @@
       } else snake.pop();
       draw();
     };
+    const steer = (x, y) => {
+      if (x !== -dir.x || y !== -dir.y) nextDir = { x, y };
+    };
+    let swipeStart = null;
+    cv.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+      swipeStart = { x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointerup', e => {
+      if (e.pointerType !== 'touch' || !e.isPrimary || !swipeStart) return;
+      const dx = e.clientX - swipeStart.x;
+      const dy = e.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+      if (Math.abs(dx) > Math.abs(dy)) steer(Math.sign(dx), 0);
+      else steer(0, Math.sign(dy));
+    });
+    cv.addEventListener('pointercancel', () => { swipeStart = null; });
+    cv.addEventListener('click', () => { if (dead || won) reset(); });
     gameKeyHandler = e => {
       if (document.activeElement === cmdInput) return;
       const k = e.key.toLowerCase();
@@ -2011,7 +2054,7 @@
       const nd = map[k];
       if (!nd) return;
       e.preventDefault();
-      if (nd[0] !== -dir.x || nd[1] !== -dir.y) nextDir = { x: nd[0], y: nd[1] };
+      steer(...nd);
     };
     document.addEventListener('keydown', gameKeyHandler, true);
     reset();
@@ -2025,7 +2068,7 @@
       <div class="arcade-wrap">
         <div class="arcade-hud"><span id="pongScore">вы 0 : 0 бот</span><span>до 7</span></div>
         <canvas class="arcade-canvas" id="pongCanvas" width="320" height="200"></canvas>
-        <div class="arcade-hint">↑↓, w, s или мышь · пробел — заново</div>
+        <div class="arcade-hint">↑↓, мышь или палец · тап или пробел — заново</div>
       </div>
     `;
   }
@@ -2040,7 +2083,13 @@
     let py = H / 2 - ph / 2, ay = H / 2 - ph / 2, ps = 0, as = 0, keys = {}, over = false;
     let bx, by, vx, vy, lastTs = 0;
     const serve = (dir = 1) => { bx = W / 2; by = H / 2; vx = dir * 2.8; vy = (Math.random() - 0.5) * 3.0; };
-    serve(1);
+    const reset = () => {
+      ps = as = 0;
+      over = false;
+      scoreEl.textContent = 'вы 0 : 0 бот';
+      serve(1);
+    };
+    reset();
     const step = ts => {
       const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
       lastTs = ts;
@@ -2093,14 +2142,14 @@
         ctx.fillStyle = '#eef6ff';
         ctx.font = '14px VGA, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(ps >= 7 ? 'победа · пробел' : 'бот выиграл · пробел', W / 2, H / 2 + 5);
+        ctx.fillText(ps >= 7 ? 'победа · тап или пробел' : 'бот выиграл · тап или пробел', W / 2, H / 2 + 5);
       }
       gameRafId = requestAnimationFrame(step);
     };
     const onDown = e => {
       if (document.activeElement === cmdInput) return;
       const k = e.key.toLowerCase();
-      if (k === ' ' && over) { e.preventDefault(); ps = as = 0; over = false; scoreEl.textContent = 'вы 0 : 0 бот'; serve(1); return; }
+      if (k === ' ' && over) { e.preventDefault(); reset(); return; }
       if (['arrowup', 'w', 'ц'].includes(k)) { e.preventDefault(); keys.up = true; }
       if (['arrowdown', 's', 'ы'].includes(k)) { e.preventDefault(); keys.down = true; }
     };
@@ -2110,10 +2159,10 @@
       if (['arrowdown', 's', 'ы'].includes(k)) keys.down = false;
     };
     const onMove = e => {
-      const r = cv.getBoundingClientRect();
-      py = Math.max(0, Math.min(H - ph, (e.clientY - r.top) / r.height * H - ph / 2));
+      py = Math.max(0, Math.min(H - ph, canvasPointer(cv, e).y - ph / 2));
     };
     cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('click', () => { if (over) reset(); });
     gameKeyHandler = onDown;
     gameKeyUpHandler = onUp;
     gameResetKeys = () => { keys.up = false; keys.down = false; };
@@ -2128,7 +2177,7 @@
       <div class="arcade-wrap">
         <div class="arcade-hud"><span id="brScore">счёт 0</span><span id="brLives">жизни 3</span></div>
         <canvas class="arcade-canvas" id="brCanvas" width="320" height="200"></canvas>
-        <div class="arcade-hint">←→, a, d или мышь · пробел — заново</div>
+        <div class="arcade-hint">←→, мышь или палец · тап или пробел — заново</div>
       </div>
     `;
   }
@@ -2203,7 +2252,7 @@
         ctx.fillStyle = '#eef6ff';
         ctx.font = '14px VGA, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(won ? 'всё сбито · пробел' : 'мимо · пробел', W / 2, H / 2 + 5);
+        ctx.fillText(won ? 'всё сбито · тап или пробел' : 'мимо · тап или пробел', W / 2, H / 2 + 5);
       }
       gameRafId = requestAnimationFrame(step);
     };
@@ -2220,10 +2269,10 @@
       if (['arrowright', 'd', 'в'].includes(k)) keys.right = false;
     };
     const onMove = e => {
-      const r = cv.getBoundingClientRect();
-      px = Math.max(0, Math.min(W - pw, (e.clientX - r.left) / r.width * W - pw / 2));
+      px = Math.max(0, Math.min(W - pw, canvasPointer(cv, e).x - pw / 2));
     };
     cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('click', () => { if (over || won) reset(); });
     gameKeyHandler = onDown;
     gameKeyUpHandler = onUp;
     gameResetKeys = () => { keys.left = false; keys.right = false; };
@@ -2364,8 +2413,7 @@
       if (['arrowright', 'd', 'в'].includes(k)) keys.right = false;
     };
     const onMove = e => {
-      const r = cv.getBoundingClientRect();
-      px = Math.max(4, Math.min(W - 24, (e.clientX - r.left) / r.width * W - 10));
+      px = Math.max(4, Math.min(W - 24, canvasPointer(cv, e).x - 10));
     };
     cv.addEventListener('pointermove', onMove);
     cv.addEventListener('pointerdown', fire);
@@ -2437,6 +2485,7 @@
     }
     view = next;
     render();
+    if (bodyEl.querySelector('.arcade-canvas')) cmdInput.blur();
     if (!silentMsg) {
       setMsg('');
     }
@@ -2459,24 +2508,28 @@
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.game);
         const keepScroll = bodyEl.scrollTop;
+        const restoreFocus = document.activeElement === btn;
         openGameIdx = openGameIdx === idx ? -1 : idx;
         render();
         bodyEl.scrollTop = keepScroll;
+        if (restoreFocus) bodyEl.querySelector(`[data-game="${idx}"]`).focus({ preventScroll: true });
       });
     });
-    const traitButtons = bodyEl.querySelectorAll('[data-trait]');
-    const traitNote = bodyEl.querySelector('#traitNote');
-    const traits = data.traits || [];
-    traitButtons.forEach(btn => {
-      const pick = () => {
-        activeTraitIdx = Number(btn.dataset.trait);
-        traitButtons.forEach(b => b.classList.toggle('is-active', b === btn));
-        if (traitNote) {
-          traitNote.textContent = traitNotes[traits[activeTraitIdx] || ''] || '';
-        }
-      };
-      btn.addEventListener('click', pick);
+    bodyEl.querySelectorAll('[data-trait]').forEach(btn => {
+      btn.addEventListener('click', () => selectTrait(Number(btn.dataset.trait)));
     });
+  }
+
+  function selectTrait(index) {
+    activeTraitIdx = index;
+    const buttons = bodyEl.querySelectorAll('[data-trait]');
+    buttons.forEach((btn, i) => {
+      const active = i === index;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    bodyEl.querySelector('#traitNote').textContent = traitNotes[data.traits[index]] || '';
+    return buttons[index];
   }
 
   const PROJECT_NAMES = new Map([
@@ -3163,11 +3216,16 @@
     go(cmd);
   }
 
-  cmdInput.addEventListener('blur', () => cmdInput.classList.toggle('filled', !!cmdInput.value));
+  function syncPromptCursor() {
+    cmdInput.classList.toggle('filled', Boolean(cmdInput.value));
+  }
+  cmdInput.addEventListener('input', syncPromptCursor);
+  cmdInput.addEventListener('blur', syncPromptCursor);
   cmdForm.addEventListener('submit', e => {
     e.preventDefault();
     const val = cmdInput.value;
     cmdInput.value = '';
+    syncPromptCursor();
     runCommand(val);
   });
 
@@ -3251,6 +3309,7 @@
   }
 
   cmdForm.addEventListener('click', () => cmdInput.focus());
+  brandBtn.addEventListener('click', () => go('home'));
   rasterEl.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     if (!e.target.closest('a, button, canvas, input, form') && !window.getSelection().toString()) {
@@ -3482,13 +3541,17 @@
       go('home');
       return;
     }
-    if (e.key === 'Tab' && typing) {
+    if (e.key === 'Tab' && typing && !e.shiftKey) {
       e.preventDefault();
       const q = cmdInput.value.trim().toLowerCase().replace(/ё/g, 'е');
-      if (!q) { cmdInput.value = 'помощь'; return; }
-      const all = [...Object.values(ALIASES).flat(), ...PROJECT_NAMES.keys(), ...data.projects.map(p => p.name)];
-      const match = all.find(a => a.replace(/ё/g, 'е').startsWith(q) && a.replace(/ё/g, 'е') !== q);
-      if (match) cmdInput.value = match;
+      if (q) {
+        const all = [...Object.values(ALIASES).flat(), ...PROJECT_NAMES.keys(), ...data.projects.map(p => p.name)];
+        const match = all.find(a => a.replace(/ё/g, 'е').startsWith(q) && a.replace(/ё/g, 'е') !== q);
+        if (match) cmdInput.value = match;
+      } else {
+        cmdInput.value = 'помощь';
+      }
+      syncPromptCursor();
       return;
     }
     if (inGame && !typing) return;
@@ -3499,12 +3562,8 @@
       if (horizontal && view === 'traits' && (data.traits || []).length) {
         e.preventDefault();
         const traits = data.traits;
-        activeTraitIdx = (activeTraitIdx + (e.key === 'ArrowRight' ? 1 : -1) + traits.length) % traits.length;
-        const buttons = bodyEl.querySelectorAll('[data-trait]');
-        buttons.forEach((b, idx) => b.classList.toggle('is-active', idx === activeTraitIdx));
-        const activeBtn = buttons[activeTraitIdx];
-        const noteEl = bodyEl.querySelector('#traitNote');
-        if (noteEl) noteEl.textContent = traitNotes[traits[activeTraitIdx]] || '';
+        const nextIndex = (activeTraitIdx + (e.key === 'ArrowRight' ? 1 : -1) + traits.length) % traits.length;
+        const activeBtn = selectTrait(nextIndex);
         if (activeBtn) { activeBtn.focus(); activeBtn.scrollIntoView({ block: 'nearest' }); }
         return;
       }
@@ -3514,6 +3573,7 @@
         histPos = Math.max(-1, Math.min(history.length - 1, histPos - direction));
         cmdInput.focus();
         cmdInput.value = history[histPos] || '';
+        syncPromptCursor();
       } else if (!hasText) {
         e.preventDefault();
         const line = parseFloat(getComputedStyle(bodyEl).lineHeight);
@@ -3522,7 +3582,7 @@
       return;
     }
     // Автофокус на консоль при обычной печати
-    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && !(e.key === ' ' && e.target.closest('button, a'))) {
       cmdInput.focus();
     }
   });
@@ -3570,7 +3630,7 @@
       if (ssRaf) { cancelAnimationFrame(ssRaf); ssRaf = null; }
     }
     clearTimeout(ssIdleTimer);
-    if (!poweredOff) ssIdleTimer = setTimeout(startScreensaver, 60000);
+    if (!poweredOff) ssIdleTimer = setTimeout(startScreensaver, 150000);
   }
   function startScreensaver() {
     if (poweredOff || ssActive || reducedMotion || ['snake', 'pong', 'breakout', 'invaders'].includes(view)) return;
