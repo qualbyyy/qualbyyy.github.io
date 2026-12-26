@@ -20,7 +20,7 @@
   @font-face {
     font-family: VGA;
     src: url("assets/vga/WebPlus_IBM_VGA_9x16.woff") format("woff");
-    font-display: swap;
+    font-display: block;
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -90,6 +90,10 @@
     background: #000;
     overflow: hidden;
     isolation: isolate;
+    opacity: 0;
+  }
+  .tube-shell.is-ready {
+    opacity: 1;
   }
 
   /* Мёртвая зона оверскана стекла вокруг активного растра */
@@ -311,18 +315,36 @@
         var(--raster-mid) 66%,
         var(--raster-edge) 100%);
     transform-origin: 50% 50%;
+  }
+  .tube-shell.is-ready .raster {
     animation: crt-power-on 0.72s cubic-bezier(0.14, 0.94, 0.28, 1) backwards;
   }
 
-  /* Статическое зерно люминофора: растр преломляется только при обновлении экрана. */
+  /* Живая микрозернистость люминофора ZnS:Ag (вынесена из фильтра преломления: чистый GPU-сдвиг) */
   .phosphor-grain {
     position: absolute;
     inset: -32px;
     pointer-events: none;
-    z-index: 27;
+    z-index: 33;
     opacity: 0.088;
     mix-blend-mode: screen;
     background-repeat: repeat;
+    will-change: transform;
+    animation: grain-shimmer 0.42s steps(6) infinite;
+  }
+
+  @keyframes grain-shimmer {
+    0%   { transform: translate3d(0, 0, 0); }
+    16%  { transform: translate3d(-19px, 11px, 0); }
+    33%  { transform: translate3d(13px, -17px, 0); }
+    50%  { transform: translate3d(-7px, -23px, 0); }
+    66%  { transform: translate3d(21px, 7px, 0); }
+    83%  { transform: translate3d(-15px, 19px, 0); }
+    100% { transform: translate3d(9px, -13px, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phosphor-grain { animation: none; }
   }
 
   .scanlines {
@@ -947,6 +969,7 @@
     .signal { max-width: 80px; }
   }
 </style>
+<noscript><style>.tube-shell { opacity: 1 !important; }</style></noscript>
 </head>
 <body>
   <!-- Обратная проекция растра. -->
@@ -970,7 +993,6 @@
       <div class="crt-stage">
         <div class="projection">
         <div class="raster" id="raster">
-          <div class="phosphor-grain" id="grain" aria-hidden="true"></div>
 
           <div class="os" id="os">
             <header class="bar">
@@ -1009,6 +1031,7 @@
         </div>
       </div>
 
+      <div class="phosphor-grain" id="grain" aria-hidden="true"></div>
       <div class="glass-optics" aria-hidden="true"></div>
       <canvas class="tube-edge" id="tubeEdge" width="432" height="400" aria-hidden="true"></canvas>
     </div>
@@ -1065,28 +1088,60 @@
   const refraction = document.getElementById('refraction');
   const map = document.createElement('canvas');
   const mapCtx = map.getContext('2d');
+  let projectionScale;
+  const tubeShell = document.querySelector('.tube-shell');
+  let edgeReady = false;
+  let fontsReady = false;
+  let revealed = false;
+  function revealTube() {
+    if (revealed) return;
+    revealed = true;
+    tubeShell.classList.add('is-ready');
+  }
+  function maybeRevealTube() {
+    if (edgeReady && fontsReady) revealTube();
+  }
+  const fontGate = document.fonts && document.fonts.load
+    ? document.fonts.load('16px VGA')
+    : Promise.resolve();
+  Promise.race([
+    fontGate.catch(() => {}),
+    new Promise(resolve => setTimeout(resolve, 450))
+  ]).then(() => {
+    fontsReady = true;
+    maybeRevealTube();
+  });
+  setTimeout(revealTube, 600);
+
   new ResizeObserver(([entry]) => {
     const {width, height} = entry.contentRect;
     if (!width || !height) return;
-    const w = map.width = Math.ceil(width / 2);
-    const h = map.height = Math.ceil(height / 2);
-    const field = mapCtx.createImageData(w, h);
-    const scale = Math.min(width, height) * .073;
-    for (let y = 0; y < h; y++) {
-      const v = (2 * y + 1) / h - 1;
-      for (let x = 0; x < w; x++) {
-        const u = (2 * x + 1) / w - 1;
-        const i = (y * w + x) * 4;
-        field.data[i] = 127.5 + 127 * u * (.22 * u*u + .78 * v*v);
-        field.data[i + 1] = 127.5 + 127 * v * (.22 * v*v + .78 * u*u);
-        field.data[i + 3] = 255;
+    const w = Math.ceil(width / 2);
+    const h = Math.ceil(height / 2);
+    if (map.width !== w || map.height !== h || !lens.hasAttribute('href')) {
+      map.width = w;
+      map.height = h;
+      const field = mapCtx.createImageData(w, h);
+      for (let y = 0; y < h; y++) {
+        const v = (2 * y + 1) / h - 1;
+        for (let x = 0; x < w; x++) {
+          const u = (2 * x + 1) / w - 1;
+          const i = (y * w + x) * 4;
+          field.data[i] = 127.5 + 127 * u * (.22 * u*u + .78 * v*v);
+          field.data[i + 1] = 127.5 + 127 * v * (.22 * v*v + .78 * u*u);
+          field.data[i + 3] = 255;
+        }
       }
+      mapCtx.putImageData(field, 0, 0);
+      lens.setAttribute('href', map.toDataURL());
     }
-    mapCtx.putImageData(field, 0, 0);
-    refraction.setAttribute('scale', scale);
-    document.getElementById('sampleB').setAttribute('scale', scale);
-    lens.parentElement.querySelectorAll('feFuncR, feFuncG').forEach(fn => fn.setAttribute('intercept', .5 / scale));
-    lens.setAttribute('href', map.toDataURL());
+    const scale = Math.min(width, height) * .073;
+    if (scale !== projectionScale) {
+      projectionScale = scale;
+      refraction.setAttribute('scale', scale);
+      document.getElementById('sampleB').setAttribute('scale', scale);
+      lens.parentElement.querySelectorAll('feFuncR, feFuncG').forEach(fn => fn.setAttribute('intercept', .5 / scale));
+    }
 
     // Строим дугу кромки строго по координатам реального растра (без перемасштабирования)
     const kx = scale / width;
@@ -1132,6 +1187,10 @@
     edgeCtx.translate(0, -tubeEdge.height);
     edgeCtx.fill(outline);
     edgeCtx.restore();
+    if (!edgeReady) {
+      edgeReady = true;
+      maybeRevealTube();
+    }
   }).observe(projection);
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2018,7 +2077,7 @@
       }
     };
     const tickGame = () => {
-      if (dead || won) return draw();
+      if (dead || won) return;
       dir = nextDir;
       const head = { x: (snake[0].x + dir.x + cols) % cols, y: (snake[0].y + dir.y + rows) % rows };
       const eating = food && head.x === food.x && head.y === food.y;
@@ -2096,8 +2155,9 @@
       over = false;
       scoreEl.textContent = 'вы 0 : 0 бот';
       serve(1);
+      lastTs = 0;
+      if (gameRafId === null) gameRafId = requestAnimationFrame(step);
     };
-    reset();
     const step = ts => {
       const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
       lastTs = ts;
@@ -2152,7 +2212,7 @@
         ctx.textAlign = 'center';
         ctx.fillText(ps >= 7 ? 'победа · тап или пробел' : 'бот выиграл · тап или пробел', W / 2, H / 2 + 5);
       }
-      gameRafId = requestAnimationFrame(step);
+      gameRafId = over ? null : requestAnimationFrame(step);
     };
     const onDown = e => {
       if (document.activeElement === cmdInput) return;
@@ -2167,7 +2227,10 @@
       if (['arrowdown', 's', 'ы'].includes(k)) keys.down = false;
     };
     const onMove = e => {
-      py = Math.max(0, Math.min(H - ph, canvasPointer(cv, e).y - ph / 2));
+      const nextY = Math.max(0, Math.min(H - ph, canvasPointer(cv, e).y - ph / 2));
+      if (nextY === py) return;
+      py = nextY;
+      if (over && gameRafId === null) gameRafId = requestAnimationFrame(step);
     };
     cv.addEventListener('pointermove', onMove);
     cv.addEventListener('click', () => { if (over) reset(); });
@@ -2176,7 +2239,7 @@
     gameResetKeys = () => { keys.up = false; keys.down = false; };
     document.addEventListener('keydown', onDown, true);
     document.addEventListener('keyup', onUp, true);
-    gameRafId = requestAnimationFrame(step);
+    reset();
   }
 
   function renderBreakout() {
@@ -3631,9 +3694,16 @@
   const ssEl = document.getElementById('screensaver');
   const ssLogo = document.getElementById('ssLogo');
   let ssRaf = null, ssIdleTimer = null, ssActive = false;
+  let ssMaxX, ssMaxY;
+  function updateScreensaverBounds() {
+    ssMaxX = Math.max(0, ssEl.clientWidth - 92);
+    ssMaxY = Math.max(0, ssEl.clientHeight - 84);
+  }
+  const ssResize = new ResizeObserver(updateScreensaverBounds);
   function stopScreensaver() {
     if (ssActive) {
       ssActive = false;
+      ssResize.disconnect();
       ssEl?.classList.remove('is-on');
       if (ssRaf) { cancelAnimationFrame(ssRaf); ssRaf = null; }
     }
@@ -3645,14 +3715,13 @@
     ssActive = true;
     ssEl.classList.add('is-on');
     let x = 40, y = 40, vx = 1.15, vy = 0.85;
-    const lw = 92, lh = 84;
+    updateScreensaverBounds();
+    ssResize.observe(ssEl);
     const loop = () => {
       if (!ssActive) return;
-      const maxX = Math.max(0, ssEl.clientWidth - lw);
-      const maxY = Math.max(0, ssEl.clientHeight - lh);
       x += vx; y += vy;
-      if (x <= 0 || x >= maxX) { vx = -vx; x = Math.max(0, Math.min(maxX, x)); }
-      if (y <= 0 || y >= maxY) { vy = -vy; y = Math.max(0, Math.min(maxY, y)); }
+      if (x <= 0 || x >= ssMaxX) { vx = -vx; x = Math.max(0, Math.min(ssMaxX, x)); }
+      if (y <= 0 || y >= ssMaxY) { vy = -vy; y = Math.max(0, Math.min(ssMaxY, y)); }
       ssLogo.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       ssRaf = requestAnimationFrame(loop);
     };
