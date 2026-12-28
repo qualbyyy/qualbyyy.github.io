@@ -1,0 +1,3755 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>квαлби</title>
+<meta name="description" content="саша / qualbyy. москва, дизайн, проекты и игры.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://qualby.ru/crt/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="квалби">
+<meta property="og:title" content="квαлби — кинескоп">
+<meta property="og:description" content="саша / qualbyy. москва, дизайн, проекты и игры.">
+<meta property="og:image" content="https://qualby.ru/crt/og-card.png?v=2">
+<meta property="og:image:secure_url" content="https://qualby.ru/crt/og-card.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="квалби — кинескоп">
+<meta property="og:url" content="https://qualby.ru/crt/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="квαлби — кинескоп">
+<meta name="twitter:description" content="саша / qualbyy. москва, дизайн, проекты и игры.">
+<meta name="twitter:image" content="https://qualby.ru/crt/og-card.png?v=2">
+<meta name="twitter:image:alt" content="квалби — кинескоп">
+<link rel="icon" type="image/svg+xml" href="../logo.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../assets/vga/WebPlus_IBM_VGA_9x16.woff" as="font" type="font/woff" crossorigin>
+<style>
+  /* WebPlus IBM VGA 9x16, VileR — CC BY-SA 4.0, assets/vga/LICENSE.txt */
+  @font-face {
+    font-family: VGA;
+    src: url("../assets/vga/WebPlus_IBM_VGA_9x16.woff") format("woff");
+    font-display: block;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --room: #000000;
+    --raster-center: #15191c;
+    --raster-mid: #0c1013;
+    --raster-edge: #030406;
+    /* Монохромный люминофор P4 (~8200K холодный белый, без RGB-хроматики) */
+    --p4-peak: #eef6ff;
+    --p4-fg: #e1ecf4;
+    --p4-soft: rgba(212, 230, 246, 0.78);
+    --p4-dim: rgba(194, 214, 232, 0.71);
+    --p4-line: rgba(186, 214, 240, 0.16);
+    --font: VGA, monospace;
+    --p4-bloom: 0 0 2px #dbecff60, 0 0 8px #b7dbff38;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--room);
+    color: var(--p4-fg);
+    font: 400 20px/1.2 var(--font);
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeSpeed;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+
+  /* Абсолютно чёрная комната #000000 с едва заметным рассеянным светом от люминофора */
+  .room {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px, 3.4vw, 44px);
+    overflow: hidden;
+  }
+
+  /* Мягкое едва заметное свечение трубки в темноте комнаты */
+  .room::before {
+    content: "";
+    position: absolute;
+    width: min(980px, 112vw, calc((100dvh + 80px) * 4 / 3));
+    aspect-ratio: 4 / 3;
+    pointer-events: none;
+    background: radial-gradient(ellipse 52% 48% at 50% 50%,
+      rgba(176, 206, 232, 0.048) 0%,
+      rgba(130, 166, 200, 0.016) 52%,
+      transparent 82%);
+    filter: blur(42px);
+    z-index: 0;
+  }
+
+  /* Колба и оверскан вокруг активного растра. */
+  .tube-shell {
+    position: relative;
+    z-index: 1;
+    width: min(888px, 100%, calc((100dvh - 48px) * 4 / 3));
+    aspect-ratio: 4 / 3;
+    background: #000;
+    overflow: hidden;
+    isolation: isolate;
+    opacity: 0;
+  }
+  .tube-shell.is-ready {
+    opacity: 1;
+  }
+
+  /* Мёртвая зона оверскана стекла вокруг активного растра */
+  .crt-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 9px 12px;
+    background: #000000;
+    display: flex;
+  }
+
+  .projection {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    filter: url(#tube-projection);
+  }
+
+  .raster.is-inverted {
+    filter: invert(0.92) contrast(1.04);
+  }
+
+  .raster.is-aa-shake {
+    animation: aa-shake 0.28s linear;
+  }
+
+  @keyframes aa-shake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    15% { transform: translate3d(-6px, 3px, 0); }
+    30% { transform: translate3d(6px, -4px, 0); }
+    48% { transform: translate3d(-4px, -2px, 0); }
+    66% { transform: translate3d(4px, 3px, 0); }
+    84% { transform: translate3d(-2px, 2px, 0); }
+  }
+
+  .brand.is-gd-jump .brand-glyph {
+    animation: gd-jump 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes gd-jump {
+    0% { transform: translateY(0) rotate(var(--gd-from, 0deg)); }
+    45% { transform: translateY(-9px) rotate(var(--gd-mid, 45deg)); }
+    100% { transform: translateY(0) rotate(var(--gd-to, 90deg)); }
+  }
+
+  #easterStage {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 24;
+    overflow: hidden;
+  }
+
+  .aa-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .aa-flash {
+    position: absolute;
+    inset: 0;
+    background: #eef6ff;
+    animation: aa-flash 0.2s ease-out forwards;
+  }
+
+  @keyframes aa-flash {
+    0% { opacity: 0.65; }
+    100% { opacity: 0; }
+  }
+
+  .aa-img {
+    position: relative;
+    width: min(82%, 480px);
+    height: auto;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
+    animation: aa-slam 1.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  @keyframes aa-slam {
+    0% { opacity: 0; transform: scale(1.42) rotate(-3deg); }
+    8% { opacity: 1; transform: scale(0.95) rotate(0.5deg); }
+    14% { opacity: 1; transform: scale(1.02) rotate(0deg); }
+    20%, 84% { opacity: 1; transform: scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: scale(1.06) rotate(0deg); }
+  }
+
+  .p5-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .p5-flash {
+    position: absolute;
+    inset: 0;
+    background: #e60012;
+    animation: p5-flash 0.22s ease-out forwards;
+  }
+
+  @keyframes p5-flash {
+    0% { opacity: 0.55; }
+    100% { opacity: 0; }
+  }
+
+  .p5-svg {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: p5-cutin-master 1.72s linear forwards;
+  }
+
+  @keyframes p5-cutin-master {
+    0% { opacity: 0; transform: scale(1.12); }
+    6% { opacity: 1; transform: scale(1); }
+    84% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
+  }
+
+  .p5-joker-wrap {
+    animation: p5-joker-slide 1.72s cubic-bezier(0.1, 0.94, 0.2, 1) forwards;
+  }
+
+  @keyframes p5-joker-slide {
+    0% { transform: translateX(-160px); }
+    12% { transform: translateX(0); }
+    85% { transform: translateX(18px); }
+    100% { transform: translateX(90px); }
+  }
+
+  .gay-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .gay-wash {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      125deg,
+      #ff2a5f,
+      #ff9900,
+      #ffe600,
+      #22e56d,
+      #00c8ff,
+      #7c4dff,
+      #ff2ae0,
+      #ff2a5f
+    );
+    background-size: 320% 320%;
+    mix-blend-mode: screen;
+    animation: gay-rainbow-flow 2.8s ease-in-out forwards;
+    will-change: background-position, opacity;
+  }
+
+  @keyframes gay-rainbow-flow {
+    0% { opacity: 0; background-position: 0% 50%; }
+    10% { opacity: 0.56; background-position: 20% 50%; }
+    50% { opacity: 0.48; background-position: 85% 50%; }
+    82% { opacity: 0.42; background-position: 100% 50%; }
+    100% { opacity: 0; background-position: 0% 50%; }
+  }
+
+  .gay-img {
+    position: relative;
+    width: min(72%, 440px);
+    height: auto;
+    filter: contrast(1.06) brightness(0.92) saturate(1.12);
+    box-shadow: 0 0 28px rgba(255, 64, 160, 0.4), 0 0 54px rgba(0, 200, 255, 0.3);
+    animation: gay-pop 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  .bday-crt-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  @keyframes gay-pop {
+    0% { opacity: 0; transform: scale(1.24); }
+    9% { opacity: 1; transform: scale(0.97); }
+    16%, 80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
+  }
+
+  .p5-streaks {
+    animation: p5-streaks-move 0.42s linear infinite;
+  }
+
+  @keyframes p5-streaks-move {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(180px); }
+  }
+
+  /* Активный растр, сканируемый электронным лучом */
+  .raster {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 84% 78% at 50% 46%,
+        var(--raster-center) 0%,
+        var(--raster-mid) 66%,
+        var(--raster-edge) 100%);
+    transform-origin: 50% 50%;
+  }
+  .tube-shell.is-ready .raster {
+    animation: crt-power-on 0.72s cubic-bezier(0.14, 0.94, 0.28, 1) backwards;
+  }
+
+  /* Живая микрозернистость люминофора ZnS:Ag (вынесена из фильтра преломления: чистый GPU-сдвиг) */
+  .phosphor-grain {
+    position: absolute;
+    inset: -32px;
+    pointer-events: none;
+    z-index: 33;
+    opacity: 0.088;
+    mix-blend-mode: screen;
+    background-repeat: repeat;
+    will-change: transform;
+    animation: grain-shimmer 0.42s steps(6) infinite;
+  }
+
+  @keyframes grain-shimmer {
+    0%   { transform: translate3d(0, 0, 0); }
+    16%  { transform: translate3d(-19px, 11px, 0); }
+    33%  { transform: translate3d(13px, -17px, 0); }
+    50%  { transform: translate3d(-7px, -23px, 0); }
+    66%  { transform: translate3d(21px, 7px, 0); }
+    83%  { transform: translate3d(-15px, 19px, 0); }
+    100% { transform: translate3d(9px, -13px, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phosphor-grain { animation: none; }
+  }
+
+  .scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 26;
+    background: repeating-linear-gradient(transparent 0, #0000001c 1.5px, transparent 3px);
+  }
+
+  /* Отражение и слабое затемнение стекла по краям. */
+  .glass-optics {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 34;
+    background:
+      radial-gradient(ellipse 50% 36% at 22% 5%, rgba(226, 240, 255, 0.04) 0%, transparent 64%),
+      radial-gradient(ellipse 72% 70% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.32) 100%);
+  }
+  .tube-edge {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 36;
+  }
+
+  /* Мини-игры CRT и панель Konami */
+  .body:has(.arcade-wrap) {
+    flex: 1;
+    overflow: hidden;
+    gap: 8px;
+  }
+  .arcade-wrap {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 2%;
+  }
+  .arcade-hud {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--p4-soft);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .arcade-canvas {
+    flex: 1;
+    min-height: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border: 1px solid var(--p4-line);
+    background: rgba(0, 0, 0, 0.5);
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+  .arcade-hint {
+    width: 100%;
+    text-align: center;
+    color: var(--p4-soft);
+    font-size: 0.72em;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  /* Выключение лампы (схлопывание в полосу и точку) */
+  .raster.is-power-off {
+    animation: crt-power-off 0.55s cubic-bezier(0.5, 0, 0.9, 0.3) forwards;
+    cursor: pointer;
+  }
+  @keyframes crt-power-off {
+    0%   { transform: scale(1, 1); filter: brightness(1); opacity: 1; }
+    52%  { transform: scale(1, 0.012); filter: brightness(2.6); opacity: 1; }
+    85%  { transform: scale(0.06, 0.008); filter: brightness(3.2); opacity: 0.95; }
+    100% { transform: scale(0, 0); filter: brightness(0); opacity: 0; }
+  }
+  /* Скринсейвер DVD */
+  #screensaver {
+    position: absolute;
+    inset: 0;
+    z-index: 29;
+    background: rgba(0, 0, 0, 0.94);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    overflow: hidden;
+  }
+  #screensaver.is-on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #ssLogo {
+    position: absolute;
+    width: 92px;
+    height: 84px;
+    background: var(--p4-peak);
+    -webkit-mask: url("../logo-glyph.svg") center / contain no-repeat;
+    mask: url("../logo-glyph.svg") center / contain no-repeat;
+    opacity: 0.65;
+    filter: drop-shadow(0 0 10px rgba(200, 224, 250, 0.32));
+    will-change: transform;
+  }
+  .konami-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .konami-label {
+    color: var(--p4-dim);
+  }
+  .konami-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .konami-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--p4-peak);
+    font: inherit;
+    cursor: pointer;
+    padding: 1px 4px;
+    margin-left: -4px;
+    text-shadow: inherit;
+    text-transform: lowercase;
+    border-bottom: 1px solid rgba(186, 214, 240, 0.28);
+  }
+  .konami-btn:hover,
+  .konami-btn:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+
+  /* Event-driven canvas: линии обратного хода луча (flyback retrace) + монохромный срыв H-Sync */
+  #crtFx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 30;
+    mix-blend-mode: screen;
+  }
+
+  /* Основной чёткий интерактивный слой ОС (без размытия и со 100% точными кликами) */
+  .os {
+    position: absolute;
+    inset: 0;
+    padding: 4.8% 5.6% 4.4%;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    text-shadow: var(--p4-bloom);
+    z-index: 10;
+  }
+
+  .bar {
+    color: var(--p4-fg);
+    padding: 2px 1ch;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    text-transform: lowercase;
+  }
+
+  .brand {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    text-shadow: inherit;
+    cursor: pointer;
+  }
+
+  .brand-glyph {
+    width: 17px;
+    height: 17px;
+    display: inline-block;
+    background: currentColor;
+    -webkit-mask: url("../logo-glyph.svg") center / contain no-repeat;
+    mask: url("../logo-glyph.svg") center / contain no-repeat;
+    flex-shrink: 0;
+  }
+
+  .clock {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Рабочее поле экрана */
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    overflow-y: auto;
+    padding: 0 1ch;
+    scrollbar-width: none;
+    text-transform: lowercase;
+  }
+
+  .body::-webkit-scrollbar { display: none; }
+
+  .body.has-more-below {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25em), transparent);
+    scroll-padding-bottom: 1.25em;
+  }
+
+  .directory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30%;
+    align-items: start;
+    gap: 2ch;
+  }
+  .intro { max-width: 46ch; }
+  .identity { margin-left: 1ch; white-space: nowrap; }
+  .status-line, .question { color: var(--p4-soft); }
+  .status-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: inline-block;
+    transition: color 0.14s ease;
+  }
+  .status-btn:hover, .status-btn:focus-visible {
+    color: var(--p4-peak);
+    outline: none;
+  }
+  .guide, .turn + .turn { margin-top: 1.2em; }
+  .turn { overflow-wrap: anywhere; }
+  .turn .lnk { text-decoration: underline; text-underline-offset: .15em; }
+  .project-icon {
+    height: .82em;
+    width: .82em;
+    margin-right: .5ch;
+    vertical-align: -.08em;
+  }
+  .signal {
+    width: 100%;
+    max-width: 204px;
+    aspect-ratio: 71 / 65;
+    justify-self: center;
+    background: repeating-linear-gradient(transparent 0 2px, var(--p4-fg) 2px 4px, transparent 4px 6px);
+    -webkit-mask: url("../logo-glyph.svg") center / contain no-repeat;
+    mask: url("../logo-glyph.svg") center / contain no-repeat;
+    opacity: .94;
+  }
+
+  button:focus-visible, a:focus-visible,
+  .back-btn:hover, .lnk:hover, .sub-links a:hover,
+  .copy-btn:hover, .copy-btn.is-copied,
+  .game-btn:hover, .game-btn.is-open,
+  .trait-btn:hover, .trait-btn.is-active {
+    color: var(--p4-peak);
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--p4-peak);
+  }
+
+  .back-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--p4-dim);
+    font: inherit;
+    cursor: pointer;
+    padding: 1px 6px;
+    text-shadow: inherit;
+    text-transform: lowercase;
+  }
+
+  /* Контентные списки */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 138px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    line-height: 1.2;
+  }
+
+  .row-name {
+    color: var(--p4-peak);
+    word-break: break-word;
+  }
+
+  .row-desc {
+    color: var(--p4-soft);
+  }
+
+  .row-dim {
+    color: var(--p4-dim);
+  }
+
+  .lnk,
+  .copy-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--p4-peak);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 0 4px;
+    margin-left: -4px;
+    text-shadow: inherit;
+    text-align: left;
+    text-transform: lowercase;
+  }
+
+  .copy-btn {
+    border-bottom: 1px solid rgba(186, 214, 240, 0.32);
+  }
+
+  .sub-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .sub-links a {
+    color: var(--p4-dim);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(186, 214, 240, 0.25);
+  }
+
+  /* Две колонки для «ссылок» и «стека» — всё помещается на одном экране */
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .two-col .row {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .two-col {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+  }
+
+  /* Игры с раскрытием деталей */
+  .game-list { gap: 4px; }
+
+  .game-title {
+    display: inline-block;
+    padding-block: 1px;
+  }
+
+  .game-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--p4-fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    padding: 1px 4px;
+    margin-left: -4px;
+    text-shadow: inherit;
+    text-transform: lowercase;
+  }
+
+  .game-details {
+    color: var(--p4-dim);
+    padding: 3px 0 4px 14px;
+    line-height: 1.2;
+  }
+
+  /* Черты */
+  .trait-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .trait-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--p4-soft);
+    font: inherit;
+    cursor: pointer;
+    padding: 2px 6px;
+    margin-left: -6px;
+    text-shadow: inherit;
+    text-transform: lowercase;
+  }
+
+  .trait-note {
+    margin-top: 8px;
+    color: var(--p4-dim);
+    line-height: 1.52;
+    min-height: 52px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .about-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--p4-soft);
+    max-width: 56ch;
+  }
+
+  /* Командная строка */
+  .console {
+    flex-shrink: 0;
+    padding: 0 1ch;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .console-msg {
+    color: var(--p4-dim);
+    min-height: 0;
+    line-height: 1.35;
+    text-transform: lowercase;
+  }
+
+  .console-msg:empty { display: none; }
+
+  .prompt-row {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    cursor: text;
+  }
+
+  .prompt-mark {
+    color: var(--p4-peak);
+    user-select: none;
+  }
+
+  .cmd-input {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--p4-peak);
+    font: inherit;
+    outline: none;
+    caret-color: var(--p4-peak);
+    caret-shape: block;
+    text-shadow: inherit;
+    text-transform: lowercase;
+  }
+
+  .post span { animation: post-line .01s .55s both; }
+  .post span:last-child { animation-delay: 1.05s; }
+  @keyframes post-line { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes crt-power-on {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .raster { animation: none !important; }
+    .raster.is-power-off { opacity: 0 !important; transform: scale(0, 0) !important; pointer-events: none; }
+    .raster.is-aa-shake,
+    .brand.is-gd-jump,
+    .aa-flash,
+    .p5-flash,
+    .p5-joker-wrap,
+    .p5-svg,
+    .aa-img,
+    .gay-img,
+    .gay-wash { animation: none !important; }
+    .aa-flash, .p5-flash { opacity: 0 !important; }
+    .gay-wash { opacity: 0.45 !important; }
+  }
+
+  .prompt-row { position: relative; }
+  .prompt-row::before {
+    position: absolute;
+    left: 2ch;
+    width: .95ch;
+    height: 1.1em;
+    box-shadow: var(--p4-bloom);
+    pointer-events: none;
+  }
+  .prompt-row:has(.cmd-input:not(:focus):not(.filled))::before {
+    content: "";
+    background: currentColor;
+  }
+  @supports not (caret-shape: block) {
+    @media (hover: hover) and (pointer: fine) {
+      .prompt-row:has(.cmd-input:focus:not(.filled))::before {
+        content: "";
+        border: 1px solid currentColor;
+      }
+    }
+  }
+  .console-msg { overflow-wrap: anywhere; max-height: 5.4em; overflow: auto; }
+  .pattern {
+    flex: 1 0 120px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      linear-gradient(#bbd3e699 1px, transparent 1px) center / 32px 32px,
+      linear-gradient(90deg, #bbd3e699 1px, transparent 1px) center / 32px 32px;
+    container-type: size;
+  }
+
+  .pattern::before {
+    content: "";
+    position: absolute;
+    width: 94cqmin;
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    box-shadow: var(--p4-bloom);
+  }
+  .scale {
+    display: flex;
+    width: 80%;
+    height: 18%;
+    outline: 1px solid currentColor;
+    background: #000;
+    z-index: 1;
+  }
+  .scale i { flex: 1; background: var(--p4-peak); }
+  .body:has(.pattern) { flex: 1; gap: 5px; }
+  .body:has(.pattern) .back-btn { align-self: end; }
+
+  @media (min-width:641px) and (max-height:600px) {
+    .room { padding: 6px; }
+    .tube-shell { width: min(800px, 100%, calc((100dvh - 12px) * 4 / 3)); }
+    .os { padding: 14px 24px; gap: 6px; }
+    .directory { gap: 10px; }
+    .signal { max-width: 170px; }
+  }
+
+  @media (641px <= width <= 900px) and (orientation: portrait) {
+    .tube-shell {
+      width: 100%;
+      height: min(100%, 106vw);
+      aspect-ratio: auto;
+    }
+  }
+
+  /* Портретная колба использует высоту телефона, а при клавиатуре сохраняет ширину. */
+  @media (max-width: 640px) {
+    .room { padding: 4px; }
+    .tube-shell {
+      width: 100%;
+      height: min(160vw, 700px);
+      max-height: calc(100dvh - 8px);
+      aspect-ratio: auto;
+      container-type: inline-size;
+    }
+    .crt-stage { padding: 1.6%; }
+    .os {
+      padding: clamp(16px, 4.4dvh, 36px) 4%;
+      gap: 2.5cqw;
+      font-size: clamp(16px, 4.6cqw, 20px);
+      line-height: 1.12;
+    }
+    .bar { padding: 2px 1ch; }
+    .brand { gap: .5ch; }
+    .body { gap: .6em; }
+    .directory { grid-template-columns: minmax(0, 1fr) 27%; gap: 1ch; }
+    .signal {
+      align-self: start;
+      background: repeating-linear-gradient(transparent 0 1px, var(--p4-fg) 1px 3px, transparent 3px 4px);
+    }
+    .guide { margin-top: 1em; }
+    .row { grid-template-columns: 1fr; gap: 1px; }
+    .trait-note { height: auto; min-height: 52px; }
+    .console-msg { max-height: 3.6em; line-height: 1.2; }
+  }
+
+  @media (max-width: 640px) and (max-height: 420px) {
+    .os { gap: 6px; }
+    .guide { margin-top: .65em; }
+    .signal { max-width: 80px; }
+  }
+</style>
+<noscript><style>.tube-shell { opacity: 1 !important; }</style></noscript>
+</head>
+<body>
+  <!-- Обратная проекция растра. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="tube-projection" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="lens" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
+        <feDisplacementMap id="refraction" in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" scale="0" result="a"/>
+        <feComponentTransfer in="map" result="shift">
+          <feFuncR type="linear" intercept="0.011"/>
+          <feFuncG type="linear" intercept="0.011"/>
+        </feComponentTransfer>
+        <feDisplacementMap id="sampleB" in="SourceGraphic" in2="shift" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+        <feComposite in2="a" operator="arithmetic" k2=".5" k3=".5"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <main class="room">
+    <div class="tube-shell">
+      <div class="crt-stage">
+        <div class="projection">
+        <div class="raster" id="raster">
+
+          <div class="os" id="os">
+            <header class="bar">
+              <button type="button" class="brand" id="brandBtn" aria-label="вернуться на главную">
+                <span class="brand-glyph" aria-hidden="true"></span>
+                <span>квαлби</span>
+              </button>
+              <span class="clock" id="clock">--:--:-- мск</span>
+            </header>
+
+            <section class="body" id="body" aria-live="polite"></section>
+
+            <footer class="console">
+              <div class="console-msg" id="consoleMsg"></div>
+              <form class="prompt-row" id="cmdForm" autocomplete="off">
+                <span class="prompt-mark" aria-hidden="true">&gt;</span>
+                <input
+                  class="cmd-input"
+                  id="cmdInput"
+                  type="text"
+                  inputmode="text"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  aria-label="консоль"
+                >
+              </form>
+            </footer>
+          </div>
+
+          <div id="easterStage" aria-hidden="true"></div>
+          <div class="scanlines" aria-hidden="true"></div>
+          <div id="screensaver" aria-hidden="true"><div id="ssLogo"></div></div>
+          <canvas id="crtFx" aria-hidden="true"></canvas>
+        </div>
+        </div>
+      </div>
+
+      <div class="phosphor-grain" id="grain" aria-hidden="true"></div>
+      <div class="glass-optics" aria-hidden="true"></div>
+      <canvas class="tube-edge" id="tubeEdge" width="432" height="400" aria-hidden="true"></canvas>
+    </div>
+  </main>
+
+<script src="data.js?v=4"></script><script>
+(() => {
+  const data = typeof BIO_DATA !== 'undefined' ? BIO_DATA : {};
+  const rasterEl = document.getElementById('raster');
+  const grainEl = document.getElementById('grain');
+  const fxCanvas = document.getElementById('crtFx');
+  const fxCtx = fxCanvas.getContext('2d');
+  const bodyEl = document.getElementById('body');
+  const clockEl = document.getElementById('clock');
+  const msgEl = document.getElementById('consoleMsg');
+  const cmdForm = document.getElementById('cmdForm');
+  const cmdInput = document.getElementById('cmdInput');
+  const brandBtn = document.getElementById('brandBtn');
+  const brandGlyph = brandBtn.querySelector('.brand-glyph');
+  const easterStage = document.getElementById('easterStage');
+  const tubeEdge = document.getElementById('tubeEdge');
+  const edgeCtx = tubeEdge.getContext('2d');
+
+  let bodyFadeFrame = 0;
+  let bodyScrollEnd = 0;
+  function updateBodyFade() {
+    bodyEl.classList.toggle('has-more-below', bodyScrollEnd > 1 && bodyScrollEnd - bodyEl.scrollTop > 1);
+  }
+  function scheduleBodyFade() {
+    if (bodyFadeFrame) return;
+    bodyFadeFrame = requestAnimationFrame(() => {
+      bodyFadeFrame = 0;
+      bodyScrollEnd = bodyEl.scrollHeight - bodyEl.clientHeight;
+      updateBodyFade();
+    });
+  }
+  bodyEl.addEventListener('scroll', updateBodyFade, { passive: true });
+  const bodyResize = new ResizeObserver(scheduleBodyFade);
+  bodyResize.observe(bodyEl);
+  // Следим за размерами блоков, включая переносы текста, а не за изменениями текста HUD.
+  new MutationObserver(changes => {
+    for (const {addedNodes, removedNodes} of changes) {
+      for (const node of removedNodes) if (node instanceof Element) bodyResize.unobserve(node);
+      for (const node of addedNodes) if (node instanceof Element) bodyResize.observe(node);
+    }
+    scheduleBodyFade();
+  }).observe(bodyEl, { childList: true });
+  document.fonts.ready.then(scheduleBodyFade);
+
+  // Единая обратная проекция растра. В центре масштаб 1:1,
+  // к краям отклонение плавно растёт по обеим координатам.
+  const projection = rasterEl.parentElement;
+  const lens = document.getElementById('lens');
+  const refraction = document.getElementById('refraction');
+  const map = document.createElement('canvas');
+  const mapCtx = map.getContext('2d');
+  let projectionScale;
+  const tubeShell = document.querySelector('.tube-shell');
+  let edgeReady = false;
+  let fontsReady = false;
+  let revealed = false;
+  function revealTube() {
+    if (revealed) return;
+    revealed = true;
+    tubeShell.classList.add('is-ready');
+  }
+  function maybeRevealTube() {
+    if (edgeReady && fontsReady) revealTube();
+  }
+  const fontGate = document.fonts && document.fonts.load
+    ? document.fonts.load('16px VGA')
+    : Promise.resolve();
+  Promise.race([
+    fontGate.catch(() => {}),
+    new Promise(resolve => setTimeout(resolve, 450))
+  ]).then(() => {
+    fontsReady = true;
+    maybeRevealTube();
+  });
+  setTimeout(revealTube, 600);
+
+  new ResizeObserver(([entry]) => {
+    const {width, height} = entry.contentRect;
+    if (!width || !height) return;
+    const w = Math.ceil(width / 2);
+    const h = Math.ceil(height / 2);
+    if (map.width !== w || map.height !== h || !lens.hasAttribute('href')) {
+      map.width = w;
+      map.height = h;
+      const field = mapCtx.createImageData(w, h);
+      for (let y = 0; y < h; y++) {
+        const v = (2 * y + 1) / h - 1;
+        for (let x = 0; x < w; x++) {
+          const u = (2 * x + 1) / w - 1;
+          const i = (y * w + x) * 4;
+          field.data[i] = 127.5 + 127 * u * (.22 * u*u + .78 * v*v);
+          field.data[i + 1] = 127.5 + 127 * v * (.22 * v*v + .78 * u*u);
+          field.data[i + 3] = 255;
+        }
+      }
+      mapCtx.putImageData(field, 0, 0);
+      lens.setAttribute('href', map.toDataURL());
+    }
+    const scale = Math.min(width, height) * .073;
+    if (scale !== projectionScale) {
+      projectionScale = scale;
+      refraction.setAttribute('scale', scale);
+      document.getElementById('sampleB').setAttribute('scale', scale);
+      lens.parentElement.querySelectorAll('feFuncR, feFuncG').forEach(fn => fn.setAttribute('intercept', .5 / scale));
+    }
+
+    // Строим дугу кромки строго по координатам реального растра (без перемасштабирования)
+    const kx = scale / width;
+    const ky = scale / height;
+    const invertBarrel = (up, vp) => {
+      let u = up, v = vp;
+      for (let k = 0; k < 10; k++) {
+        u = up / (1 + kx * (0.22 * u * u + 0.78 * v * v));
+        v = vp / (1 + ky * (0.22 * v * v + 0.78 * u * u));
+      }
+      return [u, v];
+    };
+    const shell = projection.closest('.tube-shell');
+    const shellRect = shell.getBoundingClientRect();
+    const projRect = projection.getBoundingClientRect();
+    const offX = projRect.left - shellRect.left;
+    const offY = projRect.top - shellRect.top;
+    const steps = 20;
+    const pts = [];
+    const pushPt = (up, vp) => {
+      const [u, v] = invertBarrel(up, vp);
+      const px = offX + (u + 1) * 0.5 * projRect.width;
+      const py = offY + (v + 1) * 0.5 * projRect.height;
+      pts.push(`${(px / shellRect.width * 200).toFixed(2)} ${(py / shellRect.height * 160).toFixed(2)}`);
+    };
+    for (let i = 0; i <= steps; i++) pushPt(-1 + 2 * i / steps, -1);
+    for (let i = 1; i <= steps; i++) pushPt(1, -1 + 2 * i / steps);
+    for (let i = 1; i <= steps; i++) pushPt(1 - 2 * i / steps, 1);
+    for (let i = 1; i < steps; i++) pushPt(-1, 1 - 2 * i / steps);
+    // Запекаем растушёвку в небольшую текстуру при смене геометрии колбы.
+    const outline = new Path2D();
+    outline.addPath(new Path2D(`M ${pts.join(' L ')} Z`), new DOMMatrix()
+      .scale(tubeEdge.width, tubeEdge.height)
+      .translate(.029, .031)
+      .scale(.00471, .0058625));
+    edgeCtx.fillRect(0, 0, tubeEdge.width, tubeEdge.height);
+    edgeCtx.save();
+    edgeCtx.globalCompositeOperation = 'destination-out';
+    edgeCtx.shadowColor = '#000';
+    edgeCtx.shadowBlur = 9.6;
+    // На холст попадает только мягкая тень контура.
+    edgeCtx.shadowOffsetY = tubeEdge.height;
+    edgeCtx.translate(0, -tubeEdge.height);
+    edgeCtx.fill(outline);
+    edgeCtx.restore();
+    if (!edgeReady) {
+      edgeReady = true;
+      maybeRevealTube();
+    }
+  }).observe(projection);
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Генерируем текстуру микрокристаллов люминофора P4 один раз.
+  (function buildPhosphorGrain() {
+    const size = 128;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(size, size);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = Math.random();
+      const v = Math.floor(150 + n * 105);
+      d[i] = Math.floor(v * 0.88);
+      d[i + 1] = Math.floor(v * 0.95);
+      d[i + 2] = v;
+      d[i + 3] = n > 0.62 ? Math.floor((n - 0.62) * 290) : 0;
+    }
+    ctx.putImageData(img, 0, 0);
+    grainEl.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+  })();
+
+  const SECTIONS = [
+    ['about', 'about.txt'],
+    ['projects', 'projects.dir'],
+    ['links', 'links.net'],
+    ['games', 'games.log'],
+    ['stack', 'setup.sys'],
+    ['traits', 'traits.cfg']
+  ].map(([id, name], i) => ({ id, name, key: String(i + 1), short: name.split('.')[0] }));
+
+  // Полный словарь алиасов (главное меню / каталог / разделы / утилиты)
+  const ALIASES = {
+    mute: [
+      'тишина', 'тихо', 'потише', 'тише', 'заткнись', 'молчи', 'без звука', 'выключи звук', 'выключить звук',
+      'выруби звук', 'выключи гул', 'выключи аудио', 'выруби аудио', 'убери звук', 'офни звук', 'оффни звук', 'звук оф', 'звук офф', 'звук выкл',
+      'отключи звук', 'не шуми', 'хватит шуметь', 'убери шум', 'выруби шум', 'выключи шум', 'без гула',
+      'убери гул', 'не гуди', 'мьют', 'мут', 'замуть', 'замьють', 'mute', 'shh', 'quiet', 'silence',
+      'no sound', 'sound off', 'audio off', 'mut', 'mte'
+    ],
+    unmute: [
+      'звук', 'включи звук', 'включить звук', 'вруби звук', 'верни звук', 'добавь звук', 'звук он',
+      'звук вкл', 'со звуком', 'размуть', 'размьють', 'анмьют', 'анмут', 'говори', 'гул', 'верни гул',
+      'включи гул', 'шуми', 'включи аудио', 'sound', 'unmute', 'audio on', 'sound on', 'audio'
+    ],
+    home: [
+      'главная', 'главное', 'главное меню', 'главню', 'главн', 'меню', 'менюшка', 'начало', 'в начало',
+      'на главную', 'в меню', 'домой', 'дом', 'дома', 'хоум', 'хоме', 'старт', 'каталог', 'катал',
+      'каталогг', 'оглавление', 'файлы', 'папки', 'список', 'разделы', 'раздел', 'навигация', 'корень',
+      'назад', 'обратно', 'выйти', 'выход', 'закрыть', 'вернись', 'верни', 'сброс', 'все', 'всё',
+      'индекс', 'хаб', 'база', 'экран', 'команда', 'основа', 'назад в меню', 'в корень', 'главный экран',
+      '0', '..', '.', '/', '~', 'home', 'menu', 'main', 'catalog', 'cat', 'ls', 'dir',
+      'cd', 'cd ~', 'cd /', 'cd ..', 'root', 'index', 'back', 'exit', 'quit', 'start', 'lobby', 'q'
+    ],
+    about: [
+      'о_себе.тхт', 'о_себе', 'о себе', 'обо мне', 'про себя', 'про тебя', 'о тебе', 'я', 'кто', 'кто я',
+      'кто ты', 'кто такой', 'кто это', 'ты кто', 'расскажи о себе', 'инфа', 'инфо', 'информация', 'кратко',
+      'биография', 'био', 'профиль', 'описание', 'о квалби', 'про квалби', 'саша', 'квалби', 'кваαлби',
+      'сколько лет', 'откуда', 'инфо обо мне', 'автор', 'владелец', 'создатель', 'о саше', 'про сашу',
+      'о тебе расскажи', 'кто делал', 'кто создал', 'о сайте', 'про сайт', 'че за тип', 'кто тут главный',
+      '1', 'о', 'about', 'about me', 'me', 'whoami', 'bio', 'info', 'profile', 'id', 'lore', 'author'
+    ],
+    projects: [
+      'проекты.пап', 'проекты', 'проект', 'проектик', 'проектыы', 'мои проекты', 'работы', 'работа',
+      'штуки', 'вещи', 'поделки', 'софт', 'сайты', 'сайт', 'приложения', 'приложение', 'боты', 'бот',
+      'инструменты', 'инструмент', 'тулзы', 'тулза', 'утилиты', 'утилита', 'код', 'репо', 'репозитории',
+      'портфолио', 'что сделал', 'пет', 'петпроекты', 'пет проекты', 'пет-проекты', 'разработки',
+      'проги', 'прога', 'мои работы', 'список проектов', 'к проектам', 'программы', 'творчество',
+      'че сделал', 'что ты сделал', 'твои проекты', 'твои работы', 'твои сайты', 'твои боты', 'прилухи',
+      'open projects', 'cd projects', 'ls projects', 'projects/', 'portfolio', 'works', 'software', 'made',
+      '2', 'п', 'projects', 'project', 'proj', 'work', 'apps', 'bots', 'dev', 'repo', 'tools', 'prj'
+    ],
+    links: [
+      'ссылки.сет', 'ссылки', 'ссылка', 'ссылочки', 'связь', 'контакты', 'контакт', 'контактик', 'соцсети',
+      'соц сети', 'сети', 'соц', 'аккаунты', 'аккаунт', 'акки', 'акк', 'ники', 'ник', 'написать',
+      'где найти', 'куда писать', 'линк', 'линки', 'коннект', 'профили', 'каналы', 'где сидишь',
+      'где ты есть', 'пинг связи', 'как связаться', 'как найти', 'обратная связь', 'почта', 'лички',
+      'связаться', 'где ты', 'куда стучать', 'контакты твои', 'твои ссылки', 'твои соцсети', 'все ссылки',
+      '3', 'с', 'links', 'link', 'contact', 'contacts', 'socials', 'social', 'accounts', 'reach', 'lnks'
+    ],
+    games: [
+      'игры.игр', 'игры', 'игра', 'игрушки', 'игрухи', 'игоры', 'гейминг', 'поиграть', 'во что играю',
+      'любимые игры', 'во что катаешь', 'во что играешь', 'катки', 'тайтлы', 'игровой список',
+      'список игр', 'геймы', 'гейм', 'во что поиграть', 'твои игры', 'мои игры', 'во что гамаешь',
+      'гамать', 'погамать', 'игрульки',
+      '4', 'и', 'games', 'game', 'gaming', 'play', 'gms'
+    ],
+    stack: [
+      'железо.сис', 'железо', 'железки', 'железко', 'стек', 'стэк', 'система', 'ось', 'ос', 'сетап',
+      'сэтап', 'девайсы', 'девайс', 'гаджеты', 'гаджет', 'языки', 'технологии', 'окружение', 'инфа пк',
+      'характеристики', 'спеки', 'тачки', 'устройства', 'компы', 'комп', 'софт и железо', 'арч',
+      'на чем сидишь', 'на чём сидишь', 'твои девайсы', 'твой стек', 'твое железо', 'твоё железо',
+      'чем пользуешься', 'конфиг', 'конфигурация', 'железяки', 'техника',
+      '5', 'ж', 'stack', 'setup', 'sys', 'system', 'specs', 'hardware', 'gear', 'devices', 'cfg', 'pc'
+    ],
+    traits: [
+      'черты.дат', 'черты', 'черта', 'характер', 'вайб', 'вайбы', 'вайбик', 'личность', 'качества',
+      'мбти', 'инфж', 'инфдж', 'психотип', 'какой я', 'о характере', 'какой ты', 'кто по натуре',
+      'тип личности', 'темперамент', 'описание характера', 'твои черты', 'мои черты', 'плюсы минусы',
+      '6', 'ч', 'traits', 'trait', 'mbti', 'infj', 'vibe', 'personality', 'character'
+    ],
+    help: [
+      '7', 'помощь', 'помоги', 'помогите', 'памаги', 'памагите', 'хэлп', 'хелп', 'хелпа', 'хэлпа',
+      'справка', 'справочка', 'команды', 'список команд', 'какие команды', 'покажи всё', 'покажи все',
+      'что умеешь', 'что тут есть', 'че тут есть', 'чё тут есть', 'что тут', 'че тут', 'чё тут', 'чо тут',
+      'что есть', 'че есть', 'чё есть', 'что можно', 'что это', 'что это такое', 'че это', 'чё это',
+      'че за сайт', 'что за сайт', 'что писать', 'че писать', 'чё писать', 'чо писать',
+      'что вводить', 'че вводить', 'чё вводить', 'что нажать', 'че нажать', 'чё нажать',
+      'куда жать', 'куда писать', 'куда тыкать', 'куда кликать', 'куда нажимать', 'куда',
+      'алиасы', 'клавиши', 'горячие клавиши', 'управление', 'подсказка', 'инструкция', 'гайд', 'мануал', 'мануальчик',
+      'научи', 'объясни', 'че делать', 'что делать', 'чо делать', 'с чего начать', 'как начать',
+      'как пользоваться', 'как тут всё работает', 'как работает', 'как это работает', 'как тут', 'как оно',
+      'как открывать', 'как смотреть', 'как', 'что', 'шта', 'чо', 'чего', 'каво',
+      'хз', 'не понял', 'непонятно', 'не понятно', 'я не понял', 'не знаю', 'не шарю',
+      '?', '??', 'help', 'hlp', 'hlep', 'man', 'alias', 'commands', 'cmds', 'guide', 'usage', 'info cmds',
+      'what', 'how', 'wat', 'idk'
+    ],
+    meme42: ['42', '42 регион', '42 братуха', 'сорок два', 'кемерово', 'кемеровская область', 'эуууу', 'эуу', 'братуха', 'кемеровск'],
+    meme5: ['пятерка', 'пятёрка', '5рка', 'пятерочка', 'пятёрочка', '5орочка', 'слей победа', 'пятерка слей', 'пятачок', '5ка'],
+    flip: [
+      'flip', 'флип', 'флипни', 'инверсия', 'инверт', 'инвертни', 'негатив', 'переверни цвета',
+      'светлая тема', 'темная тема', 'тёмная тема', 'белый экран', 'черный экран', 'чёрный экран',
+      'ночь', 'вырви глаз', 'фонарик', 'смени тему', 'инвертировать', 'invert', 'theme', 'light', 'dark'
+    ],
+    gd: ['gd', 'гд', 'jump', 'прыжок', 'прыгни', 'прыг', 'attempt', 'аттемпт', 'попытка', 'куб', 'кубик', 'подпрыгни', 'скакни'],
+    qualby: ['qualby', 'qualbyy', 'квалби секрет', 'квалби ты тут', 'квалби здесь', 'алло квалби'],
+    objection: ['objection', 'обджекшн', 'обжекшн', 'протестую', 'протест', 'возражаю', 'протест принять', 'hold it', 'take that', 'адвокат протест', 'феникс протест'],
+    persona: ['persona', 'joker', 'джокер', 'джокер кат ин', 'кат ин', 'катин', 'take your time', 'персону', 'p5', 'фантом', 'вор', 'маска'],
+    gay: ['gay', 'гей', 'геи', 'голубой', 'лгбт', 'lgbt', 'pride', 'прайд'],
+    birthday: [
+      'др', 'день рождения', 'днюха', 'днюху', 'с др', 'с днюхой', 'поздравляю с др', 'поздравляю с днем рождения', 'с днем рождения', 'с днём рождения',
+      'днем рождения', 'днём рождения', 'поздравляю', 'поздравить', 'с праздником', 'праздник',
+      'тортик', 'торт', 'свечи', 'конфетти', 'конфети', 'салют', 'хлопушка', 'фейерверк', 'когда др',
+      'bday', 'birthday', 'hbd', 'happy birthday', 'congrats', 'cake', 'confetti', 'party', 'bd'
+    ],
+    clear: [
+      'очистить', 'очисти', 'почисти', 'почистить', 'чисто', 'сбросить', 'сбрось', 'стереть', 'сотри',
+      'пусто', 'убери все', 'убери всё', 'убери', 'хватит', 'заткни экран', 'снеси', 'вытри',
+      'clear', 'cls', 'clr', 'reset', 'clean', 'wipe'
+    ],
+    time: [
+      'время', 'часы', 'дата', 'сколько времени', 'сколько время', 'который час', 'че по времени',
+      'чё по времени', 'день', 'сегодня', 'какое число', 'какое сегодня число', 'какой день', 'тайм', 'часики', 'мск',
+      'time', 'date', 'clock', 'now', 'msk', 'tim'
+    ],
+    glitch: [
+      'глитч', 'глитчани', 'глюк', 'глючь', 'срыв', 'помехи', 'помех', 'шум', 'тряска', 'тряхни',
+      'удар', 'ломай', 'сломай', 'взрыв', 'рябь', 'артефакты', 'помеха', 'сломай экран', 'ударь телик',
+      'стукни', 'треск', 'искры', 'glitch', 'gltch', 'static', 'tear', 'noise', 'bug', 'corrupt'
+    ],
+    old: [
+      'старый сайт', 'старый', 'старая версия', 'прод', 'прошлая версия', 'прошлый сайт', 'предыдущая версия',
+      'архив', 'до редизайна', 'до элт', 'без элт', 'обычный сайт', 'норм версия', 'нормальный сайт',
+      'основной сайт', 'на сайт', 'выйти из элт', 'выйти из кинескопа', 'main site',
+      'верни старый', 'оригинал', 'легаси', 'классик', 'олд', 'прев', 'old', 'legacy', 'prev', 'classic', 'old site', 'old version'
+    ],
+    degauss: [
+      'размагнитить', 'размагнит', 'размагничь', 'размагничивание', 'дегаус', 'дегаусс', 'дегаусни',
+      'degauss', 'degaus', 'волна', 'магнет', 'магнит', 'убери магнит', 'чистка экрана', 'пукни лучом'
+    ],
+    grid: [
+      'тест', 'test', 'сетка', 'сетку', 'настройка', 'калибровка', 'цвета', 'яркость', 'экран тест',
+      'телевизор', 'телик', 'настройка экрана', 'тест экрана', 'тест монитора', 'квадратики',
+      'grid', 'pattern', 'calibrate', 'test pattern'
+    ],
+    reboot: [
+      'перезагрузка', 'перезагрузи', 'перезагрузить', 'перезагрузись', 'рестарт', 'рестартни', 'ребутни',
+      'ребут', 'перезапуск', 'заново', 'рефреш', 'обновись', 'обновить', 'выключи и включи', 'перезалей',
+      'reboot', 'rebot', 'restart', 'refresh', 'f5', 'power cycle'
+    ],
+    quote: [
+      'цитата', 'цитату', 'цитатка', 'рандом', 'рандомная фраза', 'скажи что нибудь', 'скажи что-нибудь',
+      'мысль дня', 'фраза', 'афоризм', 'мудрость', 'выдай базу', 'база дня', 'quote', 'random', 'rng'
+    ],
+    status: [
+      'статус', 'мысль', 'настроение', 'как настроение', 'статус твой', 'текущий статус', 'статусик',
+      'status', 'mood', 'vibe now'
+    ],
+    ping: ['ping', 'пинг', 'пингни', 'проверка связи', 'пнг'],
+    sudo: ['sudo', 'судо', 'sudo rm -rf /', 'sudo rm -rf', 'rm -rf', 'rm -rf /', 'рут', 'root access', 'админ', 'права админа'],
+    history: ['history', 'история команд', 'история ввода', 'логи', 'что я писал', 'предыдущие команды', 'hist'],
+    uptime: ['uptime', 'аптайм', 'сколько работает', 'время работы', 'сколько открыт'],
+    neofetch: ['neofetch', 'fastfetch', 'screenfetch', 'неос', 'неофетч', 'фастфетч', 'fetch', 'фетч'],
+    pwd: ['pwd', 'пвд', 'текущая папка', 'где я'],
+    weather: ['погода', 'погодка', 'дождь', 'снег', 'жара', 'холод', 'за окном', 'weather', 'везер', 'температура'],
+    donate: ['донат', 'донатить', 'поддержать', 'поддержка', 'закинуть', 'скинуть денег', 'карта', 'карты', 'номер карты', 'реквизиты', 'втб', 'т-банк', 'тбанк', 'альфа', 'альфа-банк', 'donate', 'support', 'tip', 'coffee'],
+    work: ['деньги', 'прайс', 'заказать', 'заказ', 'фриланс', 'сотрудничество', 'коллаб', 'реклама', 'работа с тобой', 'сколько стоит', 'купить', 'price', 'commission', 'hire'],
+    alive: ['ау', 'алло', 'ало', 'ты тут', 'ты здесь', 'живой', 'жив', 'шо', 'чзх', 'че', 'чё', 'эй', 'э', 'alo', 'anyone', 'wake up'],
+    arcade: ['аркада', 'мини игры', 'миниигры', 'поиграть тут', 'игры тут', 'crt игры', 'эрт игры', 'arcade', 'minigames'],
+    snake: ['змейка', 'змейку', 'змея', 'питон', 'snake', 'snek'],
+    pong: ['понг', 'пинг понг', 'пингпонг', 'теннис', 'pong', 'tennis'],
+    breakout: ['брейкаут', 'брэкаут', 'арканоид', 'кирпичи', 'блоки', 'breakout', 'arkanoid', 'brick breaker'],
+    invaders: ['спейс инвейдерс', 'инвейдерс', 'инвэйдерс', 'космос', 'пришельцы', 'захватчики', 'space invaders', 'invaders', 'space'],
+    poweroff: ['выключи', 'выкл', 'выключить', 'сон', 'спать', 'усни', 'выключись', 'погаси', 'off', 'sleep', 'power off', 'shutdown', 'halt'],
+    saver: ['скринсейвер', 'заставка', 'двд', 'dvd', 'screensaver', 'saver'],
+    konami: ['konami', 'конами', 'читы', 'все кнопки', 'секреты', 'меню секретов', 'панель']
+  };
+
+  for (const section of SECTIONS) {
+    ALIASES[section.id].unshift(section.name, section.short);
+  }
+  ALIASES.about.push('квαлби');
+
+  // Универсальный реестр текстовых команд/друзей: автоматически подключается ко всему движку алиасов
+  const DYNAMIC_REPLIES = {};
+  function registerAliasReply(key, aliases, reply) {
+    if (!key || !Array.isArray(aliases) || !aliases.length) return;
+    ALIASES[key] = aliases.slice();
+    DYNAMIC_REPLIES[key] = reply;
+  }
+  registerAliasReply('barnaul', [
+    'барнаул', 'барнаульская', 'барнаульская братва', '22', '22 братуха', '22 регион',
+    'алтай', 'алтайский край', 'барнаул 22', 'barnaul', 'brn'
+  ], 'барнаульская братва 22 братуха');
+  (data.friends || []).forEach((f, i) => {
+    registerAliasReply(`friend_${i}`, f.aliases, f.reply);
+  });
+  const bootStartedAt = Date.now();
+  let view = 'home';
+  let lastProject = null;
+  let openGameIdx = 0;
+  let activeTraitIdx = 0;
+  let history = [];
+  let histPos = -1;
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function nowMsk(withDate = false) {
+    const now = new Date();
+    const time = now.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour12: false });
+    if (!withDate) return `${time} мск`;
+    const date = now.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow', day: 'numeric', month: 'long', year: 'numeric' }).toLowerCase();
+    return `${date}, ${time} мск`;
+  }
+
+  function mskDateParts(now = new Date()) {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Moscow',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        hour12: false
+      }).formatToParts(now).map(p => [p.type, p.value])
+    );
+    return { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day), h: Number(parts.hour) % 24 };
+  }
+
+  function daysUntilBirthdayMsk(now = new Date()) {
+    if (!data.birthday) return null;
+    const [, m, d] = data.birthday.split('-').map(Number);
+    const cur = mskDateParts(now);
+    const today = Date.UTC(cur.y, cur.m - 1, cur.d);
+    let next = Date.UTC(cur.y, m - 1, d);
+    if (next < today) next = Date.UTC(cur.y + 1, m - 1, d);
+    return Math.round((next - today) / 86400000);
+  }
+
+  function formatDays(n) {
+    const mod100 = n % 100, mod10 = n % 10;
+    const word = (mod10 === 1 && mod100 !== 11) ? 'день'
+      : ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) ? 'дня' : 'дней';
+    return `${n} ${word}`;
+  }
+
+  function isBirthdayMsk(now = new Date()) {
+    if (!data.birthday) return false;
+    const [, m, d] = data.birthday.split('-').map(Number);
+    const cur = mskDateParts(now);
+    return cur.m === m && cur.d === d;
+  }
+
+  function formatHourDiff(min) {
+    const abs = Math.abs(min);
+    const h = Math.floor(abs / 60);
+    const m = abs % 60;
+    const word = (h % 10 === 1 && h % 100 !== 11) ? 'час'
+      : ([2, 3, 4].includes(h % 10) && ![12, 13, 14].includes(h % 100)) ? 'часа' : 'часов';
+    if (h && m) return `${h} ч ${m} мин`;
+    if (m) return `${m} мин`;
+    return `${h} ${word}`;
+  }
+
+  function birthdayGuideText(now = new Date()) {
+    const diffMin = 180 + now.getTimezoneOffset();
+    if (!diffMin) return 'у меня день рождения!';
+    const side = diffMin > 0 ? 'раньше' : 'позже';
+    return `у меня день рождения! но на ${formatHourDiff(diffMin)} ${side}, чем по твоему времени`;
+  }
+
+  function getAge() {
+    if (!data.birthday) return '';
+    const [y, m, d] = data.birthday.split('-').map(Number);
+    const cur = mskDateParts();
+    let age = cur.y - y;
+    const before = (cur.m < m) || (cur.m === m && cur.d < d);
+    if (before) age--;
+    return `${age}`;
+  }
+
+  function setMsg(text) {
+    msgEl.textContent = text;
+  }
+
+  // Безопасный снимок экрана для послесвечения P4 (без дублирования id и интерактивных полей)
+  // Только световые эффекты по команде. Геометрия кадра остаётся неподвижной.
+  let fxRaf = null;
+  function stopLight() {
+    cancelAnimationFrame(fxRaf);
+    fxRaf = null;
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  }
+
+  function playLight(degauss) {
+    if (reducedMotion) return;
+    stopLight();
+    const w = fxCanvas.width = Math.round(rasterEl.clientWidth / 2);
+    const h = fxCanvas.height = Math.round(rasterEl.clientHeight / 2);
+    const start = performance.now();
+    function draw(now) {
+      const t = (now - start) / (degauss ? 850 : 380);
+      if (t >= 1) return stopLight();
+      fxCtx.clearRect(0, 0, w, h);
+      if (degauss) {
+        const y = (1.8 * t - .4) * h;
+        const light = fxCtx.createLinearGradient(0, y - .4*h, 0, y + .4*h);
+        light.addColorStop(0, 'transparent');
+        light.addColorStop(.5, 'rgba(220,236,252,.16)');
+        light.addColorStop(1, 'transparent');
+        fxCtx.fillStyle = light;
+        fxCtx.fillRect(0, 0, w, h);
+      } else {
+        fxCtx.fillStyle = `rgba(220,236,252,${.44 * (1 - t)})`;
+        for (let i = 0; i < 14; i++) {
+          fxCtx.fillRect(Math.random() * w * .3, Math.random() * h, Math.random() * w, 1);
+        }
+      }
+      fxRaf = requestAnimationFrame(draw);
+    }
+    fxRaf = requestAnimationFrame(draw);
+  }
+
+  // Ненавязчивый живой CRT-глитч с тонкими горизонтальными полосками (event-driven, 0% CPU в паузах)
+  function playAmbientLines() {
+    if (reducedMotion || fxRaf || document.hidden) return;
+    const w = fxCanvas.width = Math.round(rasterEl.clientWidth / 2);
+    const h = fxCanvas.height = Math.round(rasterEl.clientHeight / 2);
+    if (!w || !h) return;
+    const start = performance.now();
+    const dur = 190 + Math.random() * 120;
+    const bandY = Math.random() * h;
+    const bandDir = Math.random() < 0.5 ? 1 : -1;
+    function step(now) {
+      const t = (now - start) / dur;
+      if (t >= 1) return stopLight();
+      const fade = (1 - t) * (1 - t);
+      fxCtx.clearRect(0, 0, w, h);
+      const y = (bandY + bandDir * t * 18 + h) % h;
+      fxCtx.fillStyle = `rgba(216,232,248,${0.12 * fade})`;
+      fxCtx.fillRect(0, y, w, 1.5);
+      const count = 2 + (Math.random() < 0.45 ? 1 : 0);
+      for (let i = 0; i < count; i++) {
+        const ly = Math.random() * h;
+        const lx = Math.random() * w * 0.25;
+        const lw = w * (0.45 + Math.random() * 0.55);
+        fxCtx.fillStyle = `rgba(220,236,252,${(0.08 + Math.random() * 0.14) * fade})`;
+        fxCtx.fillRect(lx, ly, lw, Math.random() < 0.35 ? 2 : 1);
+      }
+      fxRaf = requestAnimationFrame(step);
+    }
+    fxRaf = requestAnimationFrame(step);
+  }
+
+  (function scheduleAmbient() {
+    if (reducedMotion) return;
+    setTimeout(() => {
+      playAmbientLines();
+      scheduleAmbient();
+    }, 3200 + Math.random() * 3800);
+  })();
+
+  const copyTimers = new WeakMap();
+  function copyText(text, btn, label) {
+    const done = () => {
+      if (btn) {
+        const orig = btn.dataset.orig || btn.textContent;
+        btn.dataset.orig = orig;
+        btn.textContent = 'скопировано';
+        btn.classList.add('is-copied');
+        clearTimeout(copyTimers.get(btn));
+        copyTimers.set(btn, setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('is-copied');
+          copyTimers.delete(btn);
+        }, 1300));
+      }
+      setMsg(`скопировано: ${label || text}`);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = Boolean(document.execCommand('copy')); } catch (_) {}
+    document.body.removeChild(ta);
+    if (ok) done();
+    else setMsg('не удалось скопировать');
+  }
+
+  // Один непрерывный фон. Повторное включение меняет только звук запуска.
+  let muted = false;
+  let poweredOff = false;
+  try { muted = localStorage.getItem('terminal-muted') === '1'; } catch {}
+  const sound = window.AudioContext ? new AudioContext() : null;
+  let clips, startup, motor, runId = 0;
+  function stopEasterAudio() {
+    for (const a of [aaAudio, p5Audio]) {
+      if (!a) continue;
+      try { a.pause(); a.currentTime = 0; } catch (_) {}
+    }
+  }
+  async function powerSound(restart = false) {
+    if (!sound || muted || poweredOff || document.hidden) return;
+    if (sound.state === 'suspended') sound.resume().catch(() => {});
+    if (clips && !restart) return;
+    const id = ++runId;
+    try {
+      clips ||= Promise.all(['boot', 'idle'].map(async name => {
+        const response = await fetch('../assets/audio/' + name + '.mp3');
+        if (!response.ok) throw Error('audio');
+        return sound.decodeAudioData(await response.arrayBuffer());
+      }));
+      const [click, hum] = await clips;
+      if (id !== runId || muted || poweredOff || document.hidden) return;
+      function play(buffer, loop, volume) {
+        const source = sound.createBufferSource();
+        const gain = sound.createGain();
+        source.buffer = buffer;
+        source.loop = loop;
+        gain.gain.setValueAtTime(loop ? 0 : volume, sound.currentTime);
+        if (loop) gain.gain.linearRampToValueAtTime(volume, sound.currentTime + 1.6);
+        source.connect(gain).connect(sound.destination);
+        source.start();
+        return source;
+      }
+      startup?.stop();
+      startup = play(click, false, .32);
+      motor ||= play(hum, true, .42);
+    } catch {
+      clips = null;
+    }
+  }
+  function setSound(off) {
+    if (muted === off) {
+      return setMsg(off ? 'уже тихо' : 'звук уже включён');
+    }
+    muted = off;
+    try { localStorage.setItem('terminal-muted', off ? '1' : '0'); } catch {}
+    if (off) {
+      sound?.suspend().catch(() => {});
+      stopEasterAudio();
+    } else if (!poweredOff) {
+      powerSound();
+    }
+    setMsg(off ? 'звук выключен' : 'звук включён');
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      sound?.suspend().catch(() => {});
+      stopEasterAudio();
+      gameResetKeys?.();
+    } else if (!poweredOff) {
+      powerSound();
+    }
+  });
+
+  let bootTimer;
+  function finishBoot() {
+    if (!bootTimer) return;
+    clearTimeout(bootTimer);
+    bootTimer = null;
+    go('home');
+  }
+  function boot() {
+    clearTimeout(bootTimer);
+    powerSound(true);
+    if (reducedMotion) return go('home');
+    view = 'boot';
+    setMsg('');
+    bodyEl.innerHTML = '<div class="post">qualbyy bios<br>vga 80x25<span> ok</span><br><span>loading...</span></div>';
+    bootTimer = setTimeout(finishBoot, 1750);
+  }
+  for (const event of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown', 'wheel', 'focus']) {
+    document.addEventListener(event, () => {
+      if (!muted && !poweredOff && sound?.state !== 'running') powerSound();
+      if (['keydown', 'pointerdown', 'touchstart', 'mousedown'].includes(event)) finishBoot();
+    }, { capture: true, passive: true });
+  }
+  window.addEventListener('pointermove', () => {
+    if (!muted && !poweredOff && sound?.state === 'suspended') powerSound();
+  }, { passive: true, once: true });
+
+  const HOME_QUOTES = [
+    data.status,
+    'детали — не просто детали. они и есть дизайн — чарльз имз',
+    'простота — это высшая степень изощрённости — леонардо да винчи',
+    'совершенство достигается не тогда, когда нечего добавить, а тогда, когда нечего убрать — антуан де сент-экзюпери',
+    'стиль — это способ сказать, кто ты есть, без слов — рэйчел зоуи',
+    'творчество — это просто создание связей между вещами — стив джобс',
+    'будь собой; все остальные роли уже заняты — оскар уайльд',
+    'великие дела совершаются не силой, а упорством и любопытством — сэмюэл джонсон',
+    'начни с того, что необходимо, затем делай то, что возможно — и внезапно ты сделаешь невозможное — франциск ассизский',
+    'хороший дизайн виден сразу. отличный дизайн незаметен — джо спарано',
+    'любопытство — фитиль в свече обучения — уильям артур уорд',
+    'маленькие детали создают совершенство, но совершенство — не маленькая деталь — микеланджело',
+    'чтобы быть незаменимым, нужно всё время меняться — коко шанель',
+    'логика приведёт вас из пункта а в пункт б. воображение приведёт вас куда угодно — альберт эйнштейн',
+    'хаос в комнате — порядок в голове — альберт эйнштейн',
+    'лучший способ предсказать будущее — создать его — питер друкер',
+    'дизайн — это не то, как предмет выглядит и воспринимается. дизайн — это то, как он работает — стив джобс',
+    'вдохновение существует, но оно должно застать вас за работой — пабло пикассо',
+    'твори так, чтобы твоя работа говорила за тебя громче слов — бэнкси',
+    'не бойтесь совершенства — вам его никогда не достичь — сальвадор дали',
+    'порядок нужен глупцам, гений властвует над хаосом — альберт эйнштейн',
+    'всё, что вы можете вообразить — реально — пабло пикассо',
+    'каждая великая мечта начинается с мечтателя — гарриет табмен',
+    'сделай шаг, и дорога появится сама собой — стив джобс',
+    'главное — не смотреть на мир глазами других людей — йоджи ямамото',
+    'время никогда не ждёт — оно ведёт всех к одному финалу, поэтому цени каждый день — игорь',
+    'худшие времена — это именно те моменты, когда адвокат должен улыбаться — мия фей',
+    'ты можешь это сделать. просто дыши — мэделин',
+    'в тёмные времена разве звёзды должны гаснуть? — синди череп',
+    'вселенная есть, и мы есть — солонум'
+  ].filter(Boolean);
+  let homeQuoteIdx = 0;
+  let homeVisited = false;
+  function nextHomeQuote() {
+    if (HOME_QUOTES.length <= 1) return HOME_QUOTES[0] || '';
+    let idx = Math.floor(Math.random() * HOME_QUOTES.length);
+    if (idx === homeQuoteIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (HOME_QUOTES.length - 1))) % HOME_QUOTES.length;
+    }
+    homeQuoteIdx = idx;
+    return HOME_QUOTES[homeQuoteIdx];
+  }
+
+  function renderHome() {
+    const guideText = isBirthdayMsk() ? birthdayGuideText() : 'пиши. если хочешь понять что, напиши "помощь" или задай вопрос.';
+    return `
+      <div class="directory">
+        <div class="intro">
+          <p>${esc(data.user)}, <span class="identity">${esc(data.name)}, ${getAge()}</span></p>
+          <p class="status-line"><button type="button" class="status-btn" id="statusQuote">${esc(HOME_QUOTES[homeQuoteIdx] || data.status)}</button></p>
+          <p class="guide">${esc(guideText)}</p>
+        </div>
+        <div class="signal" aria-hidden="true"></div>
+      </div>
+    `;
+  }
+
+  function renderHeader() {
+    const section = SECTIONS.find(s => s.id === view);
+    const label = section?.short || ({ arcade: 'аркада', snake: 'змейка', pong: 'понг', breakout: 'брейкаут', invaders: 'инвейдерс', secrets: 'секреты' })[view] || 'help';
+    return `<div class="section-head">
+      <span>${label}</span>
+      <button type="button" class="back-btn" data-back="1">esc</button>
+    </div>`;
+  }
+
+  const summaries = {
+    locus: 'векторный редактор для linux и windows',
+    aezakami: 'чат с нейросетями в браузере, приложении и телеграме',
+    qplate: 'конструктор сайтов',
+    'native home': 'плагин для главного экрана steam deck',
+    gdlcheckbot: 'бот для проверки рекордов в geometry dash',
+    qsak: 'конвертер и сжатие файлов',
+    mskmeetsgmd: 'сайт московских встреч игроков в geometry dash'
+  };
+
+  function projectLink(project) {
+    const icon = ['locus', 'aezakami'].includes(project.icon)
+      ? `<img class="project-icon" src="../assets/${project.icon}.svg" alt="">` : '';
+    return `<a class="lnk" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">${icon}${esc(project.name)}</a>`;
+  }
+
+  const aboutLines = [
+    `${data.name}. ${data.location}. ${data.study}. мои интересы — ${data.interests}.`,
+    ...data.about
+  ];
+
+  function renderAbout() {
+    return `
+      ${renderHeader()}
+      <div class="about-lines">
+        ${aboutLines.map(line => `<p>${esc(line)}</p>`).join('')}
+      </div>
+    `;
+  }
+
+  function projectDetails(p) {
+    const extras = (p.links || []).filter(l => l.url !== p.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('');
+    const mirror = p.mirror ? `<a href="${esc(p.mirror)}" target="_blank" rel="noopener noreferrer">зеркало</a>` : '';
+    const note = p.note ? ` <span class="row-dim">(${esc(p.note)})</span>` : '';
+    return `${esc(summaries[p.name] || p.desc)}${note}${(extras || mirror) ? ` <span class="sub-links">${extras}${mirror}</span>` : ''}`;
+  }
+
+  function renderProjects() {
+    const list = data.projects || [];
+    return `
+      ${renderHeader()}
+      <div class="list">
+        ${list.map(p => {
+          return `
+            <div class="row">
+              <div>${projectLink(p)}</div>
+              <div class="row-desc">${projectDetails(p)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function accountLink(a) {
+    const accPhrases = {
+      github: 'код в github',
+      steam: 'часы в steam',
+      discord: 'пиши в discord',
+      xbox: 'тег в xbox',
+      twitter: 'иногда пишу в twitter',
+      tiktok: 'залетает в tiktok'
+    };
+    const handle = a.url
+      ? `<a class="lnk" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.value)}</a>`
+      : `<button type="button" class="copy-btn" data-copy="${esc(a.value)}">${esc(a.value)}</button>`;
+    return `${esc(accPhrases[a.platform] || a.platform)} ${handle}`;
+  }
+
+  function telegramLink(t) {
+    return `<a class="lnk" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.tag)}</a>`;
+  }
+
+  function renderLinks() {
+    return `
+      ${renderHeader()}
+      <div class="two-col">
+        <div class="list">
+          ${data.telegram.map(t => `
+            <div class="row">
+              <div>${telegramLink(t)}</div>
+              <div class="row-desc">${esc(t.desc)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="list">
+          ${data.accounts.map(a => `<div class="row-desc">${accountLink(a)}</div>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function gameLines(g) {
+    const detailPhrases = {
+      'хардест': 'самое сложное',
+      'попытки': 'ушло',
+      'уровень': 'уже',
+      'платформа': 'сижу с'
+    };
+    return [
+      g.ign ? `ник — ${g.ign}` : '',
+      ...(g.details || []).map(d => `${detailPhrases[d.label] || d.label} ${d.val}`)
+    ].filter(Boolean);
+  }
+
+  function renderGames() {
+    return `
+      ${renderHeader()}
+      <div class="list game-list">
+        ${data.games.map((g, i) => {
+          const hasDetails = (g.details && g.details.length) || g.ign;
+          const isOpen = hasDetails && i === openGameIdx;
+          return `
+            <div>
+              ${hasDetails
+                ? `<button type="button" class="game-btn ${isOpen ? 'is-open' : ''}" data-game="${i}" aria-expanded="${isOpen}">${esc(g.title)}${isOpen ? ' −' : ' +'}</button>`
+                : `<span class="game-title">${esc(g.title)}</span>`}
+              ${isOpen ? `<div class="game-details">${gameLines(g).map(esc).join('<br>')}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  const stackPhrases = {
+    'система': 'живу на',
+    'код': 'пишу на',
+    'интерес': 'копаюсь в'
+  };
+  const setupPhrases = {
+    'телефон': 'в кармане',
+    'лаптоп': 'работаю на',
+    'приставка': 'играю на',
+    'геймпад': 'управляю через',
+    'наушники': 'слушаю вместе с'
+  };
+  const stackLines = data.stack.map(s => esc(`${stackPhrases[s.cat] || s.cat} ${s.list}`));
+  const setupLine = s => esc(`${setupPhrases[s.key] || s.key} ${s.val}`);
+
+  function renderStack() {
+    return `
+      ${renderHeader()}
+      <div class="two-col">
+        <div class="list">
+          ${stackLines.map(line => `<div class="row-desc">${line}</div>`).join('')}
+        </div>
+        <div class="list">
+          ${data.setup.map(s => `<div class="row-desc">${setupLine(s)}</div>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const traitNotes = data.traitNotes;
+
+  function renderTraits() {
+    const traits = data.traits || [];
+    const cur = traits[activeTraitIdx] || traits[0] || '';
+    return `
+      ${renderHeader()}
+      <div class="trait-grid">
+        ${traits.map((t, i) => `<button type="button" class="trait-btn ${i === activeTraitIdx ? 'is-active' : ''}" data-trait="${i}" aria-pressed="${i === activeTraitIdx}">${esc(t)}</button>`).join('')}
+      </div>
+      <div class="trait-note" id="traitNote">${esc(traitNotes[cur] || '')}</div>
+    `;
+  }
+
+  function renderHelp() {
+    return `
+      ${renderHeader()}
+      <div class="list">
+        <div class="row"><div class="row-name">как открыть</div><div class="row-desc">введи номер или название и нажми enter</div></div>
+        ${SECTIONS.map(s => `<div class="row"><div class="row-name">${esc(s.key)} ${esc(s.short)}</div><div class="row-desc">${esc(({about:'кто я, коротко',projects:'мои проекты и ссылки на них',links:'каналы и аккаунты',games:'во что играю',stack:'система, стек и железо',traits:'коротко о характере'})[s.id] || '')}</div></div>`).join('')}
+        <div class="row"><div class="row-name">0 главная</div><div class="row-desc">вернуться к началу (или esc)</div></div>
+        <div class="row"><div class="row-name">ещё</div><div class="row-desc">можно задавать вопросы и вводить команды</div></div>
+      </div>
+    `;
+  }
+
+  let gameRafId = null;
+  let gameTimerId = null;
+  let gameKeyHandler = null;
+  let gameKeyUpHandler = null;
+  let gameResetKeys = null;
+  function stopArcade() {
+    if (gameRafId !== null) { cancelAnimationFrame(gameRafId); gameRafId = null; }
+    if (gameTimerId !== null) { clearInterval(gameTimerId); gameTimerId = null; }
+    if (gameKeyHandler) { document.removeEventListener('keydown', gameKeyHandler, true); gameKeyHandler = null; }
+    if (gameKeyUpHandler) { document.removeEventListener('keyup', gameKeyUpHandler, true); gameKeyUpHandler = null; }
+    gameResetKeys = null;
+  }
+
+  function canvasPointer(canvas, event) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(canvas.clientWidth / canvas.width, canvas.clientHeight / canvas.height);
+    return {
+      x: (event.clientX - rect.left - (rect.width - canvas.width * scale) / 2) / scale,
+      y: (event.clientY - rect.top - (rect.height - canvas.height * scale) / 2) / scale
+    };
+  }
+
+  // Ретро-писк для мини-игр через WebAudio (учитывает тишину)
+  function beep(freq = 520, dur = 0.055, vol = 0.05) {
+    if (!sound || muted || document.hidden) return;
+    if (sound.state === 'suspended') sound.resume().catch(() => {});
+    try {
+      const osc = sound.createOscillator();
+      const g = sound.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, sound.currentTime);
+      g.gain.setValueAtTime(vol, sound.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, sound.currentTime + dur);
+      osc.connect(g).connect(sound.destination);
+      osc.start();
+      osc.stop(sound.currentTime + dur + 0.01);
+    } catch {}
+  }
+
+  function renderArcadeMenu() {
+    return `
+      ${renderHeader()}
+      <div class="list">
+        <div class="row"><div><button type="button" class="konami-btn" data-run="змейка">змейка</button></div><div class="row-desc">классика. стрелки, wasd</div></div>
+        <div class="row"><div><button type="button" class="konami-btn" data-run="понг">понг</button></div><div class="row-desc">против бота. стрелки, w, s или мышь</div></div>
+        <div class="row"><div><button type="button" class="konami-btn" data-run="брейкаут">брейкаут</button></div><div class="row-desc">ломай кирпичи. стрелки, a, d или мышь</div></div>
+        <div class="row"><div><button type="button" class="konami-btn" data-run="инвейдерс">спейс инвейдерс</button></div><div class="row-desc">стрелки, a, d или мышь, пробел — огонь</div></div>
+      </div>
+    `;
+  }
+
+  function renderSnake() {
+    return `
+      ${renderHeader()}
+      <div class="arcade-wrap">
+        <div class="arcade-hud"><span id="snakeScore">счёт 0</span><span id="snakeBest">рекорд 0</span></div>
+        <canvas class="arcade-canvas" id="snakeCanvas" width="320" height="200"></canvas>
+        <div class="arcade-hint">свайпы или стрелки · тап или пробел — заново</div>
+      </div>
+    `;
+  }
+
+  function startSnake() {
+    stopArcade();
+    const cv = bodyEl.querySelector('#snakeCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const scoreEl = bodyEl.querySelector('#snakeScore');
+    const bestEl = bodyEl.querySelector('#snakeBest');
+    const cell = 10, cols = cv.width / cell, rows = cv.height / cell;
+    let best = 0;
+    try { best = Number(localStorage.getItem('crt-snake-best') || 0); } catch {}
+    bestEl.textContent = `рекорд ${best}`;
+    let snake, dir, nextDir, food, score, dead, won;
+    const reset = () => {
+      snake = [{ x: 16, y: 10 }, { x: 15, y: 10 }, { x: 14, y: 10 }];
+      dir = nextDir = { x: 1, y: 0 };
+      score = 0; dead = false; won = false;
+      scoreEl.textContent = 'счёт 0';
+      spawn();
+    };
+    const spawn = () => {
+      const taken = new Set(snake.map(s => `${s.x},${s.y}`));
+      const free = [];
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          if (!taken.has(`${x},${y}`)) free.push({ x, y });
+        }
+      }
+      if (!free.length) {
+        won = true;
+        food = null;
+        beep(880, 0.16, 0.055);
+        return;
+      }
+      food = free[Math.floor(Math.random() * free.length)];
+    };
+    const draw = () => {
+      ctx.fillStyle = '#080b0e';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = 'rgba(225, 236, 244, 0.25)';
+      for (let x = 0; x < cols; x += 4) for (let y = 0; y < rows; y += 4) ctx.fillRect(x * cell, y * cell, 1, 1);
+      if (food) {
+        ctx.fillStyle = '#eef6ff';
+        ctx.fillRect(food.x * cell + 2, food.y * cell + 2, cell - 4, cell - 4);
+      }
+      snake.forEach((s, i) => {
+        ctx.fillStyle = i === 0 ? '#eef6ff' : 'rgba(212, 230, 246, 0.78)';
+        ctx.fillRect(s.x * cell + 1, s.y * cell + 1, cell - 2, cell - 2);
+      });
+      if (dead || won) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = '#eef6ff';
+        ctx.font = '14px VGA, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(won ? 'всё заполнено · тап или пробел' : 'тап или пробел — заново', cv.width / 2, cv.height / 2 + 5);
+      }
+    };
+    const tickGame = () => {
+      if (dead || won) return;
+      dir = nextDir;
+      const head = { x: (snake[0].x + dir.x + cols) % cols, y: (snake[0].y + dir.y + rows) % rows };
+      const eating = food && head.x === food.x && head.y === food.y;
+      const bodyToCheck = eating ? snake : snake.slice(0, -1);
+      if (bodyToCheck.some(s => s.x === head.x && s.y === head.y)) { dead = true; beep(160, 0.18, 0.06); return draw(); }
+      snake.unshift(head);
+      if (eating) {
+        score += 1;
+        beep(680, 0.055, 0.05);
+        scoreEl.textContent = `счёт ${score}`;
+        if (score > best) { best = score; bestEl.textContent = `рекорд ${best}`; try { localStorage.setItem('crt-snake-best', String(best)); } catch {} }
+        spawn();
+      } else snake.pop();
+      draw();
+    };
+    const steer = (x, y) => {
+      if (x !== -dir.x || y !== -dir.y) nextDir = { x, y };
+    };
+    let swipeStart = null;
+    cv.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+      swipeStart = { x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointerup', e => {
+      if (e.pointerType !== 'touch' || !e.isPrimary || !swipeStart) return;
+      const dx = e.clientX - swipeStart.x;
+      const dy = e.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+      if (Math.abs(dx) > Math.abs(dy)) steer(Math.sign(dx), 0);
+      else steer(0, Math.sign(dy));
+    });
+    cv.addEventListener('pointercancel', () => { swipeStart = null; });
+    cv.addEventListener('click', () => { if (dead || won) reset(); });
+    gameKeyHandler = e => {
+      if (document.activeElement === cmdInput) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ' && (dead || won)) { e.preventDefault(); reset(); return; }
+      const map = { arrowup: [0, -1], w: [0, -1], ц: [0, -1], arrowdown: [0, 1], s: [0, 1], ы: [0, 1], arrowleft: [-1, 0], a: [-1, 0], ф: [-1, 0], arrowright: [1, 0], d: [1, 0], в: [1, 0] };
+      const nd = map[k];
+      if (!nd) return;
+      e.preventDefault();
+      steer(...nd);
+    };
+    document.addEventListener('keydown', gameKeyHandler, true);
+    reset();
+    draw();
+    gameTimerId = setInterval(tickGame, 110);
+  }
+
+  function renderPong() {
+    return `
+      ${renderHeader()}
+      <div class="arcade-wrap">
+        <div class="arcade-hud"><span id="pongScore">вы 0 : 0 бот</span><span>до 7</span></div>
+        <canvas class="arcade-canvas" id="pongCanvas" width="320" height="200"></canvas>
+        <div class="arcade-hint">↑↓, мышь или палец · тап или пробел — заново</div>
+      </div>
+    `;
+  }
+
+  function startPong() {
+    stopArcade();
+    const cv = bodyEl.querySelector('#pongCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const scoreEl = bodyEl.querySelector('#pongScore');
+    const W = cv.width, H = cv.height, pw = 6, ph = 38;
+    let py = H / 2 - ph / 2, ay = H / 2 - ph / 2, ps = 0, as = 0, keys = {}, over = false;
+    let bx, by, vx, vy, lastTs = 0;
+    const serve = (dir = 1) => { bx = W / 2; by = H / 2; vx = dir * 2.8; vy = (Math.random() - 0.5) * 3.0; };
+    const reset = () => {
+      ps = as = 0;
+      over = false;
+      scoreEl.textContent = 'вы 0 : 0 бот';
+      serve(1);
+      lastTs = 0;
+      if (gameRafId === null) gameRafId = requestAnimationFrame(step);
+    };
+    const step = ts => {
+      const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
+      lastTs = ts;
+      if (!over) {
+        if (keys.up) py -= 4 * dt;
+        if (keys.down) py += 4 * dt;
+        py = Math.max(0, Math.min(H - ph, py));
+        const target = by - ph / 2;
+        const aiStep = 2.35 * dt;
+        ay += Math.max(-aiStep, Math.min(aiStep, target - ay));
+        ay = Math.max(0, Math.min(H - ph, ay));
+        const prevBx = bx, prevBy = by;
+        bx += vx * dt; by += vy * dt;
+        if (by <= 3) { by = 3; vy = Math.abs(vy); beep(320, 0.03, 0.035); }
+        else if (by >= H - 3) { by = H - 3; vy = -Math.abs(vy); beep(320, 0.03, 0.035); }
+        if (vx < 0 && prevBx >= 16 && bx <= 16) {
+          const t = (prevBx - 16) / Math.max(0.0001, prevBx - bx);
+          const hitY = prevBy + (by - prevBy) * t;
+          if (hitY >= py - 3 && hitY <= py + ph + 3) {
+            bx = 16;
+            vx = Math.min(6.8, -vx * 1.04);
+            vy += ((hitY - (py + ph / 2)) / ph) * 2.2;
+            beep(520, 0.04, 0.045);
+          }
+        }
+        if (vx > 0 && prevBx <= W - 16 && bx >= W - 16) {
+          const t = (W - 16 - prevBx) / Math.max(0.0001, bx - prevBx);
+          const hitY = prevBy + (by - prevBy) * t;
+          if (hitY >= ay - 3 && hitY <= ay + ph + 3) {
+            bx = W - 16;
+            vx = Math.max(-6.8, -vx * 1.04);
+            vy += ((hitY - (ay + ph / 2)) / ph) * 2.2;
+            beep(460, 0.04, 0.045);
+          }
+        }
+        if (bx < 0) { as++; beep(180, 0.14, 0.055); scoreEl.textContent = `вы ${ps} : ${as} бот`; if (as >= 7) over = true; else serve(1); }
+        if (bx > W) { ps++; beep(720, 0.12, 0.055); scoreEl.textContent = `вы ${ps} : ${as} бот`; if (ps >= 7) over = true; else serve(-1); }
+      }
+      ctx.fillStyle = '#080b0e';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(212,230,246,0.22)';
+      for (let y = 6; y < H; y += 12) ctx.fillRect(W / 2 - 1, y, 2, 6);
+      ctx.fillStyle = '#eef6ff';
+      ctx.fillRect(10, py, pw, ph);
+      ctx.fillRect(W - 16, ay, pw, ph);
+      ctx.fillRect(bx - 3, by - 3, 6, 6);
+      if (over) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#eef6ff';
+        ctx.font = '14px VGA, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(ps >= 7 ? 'победа · тап или пробел' : 'бот выиграл · тап или пробел', W / 2, H / 2 + 5);
+      }
+      gameRafId = over ? null : requestAnimationFrame(step);
+    };
+    const onDown = e => {
+      if (document.activeElement === cmdInput) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ' && over) { e.preventDefault(); reset(); return; }
+      if (['arrowup', 'w', 'ц'].includes(k)) { e.preventDefault(); keys.up = true; }
+      if (['arrowdown', 's', 'ы'].includes(k)) { e.preventDefault(); keys.down = true; }
+    };
+    const onUp = e => {
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'w', 'ц'].includes(k)) keys.up = false;
+      if (['arrowdown', 's', 'ы'].includes(k)) keys.down = false;
+    };
+    const onMove = e => {
+      const nextY = Math.max(0, Math.min(H - ph, canvasPointer(cv, e).y - ph / 2));
+      if (nextY === py) return;
+      py = nextY;
+      if (over && gameRafId === null) gameRafId = requestAnimationFrame(step);
+    };
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('click', () => { if (over) reset(); });
+    gameKeyHandler = onDown;
+    gameKeyUpHandler = onUp;
+    gameResetKeys = () => { keys.up = false; keys.down = false; };
+    document.addEventListener('keydown', onDown, true);
+    document.addEventListener('keyup', onUp, true);
+    reset();
+  }
+
+  function renderBreakout() {
+    return `
+      ${renderHeader()}
+      <div class="arcade-wrap">
+        <div class="arcade-hud"><span id="brScore">счёт 0</span><span id="brLives">жизни 3</span></div>
+        <canvas class="arcade-canvas" id="brCanvas" width="320" height="200"></canvas>
+        <div class="arcade-hint">←→, мышь или палец · тап или пробел — заново</div>
+      </div>
+    `;
+  }
+
+  function startBreakout() {
+    stopArcade();
+    const cv = bodyEl.querySelector('#brCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const scoreEl = bodyEl.querySelector('#brScore');
+    const livesEl = bodyEl.querySelector('#brLives');
+    const W = cv.width, H = cv.height, pw = 54, ph = 6, cols = 8, rows = 4;
+    let px = W / 2 - pw / 2, bx, by, vx, vy, score = 0, lives = 3, over = false, won = false, keys = {};
+    let bricks = [];
+    const buildBricks = () => {
+      bricks = [];
+      const bw = 34, bh = 10, gap = 4, ox = 10, oy = 18;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        bricks.push({ x: ox + c * (bw + gap), y: oy + r * (bh + gap), w: bw, h: bh, alive: true, a: 1 - r * 0.16 });
+      }
+    };
+    const serve = () => { bx = W / 2; by = H - 30; vx = (Math.random() < 0.5 ? -1 : 1) * 2.2; vy = -2.4; };
+    const reset = () => { score = 0; lives = 3; over = false; won = false; scoreEl.textContent = 'счёт 0'; livesEl.textContent = 'жизни 3'; buildBricks(); serve(); };
+    reset();
+    let lastTs = 0;
+    const step = ts => {
+      const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
+      lastTs = ts;
+      if (!over && !won) {
+        if (keys.left) px -= 4.5 * dt;
+        if (keys.right) px += 4.5 * dt;
+        px = Math.max(0, Math.min(W - pw, px));
+        bx += vx * dt; by += vy * dt;
+        if (bx <= 3) { bx = 3; vx = Math.abs(vx); beep(300, 0.025, 0.03); }
+        else if (bx >= W - 3) { bx = W - 3; vx = -Math.abs(vx); beep(300, 0.025, 0.03); }
+        if (by <= 3) { by = 3; vy = Math.abs(vy); beep(300, 0.025, 0.03); }
+        if (by >= H - 18 && by <= H - 10 && bx >= px && bx <= px + pw && vy > 0) {
+          vy = -Math.abs(vy);
+          vx = ((bx - (px + pw / 2)) / (pw / 2)) * 3.1;
+          beep(480, 0.04, 0.04);
+        }
+        for (const b of bricks) {
+          if (!b.alive) continue;
+          if (bx + 3 >= b.x && bx - 3 <= b.x + b.w && by + 3 >= b.y && by - 3 <= b.y + b.h) {
+            b.alive = false; vy = -vy; score += 10;
+            beep(660, 0.045, 0.045);
+            scoreEl.textContent = `счёт ${score}`;
+            if (bricks.every(k => !k.alive)) { won = true; beep(880, 0.16, 0.055); }
+            break;
+          }
+        }
+        if (by > H) {
+          lives -= 1;
+          beep(170, 0.16, 0.055);
+          livesEl.textContent = `жизни ${lives}`;
+          if (lives <= 0) over = true; else serve();
+        }
+      }
+      ctx.fillStyle = '#080b0e';
+      ctx.fillRect(0, 0, W, H);
+      for (const b of bricks) {
+        if (!b.alive) continue;
+        ctx.fillStyle = `rgba(225, 236, 244, ${b.a})`;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+      }
+      ctx.fillStyle = '#eef6ff';
+      ctx.fillRect(px, H - 16, pw, ph);
+      ctx.fillRect(bx - 3, by - 3, 6, 6);
+      if (over || won) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#eef6ff';
+        ctx.font = '14px VGA, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(won ? 'всё сбито · тап или пробел' : 'мимо · тап или пробел', W / 2, H / 2 + 5);
+      }
+      gameRafId = requestAnimationFrame(step);
+    };
+    const onDown = e => {
+      if (document.activeElement === cmdInput) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ' && (over || won)) { e.preventDefault(); reset(); return; }
+      if (['arrowleft', 'a', 'ф'].includes(k)) { e.preventDefault(); keys.left = true; }
+      if (['arrowright', 'd', 'в'].includes(k)) { e.preventDefault(); keys.right = true; }
+    };
+    const onUp = e => {
+      const k = e.key.toLowerCase();
+      if (['arrowleft', 'a', 'ф'].includes(k)) keys.left = false;
+      if (['arrowright', 'd', 'в'].includes(k)) keys.right = false;
+    };
+    const onMove = e => {
+      px = Math.max(0, Math.min(W - pw, canvasPointer(cv, e).x - pw / 2));
+    };
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('click', () => { if (over || won) reset(); });
+    gameKeyHandler = onDown;
+    gameKeyUpHandler = onUp;
+    gameResetKeys = () => { keys.left = false; keys.right = false; };
+    document.addEventListener('keydown', onDown, true);
+    document.addEventListener('keyup', onUp, true);
+    gameRafId = requestAnimationFrame(step);
+  }
+
+  function renderInvaders() {
+    return `
+      ${renderHeader()}
+      <div class="arcade-wrap">
+        <div class="arcade-hud"><span id="invScore">счёт 0</span><span id="invLives">жизни 3</span></div>
+        <canvas class="arcade-canvas" id="invCanvas" width="320" height="200"></canvas>
+        <div class="arcade-hint">←→, a, d или мышь · пробел или клик — огонь</div>
+      </div>
+    `;
+  }
+
+  function startInvaders() {
+    stopArcade();
+    const cv = bodyEl.querySelector('#invCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const scoreEl = bodyEl.querySelector('#invScore');
+    const livesEl = bodyEl.querySelector('#invLives');
+    const W = cv.width, H = cv.height;
+    let px = W / 2 - 10, score = 0, lives = 3, over = false, won = false, keys = {};
+    let dir = 1, stepTimer = 0, frame = 0, cooldown = 0;
+    let aliens = [], bullets = [], enemyBullets = [];
+    const buildAliens = () => {
+      aliens = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
+        aliens.push({ x: 34 + c * 32, y: 20 + r * 22, w: 18, h: 12, alive: true, row: r });
+      }
+    };
+    const reset = () => {
+      px = W / 2 - 10; score = 0; lives = 3; over = false; won = false;
+      dir = 1; stepTimer = 0; cooldown = 0; bullets = []; enemyBullets = [];
+      scoreEl.textContent = 'счёт 0'; livesEl.textContent = 'жизни 3';
+      buildAliens();
+    };
+    const fire = () => {
+      if (over || won) { reset(); return; }
+      if (cooldown > 0) return;
+      bullets.push({ x: px + 9, y: H - 22 });
+      beep(780, 0.035, 0.035);
+      cooldown = 16;
+    };
+    reset();
+    let lastTs = 0;
+    const step = ts => {
+      const dt = lastTs ? Math.min(2.2, Math.max(0.25, (ts - lastTs) / (1000 / 60))) : 1;
+      lastTs = ts;
+      if (!over && !won) {
+        if (keys.left) px -= 3.2 * dt;
+        if (keys.right) px += 3.2 * dt;
+        px = Math.max(4, Math.min(W - 24, px));
+        if (cooldown > 0) cooldown = Math.max(0, cooldown - dt);
+        if (keys.fire && cooldown <= 0) fire();
+        stepTimer += dt;
+        const alive = aliens.filter(a => a.alive);
+        const speed = Math.max(12, 34 - Math.floor((24 - alive.length) * 0.9));
+        if (stepTimer >= speed) {
+          stepTimer = 0; frame = 1 - frame;
+          let hitEdge = alive.some(a => (dir > 0 && a.x + a.w >= W - 10) || (dir < 0 && a.x <= 10));
+          for (const a of alive) {
+            if (hitEdge) a.y += 10; else a.x += dir * 8;
+            if (a.y + a.h >= H - 22) over = true;
+          }
+          if (hitEdge) dir = -dir;
+          if (alive.length && Math.random() < 0.48) {
+            const shooter = alive[Math.floor(Math.random() * alive.length)];
+            enemyBullets.push({ x: shooter.x + shooter.w / 2, y: shooter.y + shooter.h });
+          }
+        }
+        bullets.forEach(b => b.y -= 4.6 * dt);
+        bullets = bullets.filter(b => b.y > 0);
+        enemyBullets.forEach(b => b.y += 2.6 * dt);
+        enemyBullets = enemyBullets.filter(b => b.y < H);
+        for (const b of bullets) {
+          for (const a of alive) {
+            if (a.alive && b.x >= a.x && b.x <= a.x + a.w && b.y >= a.y && b.y <= a.y + a.h) {
+              a.alive = false; b.y = -20; score += (3 - a.row) * 10;
+              beep(420 + (3 - a.row) * 90, 0.045, 0.045);
+              scoreEl.textContent = `счёт ${score}`;
+              break;
+            }
+          }
+        }
+        if (aliens.every(a => !a.alive)) { won = true; beep(880, 0.16, 0.055); }
+        for (const b of enemyBullets) {
+          if (b.x >= px && b.x <= px + 20 && b.y >= H - 18 && b.y <= H - 8) {
+            b.y = H + 20; lives -= 1; beep(160, 0.16, 0.055); livesEl.textContent = `жизни ${lives}`;
+            if (lives <= 0) over = true;
+          }
+        }
+      }
+      ctx.fillStyle = '#080b0e';
+      ctx.fillRect(0, 0, W, H);
+      for (const a of aliens) {
+        if (!a.alive) continue;
+        ctx.fillStyle = a.row === 0 ? '#eef6ff' : 'rgba(212,230,246,0.82)';
+        ctx.fillRect(a.x + 2, a.y + 2, 14, 8);
+        ctx.fillRect(a.x + (frame ? 0 : 4), a.y + 10, 4, 2);
+        ctx.fillRect(a.x + (frame ? 14 : 10), a.y + 10, 4, 2);
+        ctx.fillStyle = '#080b0e';
+        ctx.fillRect(a.x + 5, a.y + 4, 2, 2);
+        ctx.fillRect(a.x + 11, a.y + 4, 2, 2);
+      }
+      ctx.fillStyle = '#eef6ff';
+      ctx.fillRect(px, H - 14, 20, 6);
+      ctx.fillRect(px + 8, H - 19, 4, 5);
+      for (const b of bullets) ctx.fillRect(b.x - 1, b.y, 2, 6);
+      ctx.fillStyle = 'rgba(212,230,246,0.75)';
+      for (const b of enemyBullets) ctx.fillRect(b.x - 1, b.y, 2, 5);
+      if (over || won) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#eef6ff';
+        ctx.font = '14px VGA, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(won ? 'волна сбита · пробел' : 'пробито · пробел', W / 2, H / 2 + 5);
+      }
+      gameRafId = requestAnimationFrame(step);
+    };
+    const onDown = e => {
+      if (document.activeElement === cmdInput) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ') { e.preventDefault(); keys.fire = true; fire(); return; }
+      if (['arrowleft', 'a', 'ф'].includes(k)) { e.preventDefault(); keys.left = true; }
+      if (['arrowright', 'd', 'в'].includes(k)) { e.preventDefault(); keys.right = true; }
+    };
+    const onUp = e => {
+      const k = e.key.toLowerCase();
+      if (k === ' ') keys.fire = false;
+      if (['arrowleft', 'a', 'ф'].includes(k)) keys.left = false;
+      if (['arrowright', 'd', 'в'].includes(k)) keys.right = false;
+    };
+    const onMove = e => {
+      px = Math.max(4, Math.min(W - 24, canvasPointer(cv, e).x - 10));
+    };
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerdown', fire);
+    gameKeyHandler = onDown;
+    gameKeyUpHandler = onUp;
+    gameResetKeys = () => { keys.left = false; keys.right = false; keys.fire = false; };
+    document.addEventListener('keydown', onDown, true);
+    document.addEventListener('keyup', onUp, true);
+    gameRafId = requestAnimationFrame(step);
+  }
+
+  function renderSecrets() {
+    const groups = [
+      ['разделы', ['о себе', 'проекты', 'ссылки', 'игры', 'стек', 'черты', 'помощь', 'обычный сайт']],
+      ['мини-игры', ['змейка', 'понг', 'брейкаут', 'инвейдерс']],
+      ['пасхалки', ['42', 'пятерка', 'objection', 'persona', 'flip', 'gd', 'qualby']],
+      ['команды', ['донат', 'neofetch', 'глитч', 'размагнитить', 'тест', 'скринсейвер', 'выключи', 'цитата', 'время', 'перезагрузка', 'тишина', 'звук']]
+    ];
+    return `
+      ${renderHeader()}
+      ${groups.map(([label, items]) => `
+        <div class="konami-group">
+          <div class="konami-label">${esc(label)}</div>
+          <div class="konami-grid">${items.map(cmd => `<button type="button" class="konami-btn" data-run="${esc(cmd)}">${esc(cmd)}</button>`).join('')}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function render() {
+    stopArcade();
+    if (view !== 'dialog') lastProject = null;
+    if (view === 'home') bodyEl.innerHTML = renderHome();
+    else if (view === 'about') bodyEl.innerHTML = renderAbout();
+    else if (view === 'projects') bodyEl.innerHTML = renderProjects();
+    else if (view === 'links') bodyEl.innerHTML = renderLinks();
+    else if (view === 'games') bodyEl.innerHTML = renderGames();
+    else if (view === 'stack') bodyEl.innerHTML = renderStack();
+    else if (view === 'traits') bodyEl.innerHTML = renderTraits();
+    else if (view === 'arcade') bodyEl.innerHTML = renderArcadeMenu();
+    else if (view === 'snake') { bodyEl.innerHTML = renderSnake(); startSnake(); }
+    else if (view === 'pong') { bodyEl.innerHTML = renderPong(); startPong(); }
+    else if (view === 'breakout') { bodyEl.innerHTML = renderBreakout(); startBreakout(); }
+    else if (view === 'invaders') { bodyEl.innerHTML = renderInvaders(); startInvaders(); }
+    else if (view === 'secrets') bodyEl.innerHTML = renderSecrets();
+    else if (view === 'grid') bodyEl.innerHTML = `
+      <button type="button" class="back-btn" data-back="1">esc</button>
+      <div class="pattern" role="img" aria-label="настроечная сетка и шкала яркости">
+        <div class="scale">${Array.from({length: 11}, (_, i) => `<i style="opacity:${i / 10}"></i>`).join('')}</div>
+      </div>`;
+    else if (view === 'help') bodyEl.innerHTML = renderHelp();
+    bodyEl.scrollTop = 0;
+    bindViewEvents();
+  }
+
+  let bdayAutoFired = false;
+  function go(next, silentMsg = false) {
+    if (next === 'home') {
+      if (homeVisited) nextHomeQuote();
+      else {
+        homeVisited = true;
+        if (!bdayAutoFired && isBirthdayMsk()) {
+          bdayAutoFired = true;
+          setTimeout(() => {
+            if (!easterStage || !easterStage.children.length) launchBirthdayConfetti();
+          }, 220);
+        }
+      }
+    }
+    view = next;
+    render();
+    if (bodyEl.querySelector('.arcade-canvas')) cmdInput.blur();
+    if (!silentMsg) {
+      setMsg('');
+    }
+  }
+
+  function bindViewEvents() {
+    const statusQuote = bodyEl.querySelector('#statusQuote');
+    if (statusQuote) statusQuote.addEventListener('click', () => {
+      statusQuote.textContent = nextHomeQuote();
+    });
+    const back = bodyEl.querySelector('[data-back]');
+    if (back) back.addEventListener('click', () => go('home'));
+    bodyEl.querySelectorAll('[data-run]').forEach(btn => {
+      btn.addEventListener('click', () => runCommand(btn.dataset.run));
+    });
+    bodyEl.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+    });
+    bodyEl.querySelectorAll('[data-game]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.game);
+        const keepScroll = bodyEl.scrollTop;
+        const restoreFocus = document.activeElement === btn;
+        openGameIdx = openGameIdx === idx ? -1 : idx;
+        render();
+        bodyEl.scrollTop = keepScroll;
+        if (restoreFocus) bodyEl.querySelector(`[data-game="${idx}"]`).focus({ preventScroll: true });
+      });
+    });
+    bodyEl.querySelectorAll('[data-trait]').forEach(btn => {
+      btn.addEventListener('click', () => selectTrait(Number(btn.dataset.trait)));
+    });
+  }
+
+  function selectTrait(index) {
+    activeTraitIdx = index;
+    const buttons = bodyEl.querySelectorAll('[data-trait]');
+    buttons.forEach((btn, i) => {
+      const active = i === index;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    bodyEl.querySelector('#traitNote').textContent = traitNotes[data.traits[index]] || '';
+    return buttons[index];
+  }
+
+  const PROJECT_NAMES = new Map([
+    ['locus', 'локус', 'редактор', 'вектор'],
+    ['aezakami', 'аезаками', 'аэзаками', 'чат', 'aez'],
+    ['qplate', 'кьюплейт', 'кьюплэйт', 'кьюплэт', 'кюплейт', 'plate', 'плейт'],
+    ['qsak', 'кьюсак', 'сак', 'sak'],
+    ['native home', 'нейтив хоум', 'nativehome', 'native', 'nh'],
+    ['gdlcheckbot', 'гдлчекбот', 'gdl', 'gdlcheck'],
+    ['mskmeetsgmd', 'сходки', 'мскмитс', 'mskmeets', 'meets']
+  ].flatMap(names => names.map(alias => [alias, names[0]])));
+
+  const EN_TO_RU = {q:'й',w:'ц',e:'у',r:'к',t:'е',y:'н',u:'г',i:'ш',o:'щ',p:'з','[':'х',']':'ъ',a:'ф',s:'ы',d:'в',f:'а',g:'п',h:'р',j:'о',k:'л',l:'д',';':'ж',"'":'э',z:'я',x:'ч',c:'с',v:'м',b:'и',n:'т',m:'ь',',':'б','.':'ю'};
+  const RU_TO_EN = Object.fromEntries(Object.entries(EN_TO_RU).map(([k, v]) => [v, k]));
+
+  function swapLayout(s, map) {
+    let out = '';
+    for (const ch of s) out += map[ch] || ch;
+    return out;
+  }
+
+  function collapseRepeats(s) {
+    return s.replace(/([а-яa-z])\1{1,}/g, '$1');
+  }
+
+  function phonetic(s) {
+    return collapseRepeats(
+      collapseRepeats(s)
+        .replace(/[ьъ]/g, '')
+        .replace(/тч|чш/g, 'ч')
+        .replace(/дж/g, 'ж')
+        .replace(/тс|дс/g, 'ц')
+        .replace(/о/g, 'а')
+        .replace(/е|э|ё/g, 'и')
+        .replace(/я/g, 'а')
+        .replace(/ю/g, 'у')
+        .replace(/ы|й/g, 'и')
+        .replace(/щ/g, 'ш')
+        .replace(/б/g, 'п')
+        .replace(/г/g, 'к')
+        .replace(/д/g, 'т')
+        .replace(/з/g, 'с')
+        .replace(/в/g, 'ф')
+        .replace(/ж/g, 'ш')
+        .replace(/ph/g, 'f')
+        .replace(/ck/g, 'k')
+        .replace(/qu/g, 'kw')
+        .replace(/c(?=[eiy])/g, 's')
+        .replace(/c/g, 'k')
+        .replace(/ee|ea/g, 'i')
+        .replace(/oo/g, 'u')
+        .replace(/y/g, 'i')
+    );
+  }
+
+  function normCmd(s) {
+    return String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/[«»"'`\-–—_.,!?:;()\[\]{}]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  // Расстояние Дамерау-Левенштейна (ловит пропуски, лишние буквы, замены и перестановки)
+  function editDist(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: m + 1 }, (_, i) => Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+        }
+      }
+    }
+    return dp[m][n];
+  }
+
+  const TR_RU_EN = {
+    а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',
+    о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'',
+    э:'e',ю:'yu',я:'ya'
+  };
+  const TR_EN_RU = [
+    ['shch','щ'],['sch','щ'],['zh','ж'],['ch','ч'],['sh','ш'],['yu','ю'],['ya','я'],['yo','е'],['ts','ц'],['ph','ф'],['th','т'],
+    ['a','а'],['b','б'],['c','с'],['d','д'],['e','е'],['f','ф'],['g','г'],['h','х'],['i','и'],['j','дж'],['k','к'],['l','л'],
+    ['m','м'],['n','н'],['o','о'],['p','п'],['q','к'],['r','р'],['s','с'],['t','т'],['u','у'],['v','в'],['w','в'],['x','кс'],
+    ['y','и'],['z','з']
+  ];
+  function translitRuToEn(s) {
+    let out = s.replace(/дж/g, 'j').replace(/ей/g, 'a');
+    let res = '';
+    for (const ch of out) res += TR_RU_EN[ch] ?? ch;
+    return res;
+  }
+  function translitEnToRu(s) {
+    let out = s;
+    for (const [k, v] of TR_EN_RU) out = out.split(k).join(v);
+    return out;
+  }
+
+  const commandAliases = new Map();
+  for (const [cmd, list] of Object.entries(ALIASES)) {
+    for (const raw of list) {
+      const alias = normCmd(raw);
+      if (alias) commandAliases.set(alias, { type: 'cmd', value: cmd, alias });
+    }
+  }
+
+  const fuzzyAliases = [...commandAliases].filter(([a]) => a.length >= 4 && !/\d/.test(a))
+    .map(([a, hit]) => [a, hit, phonetic(a)]);
+
+  function ruOrthoNorm(s) {
+    return s
+      .replace(/жы/g, 'жи')
+      .replace(/шы/g, 'ши')
+      .replace(/чя/g, 'ча')
+      .replace(/щя/g, 'ща')
+      .replace(/чю/g, 'чу')
+      .replace(/щю/g, 'щу')
+      .replace(/ться\b/g, 'тся');
+  }
+
+  // Нормализация русских падежей, чисел и окончаний в словарные кандидаты
+  // (проверяются строго по словарю commandAliases, без ложных совпадений)
+  const RU_SUFFIX_RULES = [
+    ['ою', ['а', 'я', 'ая'], 3],
+    ['ею', ['я', 'а', 'яя'], 3],
+    ['ой', ['а', 'ая', 'ый'], 3],
+    ['ей', ['я', 'а', 'яя', 'ь'], 3],
+    ['ого', ['ый', 'ий', 'ой'], 3],
+    ['его', ['ий', 'ый'], 3],
+    ['ому', ['ый', 'ий', 'ой'], 3],
+    ['ему', ['ий', 'ый'], 3],
+    ['ыми', ['ый', 'ые'], 3],
+    ['ими', ['ий', 'ие'], 3],
+    ['ами', ['', 'а', 'ы'], 3],
+    ['ями', ['', 'я', 'ь', 'и'], 3],
+    ['ах', ['', 'а', 'ы'], 3],
+    ['ях', ['', 'я', 'ь', 'и'], 3],
+    ['ам', ['', 'а', 'ы'], 3],
+    ['ям', ['', 'я', 'ь', 'и'], 3],
+    ['ую', ['ая', 'ый', 'ий'], 3],
+    ['юю', ['яя', 'ий'], 3],
+    ['ым', ['', 'ый', 'ой'], 3],
+    ['им', ['', 'ий'], 3],
+    ['ов', [''], 4],
+    ['ев', ['', 'ь', 'й'], 4],
+    ['ом', [''], 4],
+    ['ем', ['', 'ь', 'й'], 4],
+    ['ое', ['ый', 'ой'], 3],
+    ['ее', ['ий'], 3],
+    ['ая', ['ый', 'ой'], 3],
+    ['яя', ['ий'], 3],
+    ['ые', ['ый', 'а'], 3],
+    ['ие', ['ий', 'я'], 3],
+    ['ых', ['ый', 'ые'], 3],
+    ['их', ['ий', 'ие'], 3],
+    ['ю', ['я'], 3],
+    ['у', ['а'], 3],
+    ['ы', ['а'], 3],
+    ['и', ['я', 'а', 'ь'], 3],
+    ['е', ['а', 'я', 'ь'], 3],
+    ['а', ['', 'о'], 4],
+    ['я', ['', 'ь', 'й'], 4],
+    ['у', [''], 4],
+    ['ю', ['', 'ь', 'й'], 4],
+    ['ы', [''], 4],
+    ['и', ['', 'ь', 'й'], 4],
+    ['е', [''], 4]
+  ];
+
+  function ruWordCandidates(word) {
+    if (!/^[а-я]{4,}$/.test(word)) return [word];
+    const w = ruOrthoNorm(word);
+    const out = new Set([word, w]);
+    for (const [suf, repls, minStem] of RU_SUFFIX_RULES) {
+      if (w.endsWith(suf) && w.length - suf.length >= minStem) {
+        const stem = w.slice(0, -suf.length);
+        for (const r of repls) out.add(stem + r);
+      }
+    }
+    // Беглая гласная в р. п. мн. ч.: ссылок → ссылка, игрушек → игрушка, поделок → поделка
+    if (/^[а-я]{3,}[ое]к$/.test(w)) {
+      out.add(w.slice(0, -2) + 'ка');
+    }
+    // Род. п. мужских имён/слов на мягкий согласный/й: игоря → игорь, андрея → андрей
+    if (w.endsWith('ия') && w.length >= 5) {
+      out.add(w.slice(0, -1) + 'й');
+      out.add(w.slice(0, -1) + 'и');
+    }
+    // Женские/мужские фамилии на -ову/-овой/-ове/-овы → -ова и -ов (чучачовой → чучачова, чучачова → чучачов)
+    if (/(?:ова|ову|овой|овы|ове|овым|овом)$/.test(w) && w.length >= 6) {
+      const m = w.match(/^(.*ов)(?:а|у|ой|ы|е|ым|ом)$/);
+      if (m) {
+        out.add(m[1]);
+        out.add(m[1] + 'а');
+      }
+    }
+    return [...out];
+  }
+
+  function ruPhraseCandidates(phrase) {
+    const words = phrase.split(' ');
+    if (words.length === 1) return ruWordCandidates(words[0]);
+    if (words.length > 3) return [phrase];
+    let acc = [''];
+    for (const w of words) {
+      const opts = ruWordCandidates(w).slice(0, 6);
+      const next = [];
+      for (const prefix of acc) {
+        for (const opt of opts) {
+          next.push(prefix ? prefix + ' ' + opt : opt);
+          if (next.length >= 36) break;
+        }
+        if (next.length >= 36) break;
+      }
+      acc = next;
+    }
+    return acc;
+  }
+
+  function matchSingle(q) {
+    if (commandAliases.has(q)) return commandAliases.get(q);
+    if (q.length < 2) return null;
+    const base = [q];
+    const squeezed = collapseRepeats(q);
+    if (squeezed !== q) base.push(squeezed);
+    const ortho = ruOrthoNorm(q);
+    if (ortho !== q) base.push(ortho);
+    const variants = [];
+    const addV = v => { if (v && !variants.includes(v)) variants.push(v); };
+    for (const item of base) {
+      addV(item);
+      if (/[a-z]/.test(item)) {
+        addV(swapLayout(item, EN_TO_RU));
+        addV(translitEnToRu(item));
+      }
+      if (/[а-я]/.test(item)) {
+        addV(swapLayout(item, RU_TO_EN));
+        addV(translitRuToEn(item));
+      }
+    }
+
+    for (const v of variants) {
+      if (commandAliases.has(v)) return commandAliases.get(v);
+    }
+    // Цифры в нике и номере региона значимы. Короткие слова не угадываем.
+    if (/\d/.test(q) || q.length < 4 || q.split(' ').length > 4) return null;
+
+    // Точный словарь после русской морфологии (падежи, числа, окончания, ЖИ/ШИ, беглая гласная)
+    for (const v of variants) {
+      if (!/[а-я]/.test(v)) continue;
+      for (const cand of ruPhraseCandidates(v)) {
+        if (commandAliases.has(cand)) return commandAliases.get(cand);
+      }
+    }
+
+    // Не угадываем имя по уже преобразованному написанию («сонный» → «sony»).
+    const transformedName = (v, hit) => v !== q && Object.hasOwn(DYNAMIC_REPLIES, hit.value);
+    for (const v of variants) {
+      if (v.length < 4) continue;
+      const hits = new Map();
+      for (const [alias, hit] of fuzzyAliases) {
+        if (alias.startsWith(v) && !transformedName(v, hit)) hits.set(hit.value, hit);
+      }
+      if (hits.size === 1) return hits.values().next().value;
+    }
+
+    // При равном расстоянии до разных команд не выбираем по порядку словаря.
+    let best = null, distance = Infinity, ambiguous = false;
+    for (const v of variants) {
+      if (v.length < 4) continue;
+      for (const [a, hit] of fuzzyAliases) {
+        if (transformedName(v, hit)) continue;
+        const sameStart = v[0] === a[0];
+        const maxD = a.length >= 9 && sameStart ? 3 : a.length >= 6 && sameStart ? 2 : 1;
+        if (Math.abs(v.length - a.length) > maxD) continue;
+        if (a.length === 4 && !(v.length === 4 && [...v].sort().join('') === [...a].sort().join(''))) continue;
+        const d = editDist(v, a);
+        if (d > maxD || d > distance) continue;
+        if (d < distance) {
+          best = hit;
+          distance = d;
+          ambiguous = false;
+        } else if (best.value !== hit.value) ambiguous = true;
+      }
+    }
+    if (best) return ambiguous ? null : best;
+
+    for (const v of variants) {
+      const pv = phonetic(v);
+      if (pv.length < 4) continue;
+      for (const [a, hit, pa] of fuzzyAliases) {
+        if (a.length < 5 || transformedName(v, hit)) continue;
+        if (pa === pv) return hit;
+        if (pa.length >= 7 && Math.abs(pv.length - pa.length) <= 1 && editDist(pv, pa) === 1) {
+          if (best && best.value !== hit.value) ambiguous = true;
+          best = hit;
+        }
+      }
+    }
+    return ambiguous ? null : best;
+  }
+
+  const FILLER_PREFIX = /^(?:(?:эй|ну|а|и|слушай|слыш|слышь|бро|брат|братан|чувак|чел|квалби|пж|пожалуйста|плиз|плз|pls|please|можешь|можно|давай|подскажи|скажи|дай|выдай|подай|выведи|чекни|чекай|глянь|хочу|интересно|ссылка на|че там по|что там по|расскажи про|покажи|пакажи|показать|паказать|открой|аткрой|открыть|откр|перейди на|перейти на|зайди в|зайди на|сделай|кинь|скинь|раздел|вкладка|вкладку|файл|open|show|go to|go|cd|cat|type)\s+)+/;
+  const FILLER_SUFFIX = /\s+(?:пж|пожалуйста|плиз|плз|бро|брат|братан|чувак|чел|pls|please|быстро|срочно|прямо сейчас|сейчас|а|ок|лол|кек)$/;
+
+  const POLITE_PREFIX = /^(?:(?:пожалуйста|пж|плиз|скажи|подскажи|please)\s+)+/;
+  const QUESTION = /^(?:кто|чем|как|зачем|что|где|сколько|откуда|когда|во что|расскажи|почему) /;
+
+  function stripPolite(q) {
+    const full = q.replace(POLITE_PREFIX, '');
+    const short = full.replace(FILLER_SUFFIX, '');
+    return /^кто (?:такой|такая|это)$/.test(short) ? full : short;
+  }
+
+  function matchAlias(raw) {
+    if (/^\?+[!?]*$/.test(raw.trim())) return { type: 'cmd', value: 'help' };
+    if (/^\.{1,2}$/.test(raw.trim())) return { type: 'cmd', value: 'home' };
+    const q = normCmd(raw);
+    if (commandAliases.has(q)) return commandAliases.get(q);
+    const polite = stripPolite(q);
+    if (projectName(polite) || polite === 'x') return null;
+    if (commandAliases.has(polite)) return commandAliases.get(polite);
+    if (QUESTION.test(polite)) return null;
+    const layout = normCmd(swapLayout(raw.trim().toLowerCase(), EN_TO_RU));
+    if (q.length > 1 && /[a-z]/i.test(raw) && commandAliases.has(layout)) return commandAliases.get(layout);
+    if (!q) return null;
+
+    // Проект: открывать сайт в новой вкладке ТОЛЬКО при явной команде «открой ...»
+    const openMatch = polite.match(/^(?:открой|аткрой|открыть|откр|запусти|запустить|перейди на|перейти на|зайди на|open|run|launch)\s+(.+)$/);
+    if (openMatch) {
+      const target = openMatch[1].replace(FILLER_SUFFIX, '').trim();
+      const normTarget = projectName(target) || target;
+      let foundOpen = (data.projects || []).find(p => normCmd(p.name) === normCmd(normTarget));
+      if (!foundOpen) {
+        const pt = phonetic(target);
+        const foundAlias = [...PROJECT_NAMES.entries()].find(([alias]) => phonetic(normCmd(alias)) === pt);
+        if (foundAlias) foundOpen = (data.projects || []).find(p => p.name === foundAlias[1]);
+      }
+      if (foundOpen) return { type: 'project', value: foundOpen };
+    }
+
+    // Не перехватываем имена проектов, чтобы они шли в диалог, а не в случайную вкладку
+    const cleanCmd = q.replace(FILLER_PREFIX, '').replace(FILLER_SUFFIX, '').trim();
+    if (projectName(cleanCmd) || QUESTION.test(cleanCmd)) return null;
+    const target = cleanCmd.replace(/^(?:включи|выключи|вруби|выруби) /, '');
+    return matchSingle(cleanCmd || q) || (target !== cleanCmd ? matchSingle(target) : null);
+  }
+
+  function projectName(q) {
+    return PROJECT_NAMES.get(q) || PROJECT_NAMES.get(swapLayout(q, EN_TO_RU)) || PROJECT_NAMES.get(swapLayout(q, RU_TO_EN));
+  }
+
+  let lastMissIdx = -1;
+  function answer(q) {
+    q = stripPolite(normCmd(q));
+    const words = ' ' + q + ' ';
+    const strippedQ = q.replace(/^(?:(?:а )?кто(?: такой| такая| такие| это)?|(?:что (?:ты )?знаешь|расскажи|поясни|подскажи|скажи)(?: про| о| об| обо)?|знаешь(?: про| о| об)?|что за|(?:а )?(?:про|обо|об|о|из|в|с)|(?:кто|что)(?: (?:ты|там))?(?: из| в| о| об| про| за)?)\s+/i, '').trim();
+    if (strippedQ) {
+      const qHit = matchSingle(strippedQ);
+      if (qHit && Object.prototype.hasOwnProperty.call(DYNAMIC_REPLIES, qHit.value)) {
+        return esc(DYNAMIC_REPLIES[qHit.value]);
+      }
+    }
+    const named = projectName(strippedQ) || [...PROJECT_NAMES].find(([alias]) => words.includes(' ' + alias + ' '))?.[1];
+    const project = named ? data.projects.find(p => p.name === named) :
+      /^(а |и )?(как открыть|где скачать|дай ссылку|ссылк|подробн|расскажи еще|что умеет|а он)/.test(q) ? lastProject : null;
+    if (project) {
+      lastProject = project;
+      if (/скача|ссылк|открыть|установ/.test(q)) {
+        const app = project.links?.find(link => link.label === 'приложение');
+        if (app) return `<a class="lnk" href="${esc(app.url)}" target="_blank" rel="noopener noreferrer">скачать приложение</a>`;
+        return project.name === 'locus'
+          ? 'есть веб-демо ' + projectLink(project) + '. ссылки на установщик у меня нет.'
+          : 'страница проекта ' + projectLink(project);
+      }
+      return projectLink(project) + ' ' + projectDetails(project);
+    }
+    if (/проект|сайт[ыа]|софт|разработ|портфолио|что (ты )?(сделал|создал|пишешь)/.test(q)) {
+      return data.projects.map(p => projectLink(p) + ' ' + projectDetails(p)).join('<br>');
+    }
+    if (/сколько.*лет|возраст|how old/.test(q)) return 'мне ' + getAge();
+    if (/(?:сколько|осталось).*до (?:др|дня рождения|днюхи)/.test(q)) {
+      return isBirthdayMsk() ? 'сегодня!' : 'осталось ' + formatDays(daysUntilBirthdayMsk());
+    }
+    if (/день рождения|родил|днюх| др /.test(words)) return new Date(data.birthday).toLocaleDateString('ru-RU', {day:'numeric', month:'long', timeZone:'UTC'});
+    if (/живеш|живете|город|откуда|где ты жив|where.*live/.test(q)) return 'мой город ' + esc(data.location);
+    if (/учиш|учусь|учеб|колледж|професси/.test(q)) return esc(data.study + '.');
+    if (/интересы|интересуеш|увлекаеш|хобби|что (ты )?любиш/.test(q) && !/игр|гейм/.test(q)) return esc(data.interests);
+    if (/^(?:квалби|qualbyy?|саш[ауеи]|сашей|ты)$/.test(strippedQ) || /тебя зовут|твое имя|^кто (?:такой|такая|это|я)$|о себе|про себя|о тебе|занимаеш|who are you/.test(q)) return aboutLines.map(esc).join('<br>');
+    if (/что умеешь|что спросить|что можешь/.test(q)) return 'много чего. начни с "помощь" или просто спроси.';
+    const account = data.accounts.find(a => words.includes(' ' + a.platform + ' ') ||
+      ({discord:/дискорд| дс /,github:/гитхаб| гит /,steam:/стим(?! ?дек)/,xbox:/иксбокс|хбокс/,twitter:/твиттер|твитер| [хx] /,tiktok:/тикток|тик ток| тт /})[a.platform]?.test(words));
+    if (account && !/steam deck|стим ?дек/.test(q)) return accountLink(account);
+    if (/связ|контакт|написать|канал|телег|telegram| тг |найти тебя/.test(words)) {
+      return 'в телеграме<br>' + data.telegram.map(t => `${telegramLink(t)} ${esc(t.desc)}`).join('<br>');
+    }
+    const specs = {
+      телефон: /телефон|смартфон|samsung|galaxy|s25/, лаптоп: /ноут|компьютер|лаптоп| пк |acer|swift/,
+      приставка: /приставк|на чем (ты )?игра|steam deck|стим ?дек|консол| дек /, геймпад: /геймпад|контроллер|cyclone|gamesir/, наушники: /наушник|marshall|уши/
+    };
+    const device = data.setup.find(s => specs[s.key]?.test(words));
+    if (device) return setupLine(device);
+    if (/стек|систем|желез|техник|линукс|linux|сетап|на чем|язык/.test(q)) {
+      return (/желез|техник|сетап/.test(q) ? data.setup.map(setupLine) : stackLines).join('<br>');
+    }
+    const game = data.games.find(g => (g.title !== 'minecraft' && q.includes(g.title.replace(/[^а-яa-z0-9]+/g, ' '))) || ({
+      'geometry dash': /геометри| гд | gd |хардест/, minecraft: /minecraft(?! dungeons?)|майн(?!крафт данж| данж)/, 'minecraft dungeons 1, 2': /dungeons?|данж/, fortnite: /фортнайт/, 'forza horizon 6': /форз| forza /,
+      'persona 3, 4, 5': /персон[ауые]? | persona /, 'cyberpunk 2077': /киберпанк| cyberpunk /, dispatch: /диспатч/, denshattack: /деншаттак|денша/,
+      'sonic racing crossworlds': /соник| sonic /, 'super smash bros. ultimate': /смэш|смеш|smash/, 'ace attorney': /адвокат|ace attorney|феникс/
+    })[g.title]?.test(words));
+    const gameNotes = {
+      'geometry dash': 'ритм-платформер под музыку. много попыток, зато кайф когда проходишь.',
+      'minecraft': 'кубическая песочница. стройка, выживание, с друзьями или в соло.',
+      'forza horizon 6': 'аркадные гонки в открытом мире.',
+      'fortnite': 'онлайн-шутер для каток с друзьями.',
+      'persona 3, 4, 5': 'серия jrpg про учёбу, друзей и бои под крутой саундтрек.',
+      'cyberpunk 2077': 'экшн-rpg про найт-сити, импланты и сюжет.',
+      'dispatch': 'сюжетная игра с выбором и персонажами.',
+      'denshattack': 'быстрый экшн про поезда.',
+      'sonic racing crossworlds': 'аркадные гонки с соником.',
+      'super smash bros. ultimate': 'файтинг, где надо выбить соперника с арены.',
+      'minecraft dungeons 1, 2': 'экшн-rpg в мире майнкрафта с данжами и лутом.',
+      'ace attorney': 'детективная новелла про суды и улики.'
+    };
+    if (game) {
+      const brief = gameNotes[game.title];
+      if (/что (такое|за)|кратко|о чем|про что|жанр|поясни|объясни/.test(q) && brief) return `${esc(game.title)} — ${esc(brief)}`;
+      return [game.title, brief, ...gameLines(game)].filter(Boolean).map(esc).join('<br>');
+    }
+    if (/игр|гейм|games/.test(q)) return data.games.map(g => esc(g.title)).join(', ');
+    const trait = data.traits.find(t => q.includes(t.replace(/-/g, ' ')));
+    if (trait) return esc(traitNotes[trait]);
+    if (/характер|черт|mbti|мбти/.test(q)) return data.traits.map(esc).join(', ');
+    if (/спасибо|благодар/.test(q)) return isBirthdayMsk() ? 'и тебе спасибо!' : 'обращайся.';
+    if (/привет|здравств|хай|^ку$|hello|^hi$/.test(q)) {
+      const h = mskDateParts().h;
+      const hi = h < 6 ? 'не спишь?' : h < 12 ? 'доброе утро.' : h < 18 ? 'здарова.' : 'добрый вечер.';
+      return isBirthdayMsk() ? `${hi} сегодня др!` : `${hi} напиши "помощь" или задай вопрос.`;
+    }
+    if (/как дела|че делаеш|что делаеш|чем занят|че по делам|что нового|как ты|как сам|как жизнь|what are you doing|whats up/.test(q)) {
+      const tg = telegramLink(data.telegram[0]);
+      const isDoing = /че делаеш|что делаеш|чем занят|what are you doing/.test(q);
+      const isNews = /что нового|whats up/.test(q);
+      if (isBirthdayMsk()) {
+        if (isDoing) return `отмечаю день рождения! загляни в ${tg}`;
+        if (isNews) return `сегодня день рождения! всё в ${tg}`;
+        return `праздную день рождения, всё топ. подробнее в ${tg}`;
+      }
+      if (isDoing) return `чем я сейчас занят, можно глянуть в ${tg}`;
+      if (isNews) return `всё новое обычно закидываю в ${tg}`;
+      return `как у меня дела, можешь узнать в ${tg}`;
+    }
+    if (/настроени|статус/.test(q)) return isBirthdayMsk() ? esc(birthdayGuideText()) : esc(data.status);
+    const misses = [
+      'не ясно. спроси про проекты, игры или железо.',
+      'такого у меня нет.',
+      'мимо. попробуй "помощь".',
+      'ничего по этому нет.',
+      'не понятно. спроси иначе.',
+      'пусто. попробуй другую команду.'
+    ];
+    let idx = Math.floor(Math.random() * misses.length);
+    if (misses.length > 1 && idx === lastMissIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (misses.length - 1))) % misses.length;
+    }
+    lastMissIdx = idx;
+    return misses[idx];
+  }
+
+  function enterDialog() {
+    if (view !== 'dialog') {
+      stopArcade();
+      view = 'dialog';
+      bodyEl.replaceChildren();
+    }
+  }
+
+  function reply(raw, q) {
+    enterDialog();
+    setMsg('');
+    const turn = document.createElement('div');
+    turn.className = 'turn';
+    turn.innerHTML = `<p class="question">&gt; ${esc(raw)}</p><div>${answer(q)}</div>`;
+    turn.querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => copyText(btn.dataset.copy, btn));
+    bodyEl.append(turn);
+    if (bodyEl.children.length > 20) bodyEl.firstElementChild.remove();
+    bodyEl.scrollTop = Math.min(bodyEl.scrollHeight, turn.offsetTop - bodyEl.offsetTop);
+  }
+
+  function runCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    history.unshift(trimmed);
+    if (history.length > 30) history.pop();
+    histPos = -1;
+    finishBoot();
+    const hit = matchAlias(trimmed);
+    const q = normCmd(trimmed);
+    if (!hit || /^(?:кто ты|кто я|кто такой|кто это|расскажи о себе|сколько лет|откуда|как настроение|как связаться|что (?:ты )?сделал|во что (?:играю|играешь|поиграть))$/.test(hit.alias)) {
+      return reply(trimmed, hit?.alias || q);
+    }
+    if (hit.type === 'project') {
+      setMsg(`открываю ${hit.value.name}...`);
+      window.open(hit.value.url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const cmd = hit.value;
+    const intent = hit.alias || q;
+    if (Object.prototype.hasOwnProperty.call(DYNAMIC_REPLIES, cmd)) return setMsg(DYNAMIC_REPLIES[cmd]);
+    if (cmd === 'mute' || cmd === 'unmute') return setSound(cmd === 'mute');
+    if (cmd === 'old') {
+      setMsg('возвращаю на сайт');
+      location.href = '../';
+      return;
+    }
+    if (cmd === 'grid') {
+      const off = view === 'grid';
+      go(off ? 'home' : 'grid', off);
+      if (off) setMsg('сетка выключена');
+      return;
+    }
+    if (cmd === 'arcade') return go('arcade');
+    if (cmd === 'snake') return go('snake');
+    if (cmd === 'pong') return go('pong');
+    if (cmd === 'breakout') return go('breakout');
+    if (cmd === 'invaders') return go('invaders');
+    if (cmd === 'saver') {
+      if (reducedMotion) return setMsg('скринсейвер отключён в настройках движения');
+      if (['snake', 'pong', 'breakout', 'invaders'].includes(view)) return setMsg('сначала выйди из игры');
+      return startScreensaver();
+    }
+    if (cmd === 'poweroff') return powerOffTube();
+    if (cmd === 'konami') return go('secrets');
+    if (cmd === 'meme42') return setMsg('42 братуха, кемеровская область! 42, 42 братуха, эуууу');
+    if (cmd === 'meme5') return setMsg('пятерка. слей. победа');
+    if (cmd === 'ping') return setMsg(`pong · ${Math.floor(Math.random() * 4) + 1} ms`);
+    if (cmd === 'sudo') {
+      return setMsg(/rm rf/.test(intent) ? 'э, спокойно. сайт один, бэкапа нет.' : 'не сегодня. у меня тут один файл.');
+    }
+    if (cmd === 'pwd') return setMsg('/home/qualbyy/crt');
+    if (cmd === 'alive') {
+      if (isBirthdayMsk()) return setMsg('тут я, праздную. пиши.');
+      if (mskDateParts().h < 6) return setMsg('не сплю пока. пиши.');
+      const aliveLines = ['тут я. пиши.', 'на месте.', 'слушаю.'];
+      return setMsg(aliveLines[aliveLineIdx++ % aliveLines.length]);
+    }
+    if (cmd === 'weather') {
+      const h = mskDateParts().h;
+      const sky = h < 6 ? 'ночь, москва спит.' : h < 12 ? 'утро в москве.' : h < 18 ? 'вроде москва.' : 'вечер в москве.';
+      return setMsg(`смотрю в окно — ${sky}`);
+    }
+    if (cmd === 'uptime') {
+      const s = Math.max(0, Math.floor((Date.now() - bootStartedAt) / 1000));
+      const m = Math.floor(s / 60), rem = s % 60;
+      return setMsg(`работает: ${m ? m + ' мин ' : ''}${rem} сек`);
+    }
+    if (cmd === 'history') {
+      const items = history.slice(1, 9);
+      return setMsg(items.length ? items.join(' · ') : 'история пока пуста');
+    }
+    if (cmd === 'neofetch') {
+      enterDialog();
+      const turn = document.createElement('div');
+      turn.className = 'turn';
+      turn.innerHTML = `<p class="question">&gt; ${esc(trimmed)}</p><div>${esc('qualbyy@crt')}<br>${esc('os: endeavouros, zsh')}<br>${esc('lap: acer swift 1 sf114-32')}<br>${esc('handheld: steam deck lcd')}<br>${esc('phone: galaxy s25 12, 256')}<br>${esc('audio: marshall major iv')}</div>`;
+      bodyEl.append(turn);
+      bodyEl.scrollTop = Math.min(bodyEl.scrollHeight, turn.offsetTop - bodyEl.offsetTop);
+      return setMsg('');
+    }
+    if (cmd === 'donate') {
+      enterDialog();
+      const turn = document.createElement('div');
+      turn.className = 'turn';
+      const cards = (data.support || []).map(c => {
+        const rawNum = c.number.replace(/\s+/g, '');
+        return `${esc(c.bank)} — <button type="button" class="copy-btn" data-copy="${esc(rawNum)}">${esc(c.number)}</button>`;
+      }).join('<br>');
+      turn.innerHTML = `<p class="question">&gt; ${esc(trimmed)}</p><div>если хочется поддержать:<br>${cards}</div>`;
+      turn.querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => copyText(btn.dataset.copy, btn, btn.textContent));
+      bodyEl.append(turn);
+      bodyEl.scrollTop = Math.min(bodyEl.scrollHeight, turn.offsetTop - bodyEl.offsetTop);
+      return setMsg('');
+    }
+    if (cmd === 'work') {
+      enterDialog();
+      const turn = document.createElement('div');
+      turn.className = 'turn';
+      turn.innerHTML = `<p class="question">&gt; ${esc(trimmed)}</p><div>по проектам, дизайну и коллабам пиши в ${telegramLink(data.telegram[0])}</div>`;
+      bodyEl.append(turn);
+      bodyEl.scrollTop = Math.min(bodyEl.scrollHeight, turn.offsetTop - bodyEl.offsetTop);
+      return setMsg('');
+    }
+    if (cmd === 'flip') {
+      const isLight = rasterEl.classList.contains('is-inverted');
+      if (/светл|бел|фонар|light/.test(intent)) {
+        if (isLight) return setMsg('уже светлая');
+        rasterEl.classList.add('is-inverted');
+        return setMsg('инверсия включена');
+      }
+      if (/темн|черн|ноч|dark/.test(intent)) {
+        if (!isLight) return setMsg('уже тёмная');
+        rasterEl.classList.remove('is-inverted');
+        return setMsg('инверсия выключена');
+      }
+      const on = rasterEl.classList.toggle('is-inverted');
+      return setMsg(on ? 'инверсия включена' : 'инверсия выключена');
+    }
+    if (cmd === 'gd') return triggerGdJump();
+    if (cmd === 'qualby') {
+      const lines = ['секрет найден. дальше тишина', 'да, это я — можешь не проверять', 'квалби на месте'];
+      return setMsg(lines[qualbyLineIdx++ % lines.length]);
+    }
+    if (cmd === 'objection') return triggerObjection();
+    if (cmd === 'persona') return triggerPersonaCutIn();
+    if (cmd === 'gay') return triggerGay();
+    if (cmd === 'birthday') {
+      const bday = isBirthdayMsk();
+      const isCongrats = /поздрав|с др|с днюхой|днем рождения|с праздником|hbd|happy birthday|congrats/.test(intent);
+      const isParty = /конфет|салют|хлопуш|фейерверк|confetti|party|праздник/.test(intent);
+      const isCake = /торт|свеч|cake/.test(intent);
+      if (isCongrats) {
+        if (bday) {
+          launchBirthdayConfetti();
+          const thanks = ['спасибо!', 'спасибо, приятно', 'благодарю, поймал'];
+          return setMsg(thanks[Math.floor(Math.random() * thanks.length)]);
+        }
+        const days = daysUntilBirthdayMsk();
+        return setMsg(days ? `рано ещё — др 11 января (через ${formatDays(days)})` : 'рано ещё — др 11 января');
+      }
+      if (isCake) {
+        launchBirthdayConfetti();
+        return setMsg(bday ? 'задувай свечи!' : 'торт пока виртуальный, др 11 января');
+      }
+      if (isParty) {
+        launchBirthdayConfetti();
+        return setMsg(bday ? 'с днём рождения!' : 'держи конфетти просто так');
+      }
+      if (bday) {
+        launchBirthdayConfetti();
+        return setMsg('да, сегодня 11 января!');
+      }
+      const days = daysUntilBirthdayMsk();
+      return setMsg(days ? `др 11 января · осталось ${formatDays(days)}` : 'др 11 января');
+    }
+    if (cmd === 'quote') {
+      return setMsg(nextHomeQuote());
+    }
+    if (cmd === 'degauss') {
+      if (reducedMotion) return setMsg('анимация отключена');
+      playLight(true);
+      return setMsg('размагнитил');
+    }
+    if (cmd === 'reboot') {
+      stopLight();
+      rasterEl.style.animation = 'none';
+      void rasterEl.offsetWidth;
+      rasterEl.style.animation = '';
+      boot();
+      return;
+    }
+    if (cmd === 'clear') {
+      if (view === 'home' && !msgEl.textContent) return setMsg('тут и так чисто');
+      go('home', true);
+      setMsg('экран очищен');
+      return;
+    }
+    if (cmd === 'time') {
+      setMsg(`сейчас: ${nowMsk(true)}${isBirthdayMsk() ? ' · др' : ''}`);
+      return;
+    }
+    if (cmd === 'status') {
+      setMsg(isBirthdayMsk() ? birthdayGuideText() : (data.status || ''));
+      return;
+    }
+    if (cmd === 'glitch') {
+      if (reducedMotion) return setMsg('анимация отключена');
+      playLight(false);
+      const glitchLines = ['помехи на экране', 'осторожнее, трубка старая', 'не бей по кинескопу'];
+      return setMsg(glitchLines[glitchLineIdx++ % glitchLines.length]);
+    }
+    go(cmd);
+  }
+
+  function syncPromptCursor() {
+    cmdInput.classList.toggle('filled', Boolean(cmdInput.value));
+  }
+  cmdInput.addEventListener('input', syncPromptCursor);
+  cmdInput.addEventListener('blur', syncPromptCursor);
+  cmdForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const val = cmdInput.value;
+    cmdInput.value = '';
+    syncPromptCursor();
+    runCommand(val);
+  });
+
+  // Деликатное ощущение заряженного стекла: запускается при нажатии и мягко тянется при удержании
+  let holdAudio = null;
+  let holdPoint = null;
+  let holdRaf = null;
+
+  function startGlassHold(clientX, clientY) {
+    const rect = rasterEl.getBoundingClientRect();
+    holdPoint = { rx: (clientX - rect.left) / rect.width, ry: (clientY - rect.top) / rect.height };
+    if (sound && !muted && !document.hidden) {
+      if (sound.state === 'suspended') sound.resume().catch(() => {});
+      try {
+        stopGlassAudio();
+        const sr = sound.sampleRate;
+        const len = sr;
+        const buf = sound.createBuffer(1, len, sr);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const crackle = Math.random() > 0.994 ? (Math.random() * 2 - 1) * 0.85 : 0;
+          const fuzz = (Math.random() * 2 - 1) * 0.22;
+          ch[i] = fuzz + crackle;
+        }
+        const src = sound.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const hp = sound.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 5600;
+        const gain = sound.createGain();
+        gain.gain.setValueAtTime(0.0001, sound.currentTime);
+        gain.gain.linearRampToValueAtTime(0.014, sound.currentTime + 0.04);
+        src.connect(hp).connect(gain).connect(sound.destination);
+        src.start();
+        holdAudio = { src, gain };
+      } catch {}
+    }
+    if (!reducedMotion && !fxRaf && !holdRaf) {
+      const drawHold = () => {
+        if (!holdPoint) return;
+        const w = fxCanvas.width = Math.round(rasterEl.clientWidth / 2);
+        const h = fxCanvas.height = Math.round(rasterEl.clientHeight / 2);
+        const cx = holdPoint.rx * w, cy = holdPoint.ry * h;
+        fxCtx.clearRect(0, 0, w, h);
+        const pulse = 0.78 + Math.random() * 0.22;
+        const g = fxCtx.createRadialGradient(cx, cy, 0, cx, cy, 20);
+        g.addColorStop(0, `rgba(220,236,252,${0.085 * pulse})`);
+        g.addColorStop(1, 'transparent');
+        fxCtx.fillStyle = g;
+        fxCtx.beginPath();
+        fxCtx.arc(cx, cy, 20, 0, Math.PI * 2);
+        fxCtx.fill();
+        if (Math.random() > 0.45) {
+          fxCtx.fillStyle = `rgba(224,238,252,${0.04 + Math.random() * 0.06})`;
+          fxCtx.fillRect(0, cy + (Math.random() - 0.5) * 4, w, 1);
+        }
+        holdRaf = requestAnimationFrame(drawHold);
+      };
+      holdRaf = requestAnimationFrame(drawHold);
+    }
+  }
+
+  function stopGlassAudio() {
+    if (!holdAudio) return;
+    const { src, gain } = holdAudio;
+    holdAudio = null;
+    try {
+      const t = sound.currentTime;
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(gain.gain.value, t);
+      gain.gain.linearRampToValueAtTime(0.0001, t + 0.08);
+      src.stop(t + 0.09);
+    } catch {}
+  }
+
+  function stopGlassHold() {
+    stopGlassAudio();
+    if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = null; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
+    holdPoint = null;
+  }
+
+  cmdForm.addEventListener('click', () => cmdInput.focus());
+  brandBtn.addEventListener('click', () => go('home'));
+  rasterEl.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    if (!e.target.closest('a, button, canvas, input, form') && !window.getSelection().toString()) {
+      startGlassHold(e.clientX, e.clientY);
+      if (e.pointerType !== 'touch' && ['home', 'dialog'].includes(view)) cmdInput.focus();
+    }
+  });
+  rasterEl.addEventListener('pointermove', e => {
+    if (!holdPoint) return;
+    const rect = rasterEl.getBoundingClientRect();
+    holdPoint.rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    holdPoint.ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
+    rasterEl.addEventListener(ev, stopGlassHold);
+  }
+  window.addEventListener('blur', () => { stopGlassHold(); gameResetKeys?.(); });
+
+  let gdAttempts = 50000;
+  let logoAngle = 0;
+  let qualbyLineIdx = 0;
+  let aliveLineIdx = 0;
+  let glitchLineIdx = 0;
+  let gdJumpTimer = null;
+  let aaShakeTimer = null;
+  let easterClearTimer = null;
+  let aaAudio = null;
+  let p5Audio = null;
+  const KONAMI_SEQ = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  let konamiPos = 0;
+  let konamiTimer = null;
+
+  function playEasterSfx(kind) {
+    if (muted) return;
+    try {
+      if (kind === 'aa') {
+        if (!aaAudio) {
+          aaAudio = new Audio('../assets/easter/aa-objection.mp3');
+          aaAudio.volume = 0.7;
+        }
+        aaAudio.currentTime = 0;
+        aaAudio.play().catch(() => {});
+      } else if (kind === 'p5') {
+        if (!p5Audio) {
+          p5Audio = new Audio('../assets/easter/p5-cutin.mp3');
+          p5Audio.volume = 0.7;
+        }
+        p5Audio.currentTime = 0;
+        p5Audio.play().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function triggerGdJump() {
+    gdAttempts += 1;
+    const from = logoAngle;
+    logoAngle += 90;
+    if (brandGlyph) {
+      brandGlyph.style.setProperty('--gd-from', `${from}deg`);
+      brandGlyph.style.setProperty('--gd-mid', `${from + 45}deg`);
+      brandGlyph.style.setProperty('--gd-to', `${logoAngle}deg`);
+      brandGlyph.style.transform = `rotate(${logoAngle}deg)`;
+    }
+    brandBtn.classList.remove('is-gd-jump');
+    void brandBtn.offsetWidth;
+    brandBtn.classList.add('is-gd-jump');
+    clearTimeout(gdJumpTimer);
+    gdJumpTimer = setTimeout(() => brandBtn.classList.remove('is-gd-jump'), 600);
+    setMsg(`attempt ${gdAttempts}`);
+  }
+
+  function triggerObjection() {
+    stopEasterAudio();
+    playEasterSfx('aa');
+    cancelAnimationFrame(bdayRaf);
+    clearTimeout(easterClearTimer);
+    if (!reducedMotion) {
+      rasterEl.classList.remove('is-aa-shake');
+      void rasterEl.offsetWidth;
+      rasterEl.classList.add('is-aa-shake');
+      clearTimeout(aaShakeTimer);
+      aaShakeTimer = setTimeout(() => rasterEl.classList.remove('is-aa-shake'), 300);
+    }
+    if (easterStage) {
+      easterStage.innerHTML = `<div class="aa-layer"><div class="aa-flash"></div><img class="aa-img" src="../assets/easter/aa-objection.webp" alt=""></div>`;
+      easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 1480);
+    }
+    setMsg('протестую!');
+  }
+
+  function triggerPersonaCutIn() {
+    stopEasterAudio();
+    playEasterSfx('p5');
+    cancelAnimationFrame(bdayRaf);
+    clearTimeout(easterClearTimer);
+    if (easterStage) {
+      easterStage.innerHTML = `
+        <div class="p5-layer">
+          <div class="p5-flash"></div>
+          <svg class="p5-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <clipPath id="p5-slash-clip">
+                <path d="M -80 610 L 160 530 L 290 505 L 430 445 L 555 430 L 710 365 L 860 350 L 1015 290 L 1160 280 L 1320 225 L 1510 215 L 1705 160 L 2000 120 L 2000 595 L 1740 615 L 1560 660 L 1400 665 L 1220 715 L 1060 725 L 890 775 L 720 785 L 545 835 L 385 830 L 210 875 L -80 865 Z"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#p5-slash-clip)">
+              <rect x="-100" y="80" width="2120" height="860" fill="#e60012"/>
+              <g class="p5-streaks" opacity="0.24" fill="#000">
+                <polygon points="-360,575 2280,105 2280,145 -360,615"/>
+                <polygon points="-360,720 2280,320 2280,375 -360,775"/>
+                <polygon points="-360,845 2280,490 2280,520 -360,875"/>
+              </g>
+              <g class="p5-joker-wrap">
+                <image href="../assets/easter/p5-joker-cutin.webp" x="150" y="165" width="1580" height="632" transform="rotate(-5.5 960 540)" preserveAspectRatio="xMidYMid meet"/>
+              </g>
+            </g>
+          </svg>
+        </div>`;
+      easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 1780);
+    }
+    setMsg('take your time');
+  }
+
+  function triggerGay() {
+    stopEasterAudio();
+    cancelAnimationFrame(bdayRaf);
+    clearTimeout(easterClearTimer);
+    if (easterStage) {
+      easterStage.innerHTML = `<div class="gay-layer"><div class="gay-wash"></div><img class="gay-img" src="../assets/easter/gay.webp" alt=""></div>`;
+      easterClearTimer = setTimeout(() => { easterStage.innerHTML = ''; }, 2840);
+    }
+    setMsg('');
+  }
+
+  let bdayRaf = null;
+  function launchBirthdayConfetti() {
+    if (reducedMotion || !easterStage) return;
+    cancelAnimationFrame(bdayRaf);
+    clearTimeout(easterClearTimer);
+    easterStage.innerHTML = '<canvas class="bday-crt-canvas" aria-hidden="true"></canvas>';
+    const canvas = easterStage.firstElementChild;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width = Math.max(1, Math.round(easterStage.clientWidth));
+    const h = canvas.height = Math.max(1, Math.round(easterStage.clientHeight));
+    const palette = ['#eef6ff', '#b9dbff', '#ffe680', '#ff8fa3', '#8ff0a4', '#c6b3ff', '#8be9fd'];
+    const pieces = Array.from({ length: 72 }, () => ({
+      x: Math.random() * w,
+      y: -12 - Math.random() * h * 0.45,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: 1.5 + Math.random() * 2.2,
+      sz: 4 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.16,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    }));
+    const start = performance.now();
+    const duration = 3800;
+    const tick = now => {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, w, h);
+      const fade = elapsed > duration - 700 ? Math.max(0, (duration - elapsed) / 700) : 1;
+      ctx.globalAlpha = fade;
+      let alive = false;
+      for (const p of pieces) {
+        p.x += p.vx + Math.sin(elapsed * 0.004 + p.rot) * 0.35;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y < h + 16) alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.sz / 2, -p.sz * 0.32, p.sz, p.sz * 0.64);
+        ctx.restore();
+      }
+      if (alive && elapsed < duration) {
+        bdayRaf = requestAnimationFrame(tick);
+      } else {
+        bdayRaf = null;
+        if (easterStage.firstElementChild === canvas) easterStage.innerHTML = '';
+      }
+    };
+    bdayRaf = requestAnimationFrame(tick);
+  }
+
+  function handleKonamiKey(rawKey) {
+    const lower = rawKey.toLowerCase();
+    const norm = RU_TO_EN[lower] || lower;
+    if (norm === KONAMI_SEQ[konamiPos]) {
+      konamiPos += 1;
+      clearTimeout(konamiTimer);
+      konamiTimer = setTimeout(() => { konamiPos = 0; }, 2200);
+      if (konamiPos === KONAMI_SEQ.length) {
+        konamiPos = 0;
+        go('secrets', true);
+        setMsg('код принят');
+      }
+    } else {
+      konamiPos = norm === KONAMI_SEQ[0] ? 1 : 0;
+    }
+  }
+
+  // Горячие клавиши + Tab-автодополнение + история команд
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented) return;
+    handleKonamiKey(e.key);
+    const typing = document.activeElement === cmdInput;
+    const hasText = cmdInput.value.length > 0;
+    const inGame = ['snake', 'pong', 'breakout', 'invaders'].includes(view);
+    if (!typing && e.key === 'Enter' && document.activeElement === document.body && view === 'home') {
+      e.preventDefault();
+      cmdInput.focus();
+      return;
+    }
+    if (e.ctrlKey && ['l', 'д'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+      cmdInput.value = '';
+      cmdInput.classList.remove('filled');
+      histPos = -1;
+      go('home', true);
+      setMsg('экран очищен');
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      cmdInput.value = '';
+      cmdInput.classList.remove('filled');
+      histPos = -1;
+      go('home');
+      return;
+    }
+    if (e.key === 'Tab' && typing && !e.shiftKey) {
+      e.preventDefault();
+      const q = cmdInput.value.trim().toLowerCase().replace(/ё/g, 'е');
+      if (q) {
+        const all = [...Object.values(ALIASES).flat(), ...PROJECT_NAMES.keys(), ...data.projects.map(p => p.name)];
+        const match = all.find(a => a.replace(/ё/g, 'е').startsWith(q) && a.replace(/ё/g, 'е') !== q);
+        if (match) cmdInput.value = match;
+      } else {
+        cmdInput.value = 'помощь';
+      }
+      syncPromptCursor();
+      return;
+    }
+    if (inGame && !typing) return;
+    const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+    const horizontal = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    if ((vertical || horizontal) && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      if (horizontal && hasText) return;
+      if (horizontal && view === 'traits' && (data.traits || []).length) {
+        e.preventDefault();
+        const traits = data.traits;
+        const nextIndex = (activeTraitIdx + (e.key === 'ArrowRight' ? 1 : -1) + traits.length) % traits.length;
+        const activeBtn = selectTrait(nextIndex);
+        if (activeBtn) { activeBtn.focus(); activeBtn.scrollIntoView({ block: 'nearest' }); }
+        return;
+      }
+      const direction = ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 : 1;
+      if (vertical && history.length && (view === 'home' || (view === 'dialog' && bodyEl.scrollHeight <= bodyEl.clientHeight) || hasText || e.shiftKey)) {
+        e.preventDefault();
+        histPos = Math.max(-1, Math.min(history.length - 1, histPos - direction));
+        cmdInput.focus();
+        cmdInput.value = history[histPos] || '';
+        syncPromptCursor();
+      } else if (!hasText) {
+        e.preventDefault();
+        const line = parseFloat(getComputedStyle(bodyEl).lineHeight);
+        bodyEl.scrollBy(0, direction * (vertical ? line : Math.max(line, bodyEl.clientHeight - line)));
+      }
+      return;
+    }
+    // Автофокус на консоль при обычной печати
+    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && !(e.key === ' ' && e.target.closest('button, a'))) {
+      cmdInput.focus();
+    }
+  });
+
+  function tick() {
+    clockEl.textContent = nowMsk(false);
+  }
+
+  // Выключение кинескопа в линию и точку; клик/клавиша возвращает через BIOS
+  function powerOffTube() {
+    if (poweredOff) return;
+    poweredOff = true;
+    stopArcade();
+    stopScreensaver();
+    stopLight();
+    stopEasterAudio();
+    sound?.suspend().catch(() => {});
+    rasterEl.classList.add('is-power-off');
+    const wake = () => {
+      if (!poweredOff) return;
+      poweredOff = false;
+      document.removeEventListener('pointerdown', wake, true);
+      document.removeEventListener('keydown', wake, true);
+      rasterEl.classList.remove('is-power-off');
+      rasterEl.style.animation = 'none';
+      void rasterEl.offsetWidth;
+      rasterEl.style.animation = '';
+      stopScreensaver();
+      boot();
+    };
+    setTimeout(() => {
+      document.addEventListener('pointerdown', wake, true);
+      document.addEventListener('keydown', wake, true);
+    }, 620);
+  }
+
+  // Скринсейвер DVD (вручную командой или автоматически через 60 сек бездействия)
+  const ssEl = document.getElementById('screensaver');
+  const ssLogo = document.getElementById('ssLogo');
+  let ssRaf = null, ssIdleTimer = null, ssActive = false;
+  let ssMaxX, ssMaxY;
+  function updateScreensaverBounds() {
+    ssMaxX = Math.max(0, ssEl.clientWidth - 92);
+    ssMaxY = Math.max(0, ssEl.clientHeight - 84);
+  }
+  const ssResize = new ResizeObserver(updateScreensaverBounds);
+  function stopScreensaver() {
+    if (ssActive) {
+      ssActive = false;
+      ssResize.disconnect();
+      ssEl?.classList.remove('is-on');
+      if (ssRaf) { cancelAnimationFrame(ssRaf); ssRaf = null; }
+    }
+    clearTimeout(ssIdleTimer);
+    if (!poweredOff) ssIdleTimer = setTimeout(startScreensaver, 150000);
+  }
+  function startScreensaver() {
+    if (poweredOff || ssActive || reducedMotion || ['snake', 'pong', 'breakout', 'invaders'].includes(view)) return;
+    ssActive = true;
+    ssEl.classList.add('is-on');
+    let x = 40, y = 40, vx = 1.15, vy = 0.85;
+    updateScreensaverBounds();
+    ssResize.observe(ssEl);
+    const loop = () => {
+      if (!ssActive) return;
+      x += vx; y += vy;
+      if (x <= 0 || x >= ssMaxX) { vx = -vx; x = Math.max(0, Math.min(ssMaxX, x)); }
+      if (y <= 0 || y >= ssMaxY) { vy = -vy; y = Math.max(0, Math.min(ssMaxY, y)); }
+      ssLogo.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      ssRaf = requestAnimationFrame(loop);
+    };
+    ssRaf = requestAnimationFrame(loop);
+  }
+  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel']) {
+    document.addEventListener(ev, () => { if (!poweredOff) stopScreensaver(); }, { passive: true, capture: true });
+  }
+  stopScreensaver();
+
+  boot();
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
