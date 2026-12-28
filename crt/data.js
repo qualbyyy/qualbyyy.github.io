@@ -54,7 +54,7 @@ const BIO_DATA = {
     {
       "name": "mskmeetsgmd",
       "desc": "сайт для удобного просмотра информации по сходкам ГДшеров из Москвы",
-      "url": "https://mskmeethub.pages.dev",
+      "url": "https://moscow.qualby.ru",
       "note": "нужен обход, впн"
     }
   ],
